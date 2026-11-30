@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<script src="src/static-demo.js?v=20261130"></script>
+<script src="src/static-demo.js?v=20261130-value"></script>
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="src/demo.css?v=20261124-brand">
 <link rel="stylesheet" href="src/demo-shell.css?v=20261124-brand">
 <link rel="stylesheet" href="src/case-tour.css?v=20261130">
+<link rel="stylesheet" href="src/value-guide.css?v=1">
 </head>
 <body>
 
@@ -690,7 +691,7 @@
 <script src="src/wg.js?v=2026-10-22-51"></script>
 <script src="src/req.js?v=2026-10-23-02"></script>
 <script src="src/demo-ai.js?v=20261130"></script>
-<script src="src/app.js?v=20261124-brand"></script>
+<script src="src/app.js?v=20261130-value"></script>
 <div class="kt-layer" id="ktLayer" hidden>
   <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
   <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
@@ -716,6 +717,30 @@
 <script src="src/tour-commercial.js?v=20261130"></script>
 <script src="src/tour-team.js?v=20261130"></script>
 <script src="src/tour-office.js?v=20261130"></script>
-<script src="src/case-tour.js?v=20261130"></script>
+<dialog class="kt-value" id="kvDialog" aria-labelledby="kvTitle" tabindex="-1">
+  <header class="kv-head"><span class="kv-kicker"></span><button type="button" class="kv-close" data-kv="close" aria-label="Скрыть описание раздела">×</button></header>
+  <h2 class="kv-title" id="kvTitle" aria-live="polite"></h2>
+  <p class="kv-description"></p>
+  <ul class="kv-benefits"></ul>
+  <p class="kv-proof"></p>
+  <details class="kv-model">
+    <summary></summary>
+    <p class="kv-operation"></p>
+    <div class="kv-fields">
+      <label>Случаев в месяц<input type="number" min="0" step="1" inputmode="numeric" data-param="volume"></label>
+      <label>Минут экономии за раз<input type="number" min="0" step="any" inputmode="decimal" data-param="minutes"></label>
+      <label>Стоимость часа, ₽<input type="number" min="0" step="any" inputmode="decimal" data-param="rate"></label>
+    </div>
+    <p class="kv-formula" role="status"></p>
+    <p class="kv-model-note">Вводные приведены для примера. Подставьте объём вашей команды, разницу во времени до и после внедрения и стоимость рабочего часа.</p>
+  </details>
+  <footer class="kv-nav"><button type="button" data-kv="map">Все разделы</button><button type="button" data-kv="next"></button></footer>
+</dialog>
+<script src="src/value-commercial.js?v=1"></script>
+<script src="src/value-team.js?v=1"></script>
+<script src="src/value-office.js?v=1"></script>
+<script src="src/value-models.js?v=1"></script>
+<script src="src/value-guide.js?v=1"></script>
+<script src="src/case-tour.js?v=20261130-value"></script>
 </body>
 </html>

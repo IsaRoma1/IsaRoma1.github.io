@@ -16,6 +16,14 @@
   // Badge counts are dynamic, so take just the text nodes for the section names.
   const names = new Map([...anchors].map(([id,a]) => [id,[...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim()]));
   const entry = new URLSearchParams(window.KARKAS_DEMO?.entrySearch ?? location.search);
+  const panel = byId("kvDialog"), valueView = window.KarkasValueView;
+  let valueEdition = entry.get("tour") === "value";
+  const valueOrder = ["snb","drw","tkp","tnd","fin","sit","req","msg","tsk","let","fil","ref","emp","wg","lrn","iss","tv","me","usr"];
+  const valueRoute = () => valueOrder.filter(id => allowed(id) && window.KarkasValue[id]);
+  const nextValue = id => {
+    const ids = valueRoute();
+    return ids[ids.indexOf(id) + 1];
+  };
   const storeKey = "bubble-guide-visited-v1";
   const route = () => groups.flatMap(g => g[1]).filter(allowed);
   const allowed = id => data[id] && anchors.has(id) && !anchors.get(id).hidden && !anchors.get(id).hasAttribute("data-off");
@@ -28,7 +36,16 @@
   function remember() { try { localStorage.setItem(storeKey, "1"); } catch (_) {} }
   function seen() { try { return !!localStorage.getItem(storeKey); } catch (_) { return false; } }
   function activeDialog() {
-    return [...document.querySelectorAll("dialog[open], [role=dialog]")].filter(el => el !== menu && visible(el)).pop();
+    return [...document.querySelectorAll("dialog[open], [role=dialog]")].filter(el => el !== menu && el !== panel && visible(el)).pop();
+  }
+  function edition(enabled) {
+    valueEdition = enabled;
+    const url = new URL(location.href);
+    if (enabled) {
+      url.searchParams.set("tour", "value");
+      url.searchParams.set("s", current());
+    } else url.searchParams.delete("tour");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
   function cardClose(modal) {
     return modal?.querySelector("#tskClose, .mc-x[data-close], .mc-head [data-close], .iss-x[data-x], #spClose, #cntNo, .rg-form [data-no]");
@@ -100,7 +117,7 @@
     if (!allowed(id)) return;
     if (current() === id) observedSection = id;
     remember();
-    change({kind: "step", id, index, since: Date.now()});
+    change(valueEdition ? {kind:"value", id} : {kind:"step", id, index, since:Date.now()});
   }
   function visit(id) {
     if (menu.open) menu.close();
@@ -127,7 +144,13 @@
     } else advance(id, index);
   }
   function render() {
-    if (!initialized || menu.open || state.kind === "off" || state.kind === "boot") { hide(); return; }
+    if (initialized && !menu.open && state.kind === "value" && !activeDialog()) {
+      hide();
+      valueView.show(state.id, names.get(state.id), names.get(nextValue(state.id)));
+      return;
+    }
+    valueView.hide();
+    if (!initialized || menu.open || ["off","boot","value","value-off"].includes(state.kind)) { hide(); return; }
     if (state.kind === "intro") {
       const first = allowed("msg") ? "msg" : route()[0];
       if (!first) return;
@@ -230,6 +253,8 @@
   }
   function openMenu() {
     const list = menu.querySelector(".kt-menu-list");
+    byId("ktMenuTitle").textContent = valueEdition ? "Выгоды по разделам" : "Гид по разделам";
+    menu.querySelector("[data-kt=restart]").textContent = valueEdition ? "С начала презентации" : "Пройти с начала";
     list.replaceChildren();
     for (const [title, ids] of groups) {
       const available = ids.filter(allowed);
@@ -244,7 +269,7 @@
       }
       list.appendChild(group);
     }
-    hide();
+    hide(); valueView.hide();
     if (!menu.open) menu.showModal();
   }
   menu.addEventListener("click", e => {
@@ -252,10 +277,24 @@
     if (!button) return;
     if (button.dataset.section) { visit(button.dataset.section); return; }
     menu.close();
-    if (button.dataset.kt === "restart") change({kind: "intro"});
+    if (button.dataset.kt === "restart" && valueEdition) visit(valueRoute()[0]);
+    else if (button.dataset.kt === "restart") change({kind: "intro"});
     else schedule();
   });
   menu.addEventListener("close", schedule);
+  function closeValue() {
+    change({kind:"value-off", id:current()});
+    document.querySelector("[data-value-home]")?.focus({preventScroll:true});
+  }
+  panel.addEventListener("click", event => {
+    const action = event.target.closest("[data-kv]")?.dataset.kv;
+    if (action === "close") closeValue();
+    else if (action === "map") openMenu();
+    else if (action === "next") {
+      const dest = nextValue(current());
+      if (dest) visit(dest); else openMenu();
+    }
+  });
   reset.addEventListener("click", () => {
     if (state.kind === "reset") { closeGuide(); return; }
     parentState = state; change({kind:"reset"});
@@ -270,7 +309,7 @@
   function matched(el, selector) { return selector && el.closest(selector); }
   function capture(event) {
     const el = event.target;
-    if (!initialized || !el.closest || layer.contains(el) || menu.contains(el) || menu.open) return;
+    if (!initialized || !el.closest || layer.contains(el) || panel.contains(el) || menu.contains(el) || menu.open) return;
     const nav = el.closest(".side [data-s]");
     if (nav && allowed(nav.dataset.s) && event.type === "click") {
       const id = nav.dataset.s, beforeNavigation = state;
@@ -304,6 +343,9 @@
   document.addEventListener("keydown", event => {
     const nav = event.target.closest?.(".side a[data-s]");
     if (nav && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); nav.click(); return; }
+    if (event.key === "Escape" && panel.open && !activeDialog() && !menu.open) {
+      event.preventDefault(); event.stopPropagation(); closeValue(); return;
+    }
     if (event.key === "Escape" && !menu.open && !layer.hidden) {
       event.preventDefault(); event.stopPropagation(); closeGuide();
     }
@@ -316,7 +358,7 @@
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(schedule).observe(layer.querySelector(".kt-bubble"));
   // Module renderers replace both rows and drawers. Observe the application, never our own writes.
   new MutationObserver(records => {
-    if (records.every(r => layer.contains(r.target) || menu.contains(r.target))) return;
+    if (records.every(r => layer.contains(r.target) || panel.contains(r.target) || menu.contains(r.target))) return;
     if (!initialized) { initialize(); return; }
     const id = current();
     if (id !== observedSection) {
@@ -335,12 +377,24 @@
     if (initialized || !allowed("msg")) return;
     initialized = true; observedSection = current();
     for (const a of anchors.values()) { a.setAttribute("role","button"); a.tabIndex = 0; }
-    if (entry.get("tour") === "map") { state = {kind:"off"}; openMenu(); }
+    if (valueEdition) {
+      if (allowed(current())) section(current()); else visit(valueRoute()[0]);
+    }
+    else if (entry.get("tour") === "map") { state = {kind:"off"}; openMenu(); }
     else if (entry.get("tour") === "reset") { parentState = {kind:"intro"}; change({kind:"reset"}); }
     else if (entry.get("tour") === "start" || (!entry.has("s") && !seen())) change({kind:"intro"});
     else if (entry.has("s") && allowed(current())) section(current());
     else change({kind:"off"});
   }
-  window.KarkasTour = {open:openMenu};
+  window.KarkasTour = {
+    open() {
+      if (valueEdition) { edition(false); section(current()); }
+      openMenu();
+    },
+    openValue() {
+      edition(true);
+      if (allowed(current())) section(current()); else visit(valueRoute()[0]);
+    }
+  };
   initialize();
 })();

@@ -408,7 +408,8 @@
   function resetDemo() {
     store.clear();
     window.__adsLeaving = true;
-    location.assign(new URL("./?tour=start", base).href);
+    const edition = new URLSearchParams(location.search).get("tour") === "value" ? "value" : "start";
+    location.assign(new URL("./?tour=" + edition, base).href);
   }
   window.KARKAS_DEMO = { ready, notify, reset: resetDemo, base: base.href, entrySearch };
 
@@ -416,14 +417,25 @@
     const bar = document.createElement("aside");
     bar.className = "static-demo-bar";
     bar.setAttribute("aria-label", "Демонстрационная версия");
-    bar.innerHTML = '<button type="button" class="kt-launch" data-demo-home>Гид</button>';
+    bar.innerHTML = '<button type="button" class="kt-launch" data-demo-home>Гид</button><button type="button" data-value-home aria-label="Выгоды для бизнеса">Выгоды</button>';
     bar.firstElementChild.setAttribute("aria-label", "Гид по разделам");
+    const valueButton = bar.querySelector("[data-value-home]");
+    const valuePanel = document.getElementById("kvDialog");
+    if (valuePanel) {
+      valueButton.setAttribute("aria-controls", valuePanel.id);
+      valueButton.setAttribute("aria-expanded", String(valuePanel.open));
+    }
     bar.querySelector("[data-demo-home]").addEventListener("click", () => {
       if (window.KarkasTour) { window.KarkasTour.open(); return; }
       window.__adsLeaving = true;
       location.href = new URL("index.html?s=tv&tour=map", base).href;
     });
-    if (window.self === window.top) {
+    valueButton.addEventListener("click", () => {
+      if (window.KarkasTour) { window.KarkasTour.openValue(); return; }
+      window.__adsLeaving = true;
+      location.href = new URL("index.html?tour=value&s=tv", base).href;
+    });
+    if (window.self === window.top || document.getElementById("kvDialog")) {
       const header = document.querySelector(".main > header.top");
       (header || document.body).appendChild(bar);
     }

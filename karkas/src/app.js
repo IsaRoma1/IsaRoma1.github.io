@@ -253,7 +253,7 @@ function readURL() {
   // старые ссылки ведут туда.
   if (STATE.sort === "grp") { STATE.sort = "rate"; STATE.tab = "depts"; }
   /* Раздел. Витрина этот параметр не читает: там разделов нет. */
-  STATE.sec = q.get("s") || "";
+  STATE.sec = q.get("s") || (q.get("tour") === "value" ? "snb" : "");
   // Вкладка справочника — чтобы обновление страницы не уводило на первую.
   STATE.ref = q.get("t") || "";
   const v = q.get("view");
@@ -268,6 +268,8 @@ function readURL() {
 
 function writeURL() {
   const q = new URLSearchParams();
+  const valueEdition = new URLSearchParams(location.search).get("tour") === "value";
+  if (valueEdition) q.set("tour", "value");
   if (STATE.band) q.set("band", STATE.band);
   if (STATE.dept) q.set("dept", STATE.dept);
   if (!STATE.low) q.set("low", "0");
@@ -277,7 +279,7 @@ function writeURL() {
   if (STATE.sort !== "rate") q.set("sort", STATE.sort);
   if (STATE.period !== "cur") q.set("period", STATE.period);
   if (STATE.tab === "depts") q.set("tab", "depts");
-  if (STATE.sec && STATE.sec !== "emp") q.set("s", STATE.sec);
+  if (STATE.sec && (STATE.sec !== "emp" || valueEdition)) q.set("s", STATE.sec);
   if (STATE.sec === "ref" && STATE.ref) q.set("t", STATE.ref);
   const qs = q.toString();
   history.replaceState(null, "", qs ? "?" + qs : location.pathname);
