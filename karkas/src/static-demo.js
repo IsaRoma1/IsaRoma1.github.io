@@ -405,23 +405,23 @@
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => { notice.hidden = true; }, 5000);
   }
-  window.KARKAS_DEMO = { ready, notify, base: base.href, entrySearch };
+  function resetDemo() {
+    store.clear();
+    window.__adsLeaving = true;
+    location.assign(new URL("./?tour=start", base).href);
+  }
+  window.KARKAS_DEMO = { ready, notify, reset: resetDemo, base: base.href, entrySearch };
 
   function mount() {
     const bar = document.createElement("aside");
     bar.className = "static-demo-bar";
     bar.setAttribute("aria-label", "Демонстрационная версия");
-    bar.innerHTML = '<b>Демоверсия</b><button type="button" data-demo-resume hidden>К подсказке ↑</button><button type="button" class="kt-launch" data-demo-home>Гид по разделам</button><button type="button" data-demo-reset title="Удалить только ваши изменения в этой демоверсии">Сбросить</button>';
-    bar.querySelector("[data-demo-resume]").addEventListener("click", () => window.KarkasTour?.current());
+    bar.innerHTML = '<button type="button" class="kt-launch" data-demo-home>Гид</button>';
+    bar.firstElementChild.setAttribute("aria-label", "Гид по разделам");
     bar.querySelector("[data-demo-home]").addEventListener("click", () => {
       if (window.KarkasTour) { window.KarkasTour.open(); return; }
       window.__adsLeaving = true;
       location.href = new URL("index.html?s=tv&tour=map", base).href;
-    });
-    bar.querySelector("[data-demo-reset]").addEventListener("click", () => {
-      store.clear();
-      window.__adsLeaving = true;
-      location.reload();
     });
     if (window.self === window.top) {
       const header = document.querySelector(".main > header.top");

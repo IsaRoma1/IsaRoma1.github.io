@@ -27,9 +27,7 @@ const DEMO_AI = (() => {
 
   /* ══ Обработка чертежей ═════════════════════════════════════ */
 
-  const SAMPLES = [
-    { id: "eom", file: "ЭОМ_План_2этажа_Лист5.pdf", title: "Электроосвещение и розеточная сеть, 2 этаж", sheet: "ЭОМ, лист 5", pages: 1 },
-  ];
+  const DEMO_SHEET = { title: "Электроосвещение и розеточная сеть, 2 этаж", sheet: "ЭОМ, лист 5" };
 
   /* Что «нашли» на листе: тип элемента → цвет метки, позиция спецификации. */
   const KINDS = {
@@ -84,7 +82,7 @@ const DEMO_AI = (() => {
     { name: "Лоток перфорированный 100×50", grp: "Кабель", unit: "м", qty: 86, price: 540, rate: 310 },
   ];
 
-  const DRW = { stage: "idle", sample: SAMPLES[0], uploadedName: "", shown: {}, tab: "spec" };
+  const DRW = { stage: "idle", uploadedName: "", shown: {}, tab: "spec" };
 
   // Учебные расценки соответствуют работам из справочника демо.
   const fixtureRates = { lamp: 450, lampE: 450, sock: 160, sockD: 160, sw: 160, box: 4200 };
@@ -128,7 +126,7 @@ const DEMO_AI = (() => {
     }).join("");
     const cab = on && DRW.shown.cable !== false
       ? `<path d="M330 360 V295 H860 M330 295 V140 M80 295 V140 H860 M330 360 H130 V430 M330 360 H520 V430 M620 295 V430 H750" class="dp-cab"/>` : "";
-    return `<svg viewBox="0 0 900 560" class="dp-svg">
+    return `<svg viewBox="0 0 900 560" class="dp-svg" role="img" aria-label="План электросети второго этажа">
       <rect x="20" y="20" width="860" height="520" class="dp-wall"/>${rooms}${cab}${items}
       ${DRW.stage === "scan" ? '<rect x="0" y="0" width="900" height="6" class="dp-beam"/>' : ""}
     </svg>`;
@@ -142,76 +140,87 @@ const DEMO_AI = (() => {
   function drwRender() {
     const sec = $d("#sec-drw");
     if (!sec) return;
-    const s = DRW.sample;
-    const rows = specRows();
-    const total = rows.reduce((a, r) => a + r.qty * r.price, 0);
-    const pcs = ITEMS.length;
-    const left = `
-      <div class="da-card">
-        <div class="da-h">Чертежи</div>
-        <label class="da-drop" id="drwDrop">
-          <input type="file" accept=".pdf,.dwg,.dxf,.png,.jpg" hidden id="drwFile">
-          <b>Перетащите чертёж сюда</b><span>PDF, DWG, DXF или изображение. Демо покажет разбор учебного листа ЭОМ.</span>
-        </label>
-        <div class="da-list">${SAMPLES.map((x) => `
-          <button type="button" class="da-file${x.id === s.id ? " on" : ""}" data-smp="${x.id}">
-            <i>${x.file.split(".").pop().toUpperCase()}</i><span><b>${esc(x.title)}</b><small>${esc(x.file)}</small></span>
-          </button>`).join("")}</div>
-      </div>`;
+    const sheet = DEMO_SHEET;
+    const duringScan = DRW.stage === "scan";
+    const source = `<label class="da-drop drw-source" id="drwDrop">
+      <input type="file" class="drw-file-input" accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg" id="drwFile"${duringScan ? " disabled" : ""}>
+      <b>Выбрать или перетащить файл</b>
+      <span>PDF, DWG, DXF или изображение. Демо использует учебный лист ЭОМ.</span>
+    </label>`;
+    const fileNote = DRW.uploadedName ? `<p class="drw-file-note">Вы выбрали файл «${esc(DRW.uploadedName)}». Показан подготовленный разбор учебного листа ЭОМ.</p>` : "";
     let body;
     if (DRW.stage === "idle") {
-      body = `<div class="da-card da-empty"><b>${esc(s.title)}</b><span>${esc(s.sheet)} · масштаб 1:100</span>
-        <div class="dp-wrap dim">${drwPlan()}</div>
-        <button type="button" class="btn-brand" id="drwRun">Распознать чертёж</button></div>`;
-    } else if (DRW.stage === "scan") {
-      body = `<div class="da-card"><div class="da-h">Разбор учебного листа · ${esc(s.sheet)}</div>
-        <div class="dp-wrap">${drwPlan()}</div>${drwStages(DRW.step)}</div>`;
+      body = `<div class="da-card drw-lead">
+        <div class="drw-lead-copy"><p class="drw-meta">Учебный чертёж · ${esc(sheet.sheet)}</p>
+          <h2 class="drw-title">${esc(sheet.title)}</h2>
+          <p>Получите перечень материалов, их количество и стоимость.</p>
+          <button type="button" class="btn-brand" id="drwRun">Распознать чертёж</button></div>
+        <div class="dp-wrap drw-thumb">${drwPlan()}</div>
+      </div>`;
+    } else if (duringScan) {
+      body = `<div class="da-card drw-lead"><div class="drw-lead-copy">
+        <h2 class="drw-title" role="status">Распознаём учебный чертёж</h2>
+        ${drwStages(DRW.step)}</div><div class="dp-wrap drw-thumb">${drwPlan()}</div></div>`;
     } else {
+      const rows = specRows();
+      const total = rows.reduce((sum, r) => sum + r.qty * r.price, 0);
       const legend = Object.keys(KINDS).map((k) => {
         const q = ITEMS.filter((i) => i.k === k).length;
-        return `<button type="button" class="dl-chip${DRW.shown[k] === false ? " off" : ""}" data-k="${k}" style="--c:${KINDS[k].color}">${esc(KINDS[k].name.split(",")[0])} <b>${q}</b></button>`;
-      }).join("") + `<button type="button" class="dl-chip${DRW.shown.cable === false ? " off" : ""}" data-k="cable" style="--c:#F04E8E">Трассы кабеля</button>`;
+        return `<button type="button" class="dl-chip${DRW.shown[k] === false ? " off" : ""}" aria-pressed="${DRW.shown[k] !== false}" data-k="${k}" style="--c:${KINDS[k].color}">${esc(KINDS[k].name.split(",")[0])} <b>${q}</b></button>`;
+      }).join("") + `<button type="button" class="dl-chip${DRW.shown.cable === false ? " off" : ""}" aria-pressed="${DRW.shown.cable !== false}" data-k="cable" style="--c:#F04E8E">Трассы кабеля</button>`;
       const grp = {};
       rows.forEach((r) => { (grp[r.grp] = grp[r.grp] || []).push(r); });
       const spec = Object.keys(grp).map((g) => `<tr class="da-g"><td colspan="5">${esc(g)}</td></tr>` + grp[g].map((r) => `
         <tr><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td class="n">${num(r.qty)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.qty * r.price)}</td></tr>`).join("")).join("");
       const vol = roomRows().map(([room, name, area, lamps, sockets, switches]) =>
         `<tr><td>${room}</td><td>${esc(name)}</td><td class="n">${num(area)}</td><td class="n">${lamps}</td><td class="n">${sockets}</td><td class="n">${switches}</td></tr>`).join("");
+      const specActive = DRW.tab === "spec";
+      const planOpen = $d("#drwDrawing", sec)?.open;
       body = `
-        <div class="da-kpi">
-          <div><b>${pcs}</b><span>элементов найдено</span></div>
-          <div><b>${ROOMS.length}</b><span>помещений · ${num(ROOMS.reduce((a, r) => a + r.a, 0))} м²</span></div>
-          <div><b>${num(CABLES.slice(0, 3).reduce((a, c) => a + c.qty, 0))} м</b><span>кабеля по трассам</span></div>
-          <div><b>${rows.length}</b><span>позиций в спецификации</span></div>
-          <div><b>${money(total)}</b><span>материалы по прайсу</span></div>
-        </div>
-        <div class="da-card"><div class="da-h">${esc(s.title)} <small>Учебный лист · ${esc(s.sheet)}</small></div>
-          <div class="dl-legend">${legend}</div>
-          <div class="dp-wrap">${drwPlan()}</div></div>
-        <div class="da-card">
-          <div class="da-tabs">
-            <button type="button" class="chip${DRW.tab === "spec" ? " on" : ""}" data-tab="spec">Спецификация</button>
-            <button type="button" class="chip${DRW.tab === "vol" ? " on" : ""}" data-tab="vol">Объёмы по помещениям</button>
-            <span class="grow"></span>
-            <button type="button" class="btn-ghost" id="drwCsv">Скачать CSV</button>
-            <button type="button" class="btn-brand" id="drwTkp">Сформировать ТКП →</button>
+        <div class="da-card drw-report">
+          <div class="drw-result-head">
+            <div id="drwEstimate" class="drw-estimate" role="status" tabindex="-1">
+              <h2 class="drw-label">Смета на материалы</h2>
+              <strong>${money(total)}</strong>
+              <span>Позиций в спецификации: ${rows.length} · ${esc(sheet.sheet)}</span>
+            </div>
+            <div class="drw-actions"><button type="button" class="btn-brand" id="drwTkp">Сформировать ТКП</button>
+              <button type="button" class="btn-ghost" id="drwRun">Распознать снова</button></div>
           </div>
-          ${DRW.tab === "spec"
-            ? `<table class="da-t"><thead><tr><th>Наименование</th><th>Ед.</th><th class="n">Кол-во</th><th class="n">Цена</th><th class="n">Сумма</th></tr></thead><tbody>${spec}</tbody>
-               <tfoot><tr><td colspan="4">Итого материалы</td><td class="n">${money(total)}</td></tr></tfoot></table>`
-            : `<table class="da-t"><thead><tr><th>№</th><th>Помещение</th><th class="n">Площадь, м²</th><th class="n">Светильники</th><th class="n">Розетки</th><th class="n">Выключатели</th></tr></thead><tbody>${vol}</tbody></table>`}
-        </div>`;
+          <div class="da-tabs drw-tabs" role="group" aria-label="Состав расчёта">
+            <button type="button" class="chip${specActive ? " on" : ""}" data-tab="spec" aria-pressed="${specActive}" aria-controls="drwTable">Спецификация</button>
+            <button type="button" class="chip${specActive ? "" : " on"}" data-tab="vol" aria-pressed="${!specActive}" aria-controls="drwTable">Объёмы по помещениям</button>
+            <button type="button" class="btn-ghost" id="drwCsv">Скачать CSV</button>
+          </div>
+          <div class="drw-table-scroll" id="drwTable" role="region" tabindex="0" aria-label="${specActive ? "Спецификация материалов" : "Объёмы по помещениям"}">
+            ${specActive
+              ? `<table class="da-t" aria-label="Спецификация материалов"><thead><tr><th>Наименование</th><th>Ед.</th><th class="n">Кол-во</th><th class="n">Цена</th><th class="n">Сумма</th></tr></thead><tbody>${spec}</tbody>
+                 <tfoot><tr><td colspan="4">Итого материалы</td><td class="n">${money(total)}</td></tr></tfoot></table>`
+              : `<table class="da-t" aria-label="Объёмы по помещениям"><thead><tr><th>№</th><th>Помещение</th><th class="n">Площадь, м²</th><th class="n">Светильники</th><th class="n">Розетки</th><th class="n">Выключатели</th></tr></thead><tbody>${vol}</tbody></table>`}
+          </div>
+        </div>
+        <details class="da-card drw-drawing" id="drwDrawing"${planOpen ? " open" : ""}>
+          <summary>Разметка на плане <small>${ROOMS.length} помещений · ${num(ROOMS.reduce((a, r) => a + r.a, 0))} м²</small></summary>
+          <div class="drw-drawing-body"><div class="drw-meta">Элементов: ${ITEMS.length} · Кабель: ${num(CABLES.slice(0, 3).reduce((a, c) => a + c.qty, 0))} м</div>
+            <div class="dl-legend">${legend}</div>
+            <div class="dp-wrap drw-plan">${drwPlan()}</div>
+          </div>
+        </details>`;
     }
-    sec.innerHTML = `<div class="da-wrap">
-      <div class="da-note">${DRW.uploadedName ? `Вы выбрали файл «${esc(DRW.uploadedName)}». Ниже показан подготовленный разбор учебного листа ЭОМ.` : "На учебном листе ЭОМ проверьте разметку, сверьте материалы и перенесите их в коммерческое предложение."}</div>
-      <div class="da-grid">${left}<div class="da-main">${body}</div></div></div>`;
+    sec.innerHTML = `<div class="da-wrap">${fileNote}${body}${source}</div>`;
   }
 
   async function drwRun() {
+    DRW.tab = "spec";
+    DRW.shown = {};
     DRW.stage = "scan";
     for (DRW.step = 0; DRW.step < 5; DRW.step++) { drwRender(); await wait(650); }
     DRW.stage = "done";
     drwRender();
+    const section = $d("#sec-drw");
+    if (section && !section.hidden && document.activeElement === document.body) {
+      $d("#drwEstimate", section)?.focus({ preventScroll: true });
+    }
   }
 
   function drwWire() {
@@ -219,10 +228,17 @@ const DEMO_AI = (() => {
     sec.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t || DRW.stage === "scan") return;
-      if (t.dataset.smp) { DRW.sample = SAMPLES.find((x) => x.id === t.dataset.smp); DRW.uploadedName = ""; DRW.stage = "idle"; drwRender(); }
-      else if (t.id === "drwRun") drwRun();
-      else if (t.dataset.k) { DRW.shown[t.dataset.k] = DRW.shown[t.dataset.k] === false; drwRender(); }
-      else if (t.dataset.tab) { DRW.tab = t.dataset.tab; drwRender(); }
+      if (t.id === "drwRun") drwRun();
+      else if (t.dataset.k) {
+        DRW.shown[t.dataset.k] = DRW.shown[t.dataset.k] === false;
+        drwRender();
+        $d(`[data-k="${t.dataset.k}"]`, sec)?.focus({ preventScroll: true });
+      }
+      else if (t.dataset.tab) {
+        DRW.tab = t.dataset.tab;
+        drwRender();
+        $d(`[data-tab="${DRW.tab}"]`, sec)?.focus({ preventScroll: true });
+      }
       else if (t.id === "drwCsv") {
         const rooms = DRW.tab === "vol";
         const header = rooms ? roomHeaders : ["Наименование", "Ед.", "Кол-во", "Цена, ₽", "Сумма, ₽"];
@@ -234,7 +250,7 @@ const DEMO_AI = (() => {
         download("Учебный_ЭОМ_лист5_" + (rooms ? "помещения" : "спецификация") + ".csv", csv, "text/csv;charset=utf-8");
       } else if (t.id === "drwTkp") {
         if (!TKP.drawing) TKP.standalone = { works: { ...TKP.works }, obj: TKP.obj, cus: TKP.cus };
-        TKP.drawing = { sheet: DRW.sample.sheet, rows: specRows() };
+        TKP.drawing = { sheet: DEMO_SHEET.sheet, rows: specRows() };
         TKP.works = { eom: true, shk: true };
         TKP.obj = 0;
         TKP.cus = 0;
@@ -245,7 +261,6 @@ const DEMO_AI = (() => {
     const pick = (f) => {
       if (!f || DRW.stage === "scan") return;
       DRW.uploadedName = f.name;
-      DRW.sample = SAMPLES[0];
       DRW.tab = "spec";
       drwRun();
     };

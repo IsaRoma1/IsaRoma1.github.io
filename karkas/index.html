@@ -2,12 +2,10 @@
 <html lang="ru">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<script src="src/static-demo.js?v=20261124-brand"></script>
+<script src="src/static-demo.js?v=20261130"></script>
 <meta charset="utf-8">
-<!-- maximum-scale=1: iPhone увеличивает страницу при нажатии на поле со
-     шрифтом мельче 16px и не возвращает обратно. Поля у нас мельче —
-     поиск в 11px, как во всей платформе (23.09.2026). -->
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Каркас — интерактивная демоверсия</title>
 <meta name="description" content="Каркас — платформа для строительно-монтажной компании: объекты, тендеры, снабжение, финансы и команда в едином контуре.">
 <!-- Превью ссылки в мессенджерах (Open Graph). Без этих строк Telegram брал
@@ -77,13 +75,13 @@
 <link rel="stylesheet" href="src/req.css?v=2026-10-23-02">
 <!-- Стеклянный слой — последним: он перебивает токены и раскладку всех
      файлов выше, но только при data-skin="glass" на <html>. -->
-<link rel="stylesheet" href="src/demo-ai.css?v=20261124-brand">
+<link rel="stylesheet" href="src/demo-ai.css?v=20261130">
 <link rel="stylesheet" href="src/glass.css?v=20261124-brand">
 <!-- Демо-сборка: обезличивание — свой знак вместо логотипа, без персонажей
      заказчика. -->
 <link rel="stylesheet" href="src/demo.css?v=20261124-brand">
 <link rel="stylesheet" href="src/demo-shell.css?v=20261124-brand">
-<link rel="stylesheet" href="src/case-tour.css?v=20261124-brand">
+<link rel="stylesheet" href="src/case-tour.css?v=20261130">
 </head>
 <body>
 
@@ -91,9 +89,11 @@
      отдельный адрес tv.html — он открывается без входа, и в этом весь
      смысл: на экран в столовой не может попасть лишнее. -->
 <aside class="side">
-  <div class="brand">
-    <img src="src/brand-mark.svg?v=20261124-brand" alt="" width="64" height="64">
-    <span><b>Каркас</b></span>
+  <div class="kt-brand-row">
+    <button type="button" class="brand kt-brand-reset" id="ktReset" title="Начать демо заново" aria-label="ИИ41 · Начать демо заново">
+      <img class="kt-brand-logo" src="src/ii41-logo.svg?v=20261130" alt="ИИ41" width="76" height="28">
+      <span class="kt-brand-badge">Демо<span class="kt-badge-tail">-режим</span></span>
+    </button>
     <button type="button" class="side-btn" id="side-btn" title="Свернуть меню" aria-expanded="true">
       <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
     </button>
@@ -256,21 +256,7 @@
   </header>
 
   <div id="offline" class="offline" hidden></div>
-  <section class="kt-guide" id="ktGuide" aria-labelledby="ktTitle" hidden>
-    <header class="kt-head"><span class="kt-kicker" id="ktLocation"></span>
-      <button type="button" class="kt-close" data-kt="collapse" aria-label="Свернуть подсказку раздела">Свернуть</button>
-    </header>
-    <h2 id="ktTitle"></h2>
-    <p class="kt-benefit" id="ktBenefit"></p>
-    <div class="kt-step"><b id="ktStepTitle"></b><p id="ktStepText"></p>
-      <button type="button" class="kt-locate" data-kt="locate" hidden>Показать на экране ↓</button>
-    </div>
-    <p class="kt-tab-tip" id="ktTip" role="status" hidden></p>
-    <div class="kt-actions">
-      <button type="button" class="kt-secondary" data-kt="back">Назад</button>
-      <button type="button" class="kt-primary" data-kt="next"></button>
-    </div>
-  </section>
+
 
   <!-- ── Эффективность ─────────────────────────────────── -->
   <!-- Переделано 30.09.2026 (заказчик: «с кнопкой „мало данных“ всё
@@ -703,22 +689,33 @@
 <script src="src/tasks.js?v=2026-10-23-01"></script>
 <script src="src/wg.js?v=2026-10-22-51"></script>
 <script src="src/req.js?v=2026-10-23-02"></script>
-<script src="src/demo-ai.js?v=20261124-brand"></script>
+<script src="src/demo-ai.js?v=20261130"></script>
 <script src="src/app.js?v=20261124-brand"></script>
-<dialog class="kt-welcome" id="ktWelcome" aria-labelledby="ktDialogTitle">
-  <div class="kt-intro">
-    <div class="kt-brand"><img src="src/brand-mark.svg?v=20261124-brand" alt="" width="36" height="36">Каркас</div>
-    <p class="kt-kicker" id="ktDialogKicker"></p>
-    <h1 id="ktDialogTitle" tabindex="-1"></h1>
-    <p class="kt-lead" id="ktDialogLead"></p>
-    <div id="ktDialogBody"></div>
-    <div class="kt-actions" id="ktDialogActions"></div>
-  </div>
+<div class="kt-layer" id="ktLayer" hidden>
+  <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
+  <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
+  <div class="kt-ring" aria-hidden="true"></div>
+  <section class="kt-bubble" role="region" aria-labelledby="ktTitle">
+    <div class="kt-bubble-head">
+      <span class="kt-kicker" id="ktProgress"></span>
+      <button type="button" class="kt-close" data-kt="close" aria-label="Закрыть подсказку">×</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true"><h2 id="ktTitle"></h2><p class="kt-copy" id="ktCopy"></p></div>
+    <div class="kt-actions">
+      <button type="button" class="kt-prev" data-kt="menu">Разделы</button>
+      <button type="button" class="kt-next" data-kt="next"></button>
+    </div>
+  </section>
+</div>
+<dialog class="kt-menu" id="ktMenu" aria-labelledby="ktMenuTitle">
+  <div class="kt-menu-head"><h2 id="ktMenuTitle">Гид по разделам</h2><button type="button" class="kt-close" data-kt="closeMenu" aria-label="Закрыть разделы">×</button></div>
+  <div class="kt-menu-list"></div>
+  <div class="kt-menu-actions"><button type="button" class="kt-prev" data-kt="restart">Пройти с начала</button></div>
 </dialog>
-<div class="kt-tab-note" role="status" hidden></div>
-<script src="src/tour-commercial.js?v=1"></script>
-<script src="src/tour-team.js?v=1"></script>
-<script src="src/tour-office.js?v=1"></script>
-<script src="src/case-tour.js?v=20261124-brand"></script>
+<script src="src/tour-position.js?v=20261130"></script>
+<script src="src/tour-commercial.js?v=20261130"></script>
+<script src="src/tour-team.js?v=20261130"></script>
+<script src="src/tour-office.js?v=20261130"></script>
+<script src="src/case-tour.js?v=20261130"></script>
 </body>
 </html>

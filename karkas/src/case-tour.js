@@ -1,294 +1,346 @@
-/* The guide follows the same section switches as the dashboard, including deep links. */
+/* One non-modal guide follows the actual controls and their asynchronous results. */
 (() => {
   "use strict";
-  const sections = window.KarkasTourSections;
-  const story = ["drw", "tkp", "sit", "req", "snb", "fin"];
+  const data = window.KarkasTourSections;
   const groups = [
-    ["От чертежа до бюджета", ["drw", "tkp", "tnd", "sit", "req", "snb", "fin"]],
-    ["Работа команды", ["msg", "tsk", "wg", "emp", "tv", "me"]],
-    ["Документы и справочные данные", ["fil", "let", "ref"]],
-    ["Обучение и настройка", ["lrn", "iss", "usr"]]
+    ["Работа команды", ["msg", "tsk", "emp"]],
+    ["От тендера до бюджета", ["tnd", "drw", "tkp", "sit", "req", "snb", "fin"]],
+    ["Документы и справочники", ["fil", "let", "ref"]],
+    ["Управление", ["lrn", "iss", "wg", "tv", "me", "usr"]]
   ];
-  const $ = id => document.getElementById(id);
-  const guide = $("ktGuide");
-  const dialog = $("ktWelcome");
-  const tip = $("ktTip");
-  const floatingTip = document.querySelector(".kt-tab-note");
-  const locate = guide.querySelector('[data-kt="locate"]');
-  const back = guide.querySelector('[data-kt="back"]');
-  const next = guide.querySelector('[data-kt="next"]');
-  const anchors = new Map([...document.querySelectorAll(".side [data-s]")].map(a => [a.dataset.s, a]));
-  const names = new Map([...anchors].map(([id, a]) => [id, a.textContent.trim()]));
+  const byId = id => document.getElementById(id);
+  const layer = byId("ktLayer"), menu = byId("ktMenu");
+  const reset = byId("ktReset"), next = layer.querySelector("[data-kt=next]");
+  const menuButton = layer.querySelector("[data-kt=menu]");
+  const anchors = new Map([...document.querySelectorAll(".side a[data-s]")].map(a => [a.dataset.s,a]));
+  // Badge counts are dynamic, so take just the text nodes for the section names.
+  const names = new Map([...anchors].map(([id,a]) => [id,[...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim()]));
   const entry = new URLSearchParams(window.KARKAS_DEMO?.entrySearch ?? location.search);
-  let id = "";
-  let index = 0;
-  let inStory = false;
-  let collapsed = false;
-  let target;
-  let lastTab = null;
-  let queued = false;
-  let noteTimer;
-  let guideInView = true;
-  const changes = new MutationObserver(scheduleRefresh);
-  const visible = el => !!el && !el.closest("[hidden]") && el.getClientRects().length > 0;
-  const allowed = key => sections[key] && anchors.has(key) && !anchors.get(key).hidden && !anchors.get(key).hasAttribute("data-off");
-  const keyForPage = () => document.documentElement.dataset.sec || entry.get("s") || "emp";
-  const step = () => sections[id]?.steps[index];
-
-  function setSeen() {
-    try { localStorage.setItem("case-guide-intro-v1", "1"); } catch (_) { /* private browsing */ }
+  const storeKey = "bubble-guide-visited-v1";
+  const route = () => groups.flatMap(g => g[1]).filter(allowed);
+  const allowed = id => data[id] && anchors.has(id) && !anchors.get(id).hidden && !anchors.get(id).hasAttribute("data-off");
+  const current = () => document.documentElement.dataset.sec || entry.get("s") || "emp";
+  const step = () => data[state.id]?.steps[state.index];
+  const visible = el => !!el && !el.closest("[hidden],dialog:not([open])") && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  let state = {kind: "boot"}, parentState, anchor, observedSection = current();
+  let frame = 0, timer = 0, reveal = false;
+  let lastTitle = "", lastText = "", initialized = false;
+  function remember() { try { localStorage.setItem(storeKey, "1"); } catch (_) {} }
+  function seen() { try { return !!localStorage.getItem(storeKey); } catch (_) { return false; } }
+  function activeDialog() {
+    return [...document.querySelectorAll("dialog[open], [role=dialog]")].filter(el => el !== menu && visible(el)).pop();
   }
-  function hasSeen() {
-    try { return localStorage.getItem("case-guide-intro-v1") === "1"; } catch (_) { return false; }
+  function cardClose(modal) {
+    return modal?.querySelector("#tskClose, .mc-x[data-close], .mc-head [data-close], .iss-x[data-x], #spClose, #cntNo, .rg-form [data-no]");
   }
-  function button(text, className, fn) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = className;
-    b.textContent = text;
-    b.addEventListener("click", fn);
-    return b;
-  }
-  function hideNote() {
-    clearTimeout(noteTimer);
-    floatingTip.hidden = true;
-  }
-  function unmark() {
-    if (target) target.classList.remove("kt-highlight");
-    target = null;
-  }
-  function findTarget(selector) {
-    if (!selector) return null;
-    return [...document.querySelectorAll(selector)].find(visible) || null;
-  }
-  function refreshTarget() {
-    const found = guide.hidden || dialog.open ? null : findTarget(step()?.selector);
-    if (found !== target) {
-      unmark();
-      target = found;
-      if (target) target.classList.add("kt-highlight");
-    }
-    locate.hidden = !target;
-  }
-  function syncDock() {
-    const resume = document.querySelector("[data-demo-resume]");
-    if (resume) resume.hidden = !sections[id] || (!collapsed && guideInView);
-  }
-  function refreshTab() {
-    if (guide.hidden || dialog.open) return;
-    const tabs = sections[id]?.tabs || [];
-    if (!tabs.length) return;
-    if (lastTab && findTarget(lastTab.selector)) return;
-    const active = tabs.find(tab => {
-      const el = findTarget(tab.selector);
-      return el && el.matches('.on, .active, [aria-selected="true"], [aria-pressed="true"]');
-    });
-    if ((active || null) !== lastTab) displayTab(active || null, false);
-  }
-  function scheduleRefresh() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; refreshTarget(); refreshTab(); });
-  }
-  function displayTab(tab, notify) {
-    lastTab = tab;
-    tip.hidden = !tab;
-    tip.textContent = tab ? tab.title + " · " + tab.text : "";
-    hideNote();
-    if (!tab || !notify || guide.hidden || dialog.open) return;
-    const rect = guide.getBoundingClientRect();
-    if (rect.bottom > 80 && rect.top < window.innerHeight - 48) return;
-    floatingTip.textContent = tip.textContent;
-    floatingTip.hidden = false;
-    noteTimer = setTimeout(hideNote, 7000);
-  }
-  function storyRoute() { return story.filter(allowed); }
-  function paint() {
-    const data = sections[id];
-    guide.hidden = !data || collapsed;
-    syncDock();
-    if (guide.hidden) { unmark(); return; }
-    const route = storyRoute();
-    const position = inStory ? route.indexOf(id) : -1;
-    $("ktLocation").textContent = (position < 0 ? "Гид" : "Гид · " + (position + 1) + " из " + route.length) + " · " + names.get(id);
-    $("ktTitle").textContent = data.title;
-    $("ktBenefit").textContent = data.benefit;
-    $("ktStepTitle").textContent = (index + 1) + "/" + data.steps.length + " · " + step().label;
-    $("ktStepText").textContent = step().text;
-    back.disabled = index === 0 && position <= 0;
-    if (index + 1 < data.steps.length) next.textContent = "Следующий шаг";
-    else if (position >= 0 && position + 1 < route.length) next.textContent = "Далее · " + names.get(route[position + 1]);
-    else next.textContent = position < 0 ? "К другим разделам" : "Итог кейса";
-    refreshTarget();
-  }
-  function watchPage() {
-    const current = keyForPage();
-    if (current !== id) {
-      changes.disconnect();
-      hideNote();
-      unmark();
-      id = current;
-      index = 0;
-      collapsed = false;
-      if (!story.includes(id)) inStory = false;
-      displayTab(null, false);
-      const root = $("sec-" + id);
-      if (root) changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "open", "aria-selected"] });
-      paint();
-    }
-  }
-  function showGuide() {
-    collapsed = false;
-    paint();
-    if (!guide.hidden) {
-      guide.scrollIntoView({block: "start"});
-      const title = $("ktTitle");
-      title.tabIndex = -1;
-      title.focus({preventScroll: true});
-    }
-  }
-  function leaveDialog() {
-    setSeen();
-    if (dialog.open) dialog.close();
-    hideNote();
-  }
-  function visit(key, n = 0) {
-    if (!allowed(key)) { showDialog("map"); return; }
-    leaveDialog();
-    if (keyForPage() !== key) anchors.get(key).click();
-    watchPage();
-    index = n;
-    showGuide();
-  }
-  function startStory() {
-    const route = storyRoute();
-    if (!route.length) return;
-    inStory = true;
-    visit(route[0]);
-  }
-  function introList() {
-    const list = document.createElement("ol");
-    list.className = "kt-journey";
-    for (const [heading, body] of [
-      ["Инженер разбирает чертёж", "Выберите лист или перетащите файл. Проверьте спецификацию и объёмы работ."],
-      ["Сметчик готовит предложение", "Выберите работы и условия оплаты. Посмотрите сумму, которую увидит заказчик."],
-      ["Руководитель проверяет стройку", "Откройте дом 3 ЖК «Северный парк». Сверьте заявку мастера, цены поставщиков и фактические расходы."]
-    ]) {
-      const row = document.createElement("li");
-      const title = document.createElement("b");
-      const desc = document.createElement("span");
-      title.textContent = heading; desc.textContent = body;
-      row.append(title, desc); list.append(row);
-    }
-    return list;
-  }
-  function mapList() {
-    const box = document.createElement("div");
-    box.className = "kt-map-list";
-    for (const [title, ids] of groups) {
-      const items = ids.filter(allowed);
-      if (!items.length) continue;
-      const section = document.createElement("div");
-      section.className = "kt-map-group";
-      const h = document.createElement("h3");
-      h.textContent = title;
-      const list = document.createElement("ul");
-      for (const key of items) {
-        const li = document.createElement("li");
-        li.append(button(names.get(key), "kt-secondary", () => { inStory = false; visit(key); }));
-        list.append(li);
+  function hasDraft(modal) {
+    return [...modal.querySelectorAll("input:not([type=hidden]),textarea,select,[contenteditable=true]")].some(el => {
+      if (el.isContentEditable) return !!el.textContent.trim();
+      if (el.matches("select")) {
+        const options = [...el.options], defaults = options.some(o => o.defaultSelected);
+        return options.some((o, i) => o.selected !== (defaults ? o.defaultSelected : i === 0 && !el.multiple));
       }
-      section.append(h, list); box.append(section);
-    }
-    return box;
+      if (el.matches("input[type=checkbox],input[type=radio]")) return el.checked !== el.defaultChecked;
+      return (el.value || "") !== (el.defaultValue || "");
+    });
   }
-  function showDialog(page) {
-    hideNote();
-    const isIntro = page === "intro";
-    const isMap = page === "map";
-    $("ktDialogKicker").textContent = isMap ? "Гид по разделам" : "Гид по демо · Северный Монтаж";
-    $("ktDialogTitle").textContent = isIntro ? "Сколько будет стоить монтаж?" : isMap ? "Что хотите проверить?" : "Из чего складывается цена монтажа";
-    $("ktDialogLead").textContent = isIntro
-      ? "Заказчик ЖК «Северный парк» прислал план этажа и ждёт цену монтажа. Вместе со сметчиком подготовьте предложение, затем проверьте, что заказал участок и сколько компания потратила на материалы."
-      : isMap ? "Выберите раздел. Гид покажет задачу сотрудника, подскажет, куда нажать, и объяснит, как проверить результат."
-      : "Состав работ можно сверить со спецификацией, цену закупки — с предложениями поставщиков, а расходы — с бюджетом объекта. Теперь посмотрите, как команда обсуждает поставку и передаёт поручения.";
-    const body = $("ktDialogBody");
-    body.replaceChildren();
-    if (isIntro) body.append(introList());
-    if (isMap) body.append(mapList());
-    const actions = $("ktDialogActions");
-    const close = () => { leaveDialog(); showGuide(); };
-    actions.replaceChildren();
-    if (isIntro) actions.append(button("Начать с чертежа", "kt-primary", startStory),
-      button("Выбрать раздел", "kt-secondary", () => showDialog("map")));
-    else if (isMap) actions.append(button("К текущему разделу", "kt-primary", close),
-      button("Кейс с начала", "kt-secondary", () => showDialog("intro")));
-    else actions.append(button("Перейти в мессенджер", "kt-primary", () => { inStory = false; visit("msg"); }),
-      button("Все разделы", "kt-secondary", () => showDialog("map")));
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    $("ktDialogTitle").focus({preventScroll: true});
-    refreshTarget();
+  function find(selector, modal) {
+    if (!selector) return null;
+    return [...document.querySelectorAll(selector)].find(el => (!modal || modal.contains(el)) && visible(el)) || null;
   }
-  guide.addEventListener("click", e => {
-    const control = e.target.closest("[data-kt]");
-    if (!control || !step()) return;
-    const action = control.dataset.kt;
-    if (action === "collapse") {
-      collapsed = true; paint(); hideNote();
-      document.querySelector("[data-demo-resume]")?.focus({preventScroll: true});
-    } else if (action === "locate") {
-      refreshTarget();
-      if (!target) return;
-      target.scrollIntoView({block: "center", inline: "nearest"});
-      if (target.matches("button, a, select, input, textarea, [tabindex]")) target.focus({preventScroll: true});
-    } else {
-      const route = storyRoute();
-      const pos = inStory ? route.indexOf(id) : -1;
-      if (action === "back" && index > 0) index--;
-      else if (action === "back" && pos > 0) {
-        const previous = route[pos - 1];
-        visit(previous, sections[previous].steps.length - 1); return;
-      } else if (action === "next" && index + 1 < sections[id].steps.length) index++;
-      else if (action === "next" && pos >= 0 && pos + 1 < route.length) { visit(route[pos + 1]); return; }
-      else if (action === "next") { showDialog(pos >= 0 ? "end" : "map"); return; }
-      paint();
+  function elementFor(s, modal) {
+    return s && (find(s.selector, modal) || find(s.fallback, modal));
+  }
+  function change(value) {
+    clearTimeout(timer); timer = 0;
+    state = value; reveal = true;
+    render();
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
+  }
+  function retryAfter(ms) {
+    if (!timer) timer = setTimeout(() => { timer = 0; schedule(); }, ms);
+  }
+  function bindAnchor(el) {
+    if (el === anchor) return;
+    if (anchor) {
+      const ids = (anchor.getAttribute("aria-describedby") || "").split(/\s+/).filter(s => s && s !== "ktCopy");
+      if (ids.length) anchor.setAttribute("aria-describedby", ids.join(" "));
+      else anchor.removeAttribute("aria-describedby");
     }
-  });
-  // Capture the clicked tab before the original module replaces its markup.
-  document.addEventListener("click", e => {
-    const nav = e.target.closest(".side a[data-s]");
-    if (nav && allowed(nav.dataset.s) && !dialog.open) {
-      requestAnimationFrame(() => { if (keyForPage() === nav.dataset.s) showGuide(); });
+    anchor = el;
+    if (el) {
+      const before = el.getAttribute("aria-describedby") || "";
+      el.setAttribute("aria-describedby", (before + " ktCopy").trim());
+    }
+  }
+  function hide() {
+    layer.hidden = true; bindAnchor(null);
+    if (layer.parentElement !== document.body) document.body.appendChild(layer);
+  }
+  function show(el, progress, title, text, cta, disabled = false) {
+    const host = el?.closest("dialog[open]") || document.body;
+    if (layer.parentElement !== host) host.appendChild(layer);
+    bindAnchor(el);
+    layer.hidden = false;
+    if (byId("ktProgress").textContent !== progress) byId("ktProgress").textContent = progress;
+    if (title !== lastTitle) { byId("ktTitle").textContent = title; lastTitle = title; }
+    if (text !== lastText) { byId("ktCopy").textContent = text; lastText = text; }
+    if (next.textContent !== cta) next.textContent = cta;
+    next.toggleAttribute("data-skip", cta === "Пропустить");
+    next.disabled = disabled;
+    const secondary = state.kind === "reset" ? "Отмена" : "Разделы";
+    if (menuButton.textContent !== secondary) menuButton.textContent = secondary;
+    layer.dataset.kind = state.kind;
+    window.KarkasSpotlight.place(layer, el, reveal);
+    reveal = false;
+  }
+  function section(id, index = 0) {
+    if (!allowed(id)) return;
+    if (current() === id) observedSection = id;
+    remember();
+    change({kind: "step", id, index, since: Date.now()});
+  }
+  function visit(id) {
+    if (menu.open) menu.close();
+    const modal = activeDialog();
+    const dismiss = cardClose(modal);
+    if (dismiss && !hasDraft(modal)) dismiss.click();
+    if (activeDialog()) {
+      change({kind: "leave", id: current(), dest: id});
       return;
     }
-    if (guide.contains(e.target) || !sections[id] || dialog.open) return;
-    const tab = sections[id].tabs?.find(t => e.target.closest(t.selector));
-    if (tab) displayTab(tab, true);
+    if (current() !== id) anchors.get(id)?.click();
+    if (current() === id) section(id);
+  }
+  function advance(id, index) {
+    if (index + 1 < data[id].steps.length) section(id, index + 1);
+    else {
+      const ids = route(), dest = ids[ids.indexOf(id) + 1];
+      change({kind: "handoff", id, dest});
+    }
+  }
+  function afterAction(id, index, item) {
+    if (item.waitFor && !find(item.waitFor)) {
+      change({kind: "wait", id, index, until: Date.now() + 12000});
+    } else advance(id, index);
+  }
+  function render() {
+    if (!initialized || menu.open || state.kind === "off" || state.kind === "boot") { hide(); return; }
+    if (state.kind === "intro") {
+      const first = allowed("msg") ? "msg" : route()[0];
+      if (!first) return;
+      show(anchors.get(first), "Демо ИИ41", "Откройте мессенджер", "Узнайте в чате стройки, когда привезут кабель. Начните с подсвеченного раздела.", "Открыть");
+      return;
+    }
+    if (state.kind === "reset") {
+      show(reset, "Демо-режим", "Начать демо заново?", "Учебные данные вернутся к исходному виду. Ваши изменения в этой демоверсии будут сброшены.", "Начать заново");
+      return;
+    }
+    const heading = names.get(state.id) || "Гид";
+    const modal = activeDialog();
+    if (state.kind === "leave") {
+      if (!modal) { visit(state.dest); return; }
+      const dismiss = cardClose(modal) || modal.querySelector('[aria-label="Закрыть"]');
+      show(dismiss || modal.querySelector("h2,h3") || modal, heading, "Закройте карточку", "После закрытия откроется раздел «" + names.get(state.dest) + "».", "Разделы");
+      return;
+    }
+    if (state.kind === "handoff") {
+      if (!state.dest) {
+        show(find("[data-demo-home]"), "Гид по разделам", "Вы прошли разделы", "Вернитесь к любому примеру для повторного показа.", "Выбрать раздел");
+      } else {
+        // A finished example stays on screen until the visitor chooses another module.
+        const nav = anchors.get(state.dest);
+        const target = !modal && visible(nav) ? nav : modal?.querySelector("h2,h3,button") || null;
+        show(target, "Следующий раздел", names.get(state.dest), data[state.dest].benefit, "Открыть раздел");
+      }
+      return;
+    }
+    if (state.kind === "tab") {
+      const original = state.clicked?.isConnected && visible(state.clicked) ? state.clicked : null;
+      const active = [...document.querySelectorAll(state.tab.selector)].find(el =>
+        visible(el) && el.matches('.on, .active, [aria-pressed=true], [aria-selected=true]'));
+      const el = find(state.tab.anchor, modal) || original || active || elementFor(step(), modal);
+      show(el, heading, state.tab.title, state.tab.text, "К шагам");
+      return;
+    }
+    if (state.kind === "wait") {
+      const item = step();
+      if (find(item.waitFor, modal)) { advance(state.id, state.index); return; }
+      if (Date.now() >= state.until) {
+        show(elementFor(item, modal), heading, "Результат пока не появился", "Повторите действие или перейдите к другим разделам.", "Вернуться к шагу");
+      } else {
+        const scanning = state.id === "drw";
+        const el = scanning ? find("#sec-drw .da-card .da-h") : elementFor(item, modal);
+        show(el, heading, scanning ? "Разбираем учебный чертёж" : "Открываем результат", scanning ? "Сейчас появится ведомость материалов с количеством и стоимостью." : "Следующая подсказка появится рядом с результатом.", "Ожидаем…", true);
+        retryAfter(180);
+      }
+      return;
+    }
+    const item = step();
+    if (!item) { hide(); return; }
+    let target = elementFor(item, modal);
+    if (!target) {
+      // Give the module time to render. A section can also reopen in a card or on another tab.
+      if (Date.now() - state.since < 700) { hide(); retryAfter(110); return; }
+      const steps = data[state.id].steps;
+      const later = steps.findIndex((s,i) => i > state.index && elementFor(s, modal));
+      if (later !== -1) { section(state.id, later); return; }
+      if (modal) {
+        show(modal.querySelector("h2,h3,button") || modal, heading, "Вы открыли карточку", "Посмотрите детали. Закройте карточку, чтобы продолжить подсказки в разделе.", "Разделы");
+        return;
+      }
+      // Returning to a list can make an earlier real action available again.
+      if (!state.skipped) {
+        const earlier = steps.findIndex((s,i) => i < state.index && elementFor(s, null));
+        if (earlier !== -1) { section(state.id, earlier); return; }
+      }
+      change({kind: "handoff", id: state.id, dest: route()[route().indexOf(state.id) + 1]});
+      return;
+    }
+    const count = (state.index + 1) + " / " + data[state.id].steps.length;
+    const last = state.index === data[state.id].steps.length - 1;
+    const cta = item.advance === "next" ? (last ? "Завершить" : "Далее") : "Пропустить";
+    show(target, heading + " · " + count, item.label, item.text, cta);
+  }
+  function closeGuide() {
+    const destination = anchor;
+    const viaBubble = layer.contains(document.activeElement);
+    if (state.kind === "reset" && parentState) {
+      const previous = parentState; parentState = null; change(previous);
+    } else { remember(); change({kind: "off"}); }
+    if (viaBubble) {
+      const focus = destination?.matches("a,button,input,select,textarea,[tabindex]") && visible(destination)
+        ? destination : document.querySelector("[data-demo-home]");
+      focus?.focus({preventScroll: true});
+    }
+  }
+  function forward() {
+    const {kind, id, index} = state;
+    if (kind === "intro") { visit(allowed("msg") ? "msg" : route()[0]); return; }
+    if (kind === "reset") { window.KARKAS_DEMO.reset(); return; }
+    if (kind === "handoff") { if (state.dest) visit(state.dest); else openMenu(); return; }
+    if (kind === "leave") { openMenu(); return; }
+    if (kind === "wait" || kind === "tab") { section(id, state.tab?.resumeAt ?? index); return; }
+    if (kind !== "step") return;
+    if (next.textContent === "Разделы") { openMenu(); return; }
+    advance(id, index);
+    if (state.kind === "step") state.skipped = true;
+  }
+  function openMenu() {
+    const list = menu.querySelector(".kt-menu-list");
+    list.replaceChildren();
+    for (const [title, ids] of groups) {
+      const available = ids.filter(allowed);
+      if (!available.length) continue;
+      const group = document.createElement("section"); group.className = "kt-menu-group";
+      const h = document.createElement("h3"); h.textContent = title; group.appendChild(h);
+      for (const id of available) {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.section = id; b.textContent = names.get(id);
+        if (id === current()) b.setAttribute("aria-current", "step");
+        group.appendChild(b);
+      }
+      list.appendChild(group);
+    }
+    hide();
+    if (!menu.open) menu.showModal();
+  }
+  menu.addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    if (button.dataset.section) { visit(button.dataset.section); return; }
+    menu.close();
+    if (button.dataset.kt === "restart") change({kind: "intro"});
+    else schedule();
+  });
+  menu.addEventListener("close", schedule);
+  reset.addEventListener("click", () => {
+    if (state.kind === "reset") { closeGuide(); return; }
+    parentState = state; change({kind:"reset"});
+  });
+  layer.addEventListener("click", event => {
+    const action = event.target.closest("[data-kt]")?.dataset.kt;
+    if (!action) return;
+    if (action === "close" || (action === "menu" && state.kind === "reset")) closeGuide();
+    else if (action === "menu") openMenu();
+    else if (action === "next" && !next.disabled) forward();
+  });
+  function matched(el, selector) { return selector && el.closest(selector); }
+  function capture(event) {
+    const el = event.target;
+    if (!initialized || !el.closest || layer.contains(el) || menu.contains(el) || menu.open) return;
+    const nav = el.closest(".side [data-s]");
+    if (nav && allowed(nav.dataset.s) && event.type === "click") {
+      const id = nav.dataset.s, beforeNavigation = state;
+      setTimeout(() => {
+        if (current() === id && state === beforeNavigation) section(id);
+      }, 0);
+      return;
+    }
+    if (!["step","tab","wait","handoff"].includes(state.kind)) return;
+    const snapshot = state, {id} = state, index = state.index ?? 0, steps = data[id].steps;
+    const qualifies = s => {
+      if (!s || s.advance === "next") return false;
+      if (s.advance === "change" ? event.type !== "change" : event.type !== "click") return false;
+      return matched(el,s.selector) || matched(el,s.fallback);
+    };
+    // Someone exploring independently can open a task or conversation ahead of the suggested step.
+    const hit = qualifies(steps[index]) ? index : steps.findIndex(qualifies);
+    const after = fn => setTimeout(() => { if (state === snapshot && current() === id) fn(); }, 0);
+    if (hit !== -1) { after(() => afterAction(id, hit, steps[hit])); return; }
+    if (id === "drw" && (event.type === "drop" && el.closest("#drwDrop") || event.type === "change" && el.id === "drwFile")) {
+      after(() => afterAction(id, 0, steps[0])); return;
+    }
+    if (event.type !== "click") return;
+    const tab = data[id].tabs?.find(t => matched(el, t.selector));
+    if (tab) {
+      const clicked = el.closest(tab.selector);
+      after(() => change({kind:"tab",id,index,tab,clicked}));
+    }
+  }
+  for (const type of ["click","change","drop"]) document.addEventListener(type, capture, true);
+  document.addEventListener("keydown", event => {
+    const nav = event.target.closest?.(".side a[data-s]");
+    if (nav && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); nav.click(); return; }
+    if (event.key === "Escape" && !menu.open && !layer.hidden) {
+      event.preventDefault(); event.stopPropagation(); closeGuide();
+    }
   }, true);
-  dialog.addEventListener("cancel", setSeen);
-  dialog.addEventListener("close", scheduleRefresh);
-  new MutationObserver(watchPage).observe(document.documentElement, {attributes: true, attributeFilter: ["data-sec"]});
-  // Permissions are applied asynchronously. Never build the map from the HTML placeholders.
-  function initAfterAccess() {
-    if (!allowed("drw")) return false;
-    watchPage();
-    if (entry.get("tour") === "map") showDialog("map");
-    else if (entry.get("tour") === "start" || (!entry.has("s") && !hasSeen())) showDialog("intro");
-    return true;
+  document.addEventListener("scroll", schedule, {capture:true,passive:true});
+  window.addEventListener("resize", schedule);
+  window.visualViewport?.addEventListener("resize", schedule);
+  window.visualViewport?.addEventListener("scroll", schedule);
+  document.addEventListener("transitionend", schedule);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(schedule).observe(layer.querySelector(".kt-bubble"));
+  // Module renderers replace both rows and drawers. Observe the application, never our own writes.
+  new MutationObserver(records => {
+    if (records.every(r => layer.contains(r.target) || menu.contains(r.target))) return;
+    if (!initialized) { initialize(); return; }
+    const id = current();
+    if (id !== observedSection) {
+      observedSection = id;
+      if (allowed(id) && !["intro","off","reset"].includes(state.kind)) { section(id); return; }
+    }
+    if (state.kind !== "off") schedule();
+  }).observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:["hidden","open","class","aria-selected"]});
+  new MutationObserver(() => {
+    const id = current();
+    if (!initialized || id === observedSection) return;
+    observedSection = id;
+    if (allowed(id) && !["off","intro","reset"].includes(state.kind)) section(id);
+  }).observe(document.documentElement,{attributes:true,attributeFilter:["data-sec"]});
+  function initialize() {
+    if (initialized || !allowed("msg")) return;
+    initialized = true; observedSection = current();
+    for (const a of anchors.values()) { a.setAttribute("role","button"); a.tabIndex = 0; }
+    if (entry.get("tour") === "map") { state = {kind:"off"}; openMenu(); }
+    else if (entry.get("tour") === "reset") { parentState = {kind:"intro"}; change({kind:"reset"}); }
+    else if (entry.get("tour") === "start" || (!entry.has("s") && !seen())) change({kind:"intro"});
+    else if (entry.has("s") && allowed(current())) section(current());
+    else change({kind:"off"});
   }
-  if (typeof IntersectionObserver !== "undefined") {
-    new IntersectionObserver(entries => {
-      guideInView = entries[0].isIntersecting;
-      syncDock();
-    }, {threshold: 0.15}).observe(guide);
-  }
-  window.KarkasTour = {open: () => showDialog("map"), current: showGuide};
-  watchPage();
-  if (!initAfterAccess()) {
-    const access = new MutationObserver(() => {
-      if (initAfterAccess()) access.disconnect();
-    });
-    access.observe(document.querySelector(".side"), {subtree: true, attributes: true, attributeFilter: ["hidden"]});
-  }
+  window.KarkasTour = {open:openMenu};
+  initialize();
 })();
