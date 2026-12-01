@@ -253,7 +253,7 @@ function readURL() {
   // старые ссылки ведут туда.
   if (STATE.sort === "grp") { STATE.sort = "rate"; STATE.tab = "depts"; }
   /* Раздел. Витрина этот параметр не читает: там разделов нет. */
-  STATE.sec = q.get("s") || (q.get("tour") === "value" ? "snb" : "");
+  STATE.sec = q.get("s") || (!isTV() && !["start", "map", "reset"].includes(q.get("tour")) ? "msg" : "");
   // Вкладка справочника — чтобы обновление страницы не уводило на первую.
   STATE.ref = q.get("t") || "";
   const v = q.get("view");
@@ -268,8 +268,9 @@ function readURL() {
 
 function writeURL() {
   const q = new URLSearchParams();
-  const valueEdition = new URLSearchParams(location.search).get("tour") === "value";
-  if (valueEdition) q.set("tour", "value");
+  const edition = new URLSearchParams(location.search).get("tour");
+  const valueEdition = !isTV() && !["start", "map", "reset"].includes(edition);
+  if (edition && ["value", "start", "map", "reset"].includes(edition)) q.set("tour", edition);
   if (STATE.band) q.set("band", STATE.band);
   if (STATE.dept) q.set("dept", STATE.dept);
   if (!STATE.low) q.set("low", "0");

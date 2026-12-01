@@ -2,18 +2,18 @@
 <html lang="ru">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<script src="src/static-demo.js?v=20261130-value"></script>
+<script src="src/static-demo.js?v=20261201-company"></script>
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Каркас — интерактивная демоверсия</title>
-<meta name="description" content="Каркас — платформа для строительно-монтажной компании: объекты, тендеры, снабжение, финансы и команда в едином контуре.">
+<title>Каркас · Демо платформы ИИ41 для бизнеса</title>
+<meta name="description" content="Посмотрите, как команда ведёт переписку, задачи, продажи и закупки. В каждом из 17 разделов можно оценить стоимость сэкономленного времени на примере своей компании.">
 <!-- Превью ссылки в мессенджерах (Open Graph). Без этих строк Telegram брал
      первый попавшийся текст страницы — подзаголовок из рейтинга (30.09.2026). -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Каркас">
-<meta property="og:title" content="Каркас">
-<meta property="og:description" content="Каркас — платформа для строительно-монтажной компании: объекты, тендеры, снабжение, финансы и команда в едином контуре.">
+<meta property="og:title" content="Каркас · Демо платформы ИИ41 для бизнеса">
+<meta property="og:description" content="Посмотрите, как команда ведёт переписку, задачи, продажи и закупки. В каждом из 17 разделов можно оценить стоимость сэкономленного времени на примере своей компании.">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary">
 <!-- Тема и раздел — до первого кадра. Скрипты платформы стоят в конце
@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="src/demo.css?v=20261124-brand">
 <link rel="stylesheet" href="src/demo-shell.css?v=20261124-brand">
 <link rel="stylesheet" href="src/case-tour.css?v=20261130">
-<link rel="stylesheet" href="src/value-guide.css?v=1">
+<link rel="stylesheet" href="src/value-guide.css?v=20261201-company">
 </head>
 <body>
 
@@ -691,7 +691,7 @@
 <script src="src/wg.js?v=2026-10-22-51"></script>
 <script src="src/req.js?v=2026-10-23-02"></script>
 <script src="src/demo-ai.js?v=20261130"></script>
-<script src="src/app.js?v=20261130-value"></script>
+<script src="src/app.js?v=20261201-company"></script>
 <div class="kt-layer" id="ktLayer" hidden>
   <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
   <div class="kt-shade" aria-hidden="true"></div><div class="kt-shade" aria-hidden="true"></div>
@@ -717,30 +717,40 @@
 <script src="src/tour-commercial.js?v=20261130"></script>
 <script src="src/tour-team.js?v=20261130"></script>
 <script src="src/tour-office.js?v=20261130"></script>
+<div id="kvFloat" hidden>
 <dialog class="kt-value" id="kvDialog" aria-labelledby="kvTitle" tabindex="-1">
-  <header class="kv-head"><span class="kv-kicker"></span><button type="button" class="kv-close" data-kv="close" aria-label="Скрыть описание раздела">×</button></header>
-  <h2 class="kv-title" id="kvTitle" aria-live="polite"></h2>
-  <p class="kv-description"></p>
-  <ul class="kv-benefits"></ul>
-  <p class="kv-proof"></p>
-  <details class="kv-model">
-    <summary></summary>
-    <p class="kv-operation"></p>
-    <div class="kv-fields">
-      <label>Случаев в месяц<input type="number" min="0" step="1" inputmode="numeric" data-param="volume"></label>
-      <label>Минут экономии за раз<input type="number" min="0" step="any" inputmode="decimal" data-param="minutes"></label>
-      <label>Стоимость часа, ₽<input type="number" min="0" step="any" inputmode="decimal" data-param="rate"></label>
+  <div class="kv-screen">
+    <header class="kv-head"><span class="kv-island" aria-hidden="true"></span><span class="kv-kicker"></span><button type="button" class="kv-close" data-kv="close" aria-label="Свернуть описание платформы">×</button></header>
+    <div class="kv-body" tabindex="0" role="region" aria-labelledby="kvTitle">
+      <p class="kv-notice" role="status" hidden></p>
+      <h2 class="kv-title" id="kvTitle" aria-live="polite"></h2>
+      <p class="kv-description"></p>
+      <ul class="kv-benefits"></ul>
+      <section class="kv-effect" aria-labelledby="kvEffectTitle"><h3 id="kvEffectTitle">Эффект для компании из 30 человек</h3>
+        <p class="kv-assumptions"></p>
+        <details class="kv-model"><summary></summary>
+          <p class="kv-operation"></p>
+          <div class="kv-fields">
+            <label>Участников из 30<input type="number" min="1" max="30" step="1" inputmode="numeric" data-param="people"></label>
+            <label>Операций на человека в месяц<input type="number" min="0" step="1" inputmode="numeric" data-param="monthly"></label>
+            <label>Минут экономии за операцию<input type="number" min="0" step="any" inputmode="decimal" data-param="minutes"></label>
+            <label>Стоимость часа, ₽<input type="number" min="0" step="any" inputmode="decimal" data-param="rate"></label>
+          </div>
+          <p class="kv-formula" role="status"></p>
+          <p class="kv-model-note">Это оценка стоимости высвобождённого рабочего времени. Подставьте ваши данные. Расчёты разных разделов могут учитывать одну и ту же операцию.</p>
+        </details>
+      </section>
     </div>
-    <p class="kv-formula" role="status"></p>
-    <p class="kv-model-note">Вводные приведены для примера. Подставьте объём вашей команды, разницу во времени до и после внедрения и стоимость рабочего часа.</p>
-  </details>
-  <footer class="kv-nav"><button type="button" data-kv="map">Все разделы</button><button type="button" data-kv="next"></button></footer>
+    <footer class="kv-nav"><button type="button" data-kv="map">Все разделы</button><button type="button" data-kv="next"></button></footer>
+  </div>
 </dialog>
-<script src="src/value-commercial.js?v=1"></script>
-<script src="src/value-team.js?v=1"></script>
-<script src="src/value-office.js?v=1"></script>
-<script src="src/value-models.js?v=1"></script>
-<script src="src/value-guide.js?v=1"></script>
-<script src="src/case-tour.js?v=20261130-value"></script>
+<button type="button" id="kvLauncher" class="kv-launcher" data-value-home aria-controls="kvDialog" aria-expanded="false" hidden>Описание платформы</button>
+</div>
+<script src="src/value-commercial.js?v=20261201-company"></script>
+<script src="src/value-team.js?v=20261201-company"></script>
+<script src="src/value-office.js?v=20261201-company"></script>
+<script src="src/value-models.js?v=20261201-company"></script>
+<script src="src/value-guide.js?v=20261201-company"></script>
+<script src="src/case-tour.js?v=20261201-company"></script>
 </body>
 </html>
