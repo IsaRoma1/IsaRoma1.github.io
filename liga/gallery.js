@@ -1,4 +1,4 @@
-import { speakers } from './speakers.js?v=2';
+import { speakers } from './speakers.js?v=3';
 
 const stage = document.querySelector('#stage');
 const ring = document.querySelector('#ring');
@@ -83,8 +83,10 @@ const modulo = (value, divisor) => ((value % divisor) + divisor) % divisor;
 const wrap = value => modulo(value + total / 2, total) - total / 2;
 const formatCount = index => `${String(index + 1).padStart(2, '0')} / ${total}`;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const smoothStep = value => value * value * (3 - 2 * value);
 
 let width, height, radius, lens, railY, rise, stepPixels;
+let compact = false;
 let position = 0;
 let goal = 0;
 let velocity = 0;
@@ -107,13 +109,13 @@ function railPoint(angle) {
 function sizeStage() {
   ({ width, height } = stage.getBoundingClientRect());
   if (!width || !height) return;
-  const mobile = width <= 760;
+  compact = width <= 760;
   railY = clamp(height * .126, 35, 75);
   rise = railY * .78;
   const cardHeight = Math.min(height - railY - 39, width * .86, 459);
-  const cardWidth = cardHeight * (mobile ? .82 : .77);
-  radius = mobile ? width * 1.24 : Math.max(width * .65, cardWidth * 2.65);
-  lens = width * (mobile ? 1.65 : 1.04);
+  const cardWidth = cardHeight * (compact ? .82 : .77);
+  radius = compact ? width * 1.53 : Math.max(width * .65, cardWidth * 2.65);
+  lens = width * (compact ? 1.65 : 1.04);
   stepPixels = railPoint(stepAngle).x - width / 2;
 
   stage.style.setProperty('--card-w', `${cardWidth}px`);
@@ -183,10 +185,11 @@ function drawCards() {
   if (!width || !height) return;
   const active = modulo(Math.round(position), total);
   cards.forEach((card, index) => {
-    const angle = wrap(index - position) * stepAngle;
+    const offset = wrap(index - position);
+    const angle = offset * stepAngle;
     const facing = Math.cos(angle);
     const visible = facing > -.05;
-    card.hidden = !visible;
+    if (card.hidden === visible) card.hidden = !visible;
     if (!visible) return;
 
     const { x, y, scale } = railPoint(angle);
@@ -195,9 +198,10 @@ function drawCards() {
     card.style.setProperty('--y', `${(y + 17 * scale).toFixed(2)}px`);
     card.style.setProperty('--turn', `${angle * .88}rad`);
     card.style.setProperty('--sway', `${sway}deg`);
-    const prominence = width <= 760 ? .87 + .13 * Math.max(0, 1 - Math.abs(angle) / stepAngle) : 1;
-    card.style.setProperty('--scale', scale * prominence);
-    card.style.opacity = facing >= .4 ? 1 : .55 + 1.125 * Math.max(0, facing);
+    const emphasis = compact ? smoothStep(clamp((1 - Math.abs(offset)) / .78, 0, 1)) : 1;
+    card.style.setProperty('--scale', scale * (.87 + .13 * emphasis));
+    if (compact) card.style.setProperty('--caption', emphasis);
+    card.style.opacity = smoothStep(clamp((facing + .05) / .48, 0, 1));
     card.style.zIndex = Math.round(facing * 1000);
   });
   updateCurrent(active);
@@ -213,7 +217,7 @@ function tick(timestamp) {
   frame = 0;
   const dt = previousTime ? clamp((timestamp - previousTime) / 1000, .001, .038) : .016;
   previousTime = timestamp;
-  const stiffness = drag?.active ? 25 : 12;
+  const stiffness = drag?.active ? (compact ? 31 : 25) : (compact ? 10.5 : 12);
   const distance = position - goal;
   const damping = Math.exp(-stiffness * dt);
   const impulse = velocity + distance * stiffness;
@@ -269,7 +273,7 @@ document.querySelector('.directory').addEventListener('keydown', event => {
 stage.addEventListener('wheel', event => {
   if (event.ctrlKey || drag) return;
   const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-  if (!horizontal && width <= 760 && document.documentElement.scrollHeight > innerHeight + 4) return;
+  if (!horizontal && !event.shiftKey) return;
   event.preventDefault();
   const amount = (horizontal ? event.deltaX : event.deltaY) * [1, 16, height][event.deltaMode];
   stopWheel();
@@ -294,12 +298,13 @@ stage.addEventListener('pointermove', event => {
     if (Math.abs(dx) <= Math.max(7, Math.abs(event.clientY - drag.startY))) return;
     stopWheel();
     drag.active = true;
+    drag.startPosition = position;
     stage.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
   }
   const elapsed = Math.max(10, event.timeStamp - drag.at);
-  const speed = (drag.x - event.clientX) * 1000 / (elapsed * stepPixels);
-  drag.speed = .42 * speed + .58 * drag.speed;
+  const speed = clamp((drag.x - event.clientX) * 1000 / (elapsed * stepPixels), -24, 24);
+  drag.speed += (speed - drag.speed) * (1 - Math.exp(-elapsed / 42));
   drag.x = event.clientX;
   drag.at = event.timeStamp;
   animateTo(drag.startPosition - dx / stepPixels);
@@ -308,8 +313,9 @@ stage.addEventListener('pointermove', event => {
 function releaseDrag(event) {
   if (!drag || drag.id !== event.pointerId) return;
   const active = drag.active;
+  const flingLimit = compact ? 1.8 : 2.6;
   const momentum = event.type === 'pointerup' && event.timeStamp - drag.at < 95
-    ? clamp(drag.speed * .17, -2.6, 2.6)
+    ? clamp(drag.speed * .17, -flingLimit, flingLimit)
     : 0;
   drag = null;
   if (!active) return;
@@ -361,7 +367,7 @@ function showSpeaker(index) {
 }
 
 function movePortrait(origin, destination) {
-  if (reducedMotion.matches || origin?.tagName !== 'IMG' || !origin.complete || !origin.naturalWidth) return;
+  if (compact || reducedMotion.matches || origin?.tagName !== 'IMG' || !origin.complete || !origin.naturalWidth) return;
   const start = origin.getBoundingClientRect();
   const end = destination.getBoundingClientRect();
   if (start.width < 45 || end.width < 45) return;
@@ -391,6 +397,7 @@ function openProfile(index, card) {
   openIndex = index;
   showSpeaker(openIndex);
   profile.showModal();
+  profile.scrollTop = 0;
   movePortrait(card.querySelector('.print-photo > img'), profilePrint.firstElementChild);
   animateTo(Math.round(position) + wrap(index - modulo(Math.round(position), total)));
 }

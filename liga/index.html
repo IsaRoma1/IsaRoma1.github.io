@@ -9,15 +9,15 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Лига Профессионалов · Спикеры">
-  <meta property="og:description" content="Междисциплинарный альянс. Познакомьтесь со спикерами Лиги.">
+  <meta property="og:description" content="Спикеры междисциплинарного альянса и ближайшие мероприятия Лиги.">
   <meta property="og:url" content="https://ii41.ru/liga/">
   <meta property="og:image" content="https://ii41.ru/liga/assets/share.jpg">
   <meta name="description" content="Лига Профессионалов — междисциплинарный альянс. Познакомьтесь со спикерами Лиги.">
   <title>Лига Профессионалов · Спикеры</title>
   <link rel="icon" href="assets/league-mark.webp" type="image/webp">
-  <link rel="preload" href="assets/pavlovich.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script type="module" src="gallery.js?v=2"></script>
+  <link rel="preload" href="assets/market-2.webp" as="image">
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="gallery.js?v=3"></script>
 </head>
 <body>
   <header class="masthead frame">
@@ -58,19 +58,68 @@
       </div>
       <noscript><p class="no-script frame">Включите JavaScript, чтобы открыть галерею спикеров.</p></noscript>
     </section>
+    <section class="events frame" id="events" aria-labelledby="events-title">
+      <h2 id="events-title">Ближайшие мероприятия</h2>
+      <ul class="event-grid">
+        <li class="event-card">
+          <time class="event-date" datetime="2026-12-10"><span>10</span> декабря</time>
+          <div class="event-copy">
+            <p class="event-city">Екатеринбург</p>
+            <h3>Семинар «Менеджмент красивого бизнеса. Антикризисный навигатор»</h3>
+          </div>
+        </li>
+        <li>
+          <a class="event-card event-link" href="https://longevityschool.ru/">
+            <time class="event-date" datetime="2027-01-25"><span>25</span> января</time>
+            <div class="event-copy">
+              <p class="event-city">Москва</p>
+              <h3>Школа по микробиому человека</h3>
+              <span class="event-action">О мероприятии</span>
+            </div>
+          </a>
+        </li>
+        <li class="event-card event-announcement">
+          <div class="event-date">
+            <span><time datetime="2027-02-10">10</time>–<time datetime="2027-02-11">11</time></span> февраля
+          </div>
+          <div class="event-copy">
+            <h3>Челябинск</h3>
+            <p class="event-status">Подробности скоро</p>
+          </div>
+        </li>
+        <li class="event-card event-announcement">
+          <div class="event-date">
+            <span><time datetime="2027-02-17">17</time>–<time datetime="2027-02-18">18</time></span> февраля
+          </div>
+          <div class="event-copy">
+            <h3>Тюмень</h3>
+            <p class="event-status">Подробности скоро</p>
+          </div>
+        </li>
+        <li class="event-card event-announcement">
+          <div class="event-date">
+            <span><time datetime="2027-03-11">11</time>–<time datetime="2027-03-12">12</time></span> марта
+          </div>
+          <div class="event-copy">
+            <h3>Екатеринбург</h3>
+            <p class="event-status">Подробности скоро</p>
+          </div>
+        </li>
+      </ul>
+    </section>
   </main>
 
   <dialog class="profile" id="profile" aria-labelledby="profile-name">
     <div class="profile-inner">
       <div class="profile-bar">
-        <button type="button" class="back" id="back" autofocus><span></span> К спикерам</button>
+        <button type="button" class="back" id="back"><span></span> К спикерам</button>
         <button type="button" class="round close" id="close" aria-label="Закрыть профиль"><span></span></button>
       </div>
       <div class="profile-grid">
         <div class="profile-print" id="profile-print"></div>
         <div class="profile-copy">
           <p class="profile-field" id="profile-field"></p>
-          <h2 id="profile-name"></h2>
+          <h2 id="profile-name" tabindex="-1" autofocus></h2>
           <p class="profile-city" id="profile-city"></p>
           <p class="profile-role" id="profile-role"></p>
           <ul class="credentials" id="credentials" aria-label="Регалии и профессиональный опыт"></ul>
