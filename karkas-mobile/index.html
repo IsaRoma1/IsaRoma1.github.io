@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f1f3fa">
+  <meta name="description" content="Мобильная демоверсия ИИ41 для строительно-монтажной компании. Переписка, задачи, снабжение и объекты в одной платформе.">
+  <meta property="og:title" content="ИИ41 · Мобильная демоверсия">
+  <meta property="og:description" content="Откройте рабочие разделы платформы в мобильном формате.">
+  <meta property="og:type" content="website">
+  <title>ИИ41 · Мобильная демоверсия</title>
+  <link rel="icon" href="/karkas/src/brand-mark.svg">
+  <style>
+    * { box-sizing: border-box }
+    html, body { height: 100%; margin: 0 }
+    body { font: 14px/1.45 system-ui, sans-serif; color: #3d385f; background: #f1f3fa }
+    main { height: 100%; height: 100dvh; display: flex; flex-direction: column; width: min(100%, 430px); margin: auto; padding: 14px 0 }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; color: #625f76 }
+    a { color: #5840a9; text-underline-offset: .2em }
+    iframe { display: block; width: 100%; min-height: 0; flex: 1; background: #fff; border: 1px solid #d5d4e2; border-radius: 14px; box-shadow: 0 5px 24px #3029560c }
+    @media (max-width: 684px) {
+      main { width: 100%; padding: 0 }
+      header { display: none }
+      iframe { border: 0; border-radius: 0; box-shadow: none }
+    }
+    @media (min-width: 685px) and (max-height: 550px) {
+      main { padding: 2px 0 }
+      header { padding-bottom: 2px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><span>Мобильный просмотр</span><a id="web" href="/karkas/?tour=value&amp;s=msg" target="_blank" rel="noopener">Веб-версия ↗</a></header>
+    <iframe id="preview" title="Мобильная демоверсия ИИ41" allow="fullscreen; clipboard-write"></iframe>
+    <noscript>Для интерактивного демо включите JavaScript в браузере.</noscript>
+  </main>
+  <script>
+    const app = new URL("app.html", location.href);
+    app.search = location.search;
+    app.hash = location.hash;
+    if (!app.searchParams.has("tour")) app.searchParams.set("tour", "value");
+    if (!app.searchParams.has("s")) app.searchParams.set("s", "msg");
+
+    if (matchMedia("(max-width: 684px)").matches) {
+      location.replace(app.href);
+    } else {
+      const frame = document.getElementById("preview");
+      const web = document.getElementById("web");
+      let observer;
+      frame.addEventListener("load", () => {
+        observer?.disconnect();
+        const doc = frame.contentDocument;
+        if (!doc?.body?.classList.contains("mobile-demo")) return;
+        function syncSection() {
+          const section = doc.documentElement.dataset.sec;
+          if (!section) return;
+          const url = new URL(location.href);
+          url.searchParams.set("s", section);
+          history.replaceState(null, "", url);
+          web.href = "/karkas/?tour=value&s=" + encodeURIComponent(section);
+        }
+        syncSection();
+        observer = new MutationObserver(syncSection);
+        observer.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-sec"] });
+      });
+      frame.src = app.href;
+    }
+  </script>
+</body>
+</html>

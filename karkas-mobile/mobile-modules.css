@@ -1,0 +1,123 @@
+@media screen and (max-width: 600px) {
+  body.mobile-demo .main > section,
+  body.mobile-demo :is(.ref, .ref-panes, .ref-panes > section, .pg, .pg-body, .msg-shell, .msg-sidebar) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.mobile-demo :is(.ref, .pg) { --gut: 14px; }
+  body.mobile-demo .main > section > :is(.pg, .ref, .msg-shell) {
+    height: calc(100dvh - var(--stick, 52px) - var(--md-dock, 53px) - 8px);
+  }
+  body.mobile-demo #sec-sit .pg:is(.card-auto, .card-min) {
+    height: calc(100dvh - var(--stick, 52px) - var(--md-dock, 53px) - 8px);
+  }
+  body.mobile-demo .msg-shell { min-height: 0; }
+  body.mobile-demo .pg-body { overscroll-behavior-x: contain; }
+  body.mobile-demo .pg-head { flex-wrap: wrap; }
+  body.mobile-demo .pg-tools { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+
+  body.mobile-demo .pg-tabs {
+    min-width: 0;
+    max-width: 100%;
+    gap: 16px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  body.mobile-demo .pg-tabs > button { flex-shrink: 0; min-height: 40px; white-space: nowrap; }
+
+  /* The chat module already switches between the list and the conversation. */
+  body.mobile-demo .msg-chat { min-height: 62px; }
+  body.mobile-demo .msg-chat-text b { font-size: 14px; }
+  body.mobile-demo .msg-chat-text > span { font-size: 13px; }
+  body.mobile-demo .msg-message { overflow-wrap: anywhere; }
+  body.mobile-demo .msg-chat-meta { flex-shrink: 0; }
+  body.mobile-demo .msg-back,
+  body.mobile-demo .msg-head-btn { min-width: 36px; min-height: 36px; }
+  body.mobile-demo .msg-heading { flex: 1; min-width: 0; }
+  body.mobile-demo .msg-heading #msgSub { max-width: 100%; }
+  body.mobile-demo .msg-feed,
+  body.mobile-demo .msg-list { overscroll-behavior-y: contain; }
+
+  /* Keep the same rows, task numbers, due dates and archive actions. */
+  body.mobile-demo .tsk-tabs {
+    width: 100%;
+    display: flex;
+  }
+  body.mobile-demo .tsk-tabs > button { flex: 1; min-height: 36px; }
+  body.mobile-demo .tsk-head { gap: 6px; padding-block: 9px; }
+  body.mobile-demo .tsk-head .grow { display: none; }
+  body.mobile-demo .tsk-head .pg-find { order: 1; width: 100%; }
+  body.mobile-demo .tsk-head .pg-find input { width: 100%; }
+  body.mobile-demo #tskArch { margin-left: auto; }
+  body.mobile-demo .tsk-grp { margin-top: 16px; }
+  body.mobile-demo .tsk-body .tsk-tbl,
+  body.mobile-demo .tsk-tbl tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  body.mobile-demo .tsk-tbl colgroup { display: none; }
+  body.mobile-demo .tsk-tbl tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 9px;
+    align-items: center;
+    padding: 11px var(--gut);
+    border-bottom: 1px solid var(--line2);
+  }
+  body.mobile-demo .tsk-tbl tbody tr > td {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+  }
+  body.mobile-demo .tsk-tbl .tsk-no { grid-row: 1; grid-column: 2; justify-self: end; }
+  body.mobile-demo .tsk-tbl .tsk-tt { grid-row: 1; grid-column: 1; }
+  body.mobile-demo .tsk-tt b { font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+  body.mobile-demo .tsk-tbl td:has(.tsk-st) { grid-row: 2; grid-column: 2; justify-self: end; }
+  body.mobile-demo .tsk-tbl .tsk-who { grid-row: 2; grid-column: 1; }
+  body.mobile-demo .tsk-tbl td:has(.tsk-due) { grid-row: 3; grid-column: 1 / -1; }
+  body.mobile-demo .tsk-tbl .tsk-at { grid-column: 1; grid-row: 3; }
+  body.mobile-demo .tsk-tbl td.acts { grid-row: 3; grid-column: 2; }
+
+  /* Two desktop frozen columns otherwise cover an entire phone while panning. */
+  body.mobile-demo :is(.snb-tbl, .fin-tbl) :is(.s-no, .s-name, .s-froze) { left: auto; }
+  body.mobile-demo .snb-position-card { max-width: 100%; max-height: 90dvh; }
+  body.mobile-demo .snb-position-offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: start;
+  }
+  body.mobile-demo .snb-position-offer span { overflow-wrap: anywhere; }
+  body.mobile-demo .snb-position-offer > button { grid-column: 1 / -1; justify-self: start; }
+  body.mobile-demo :is(.snb-lhead, .snb-bar) { row-gap: 6px; }
+  body.mobile-demo :is(.snb-lhead, .snb-bar) .seg { max-width: 100%; overflow-x: auto; }
+
+  /* Keep the drawing and its recognition action together above the fold. */
+  body.mobile-demo .drw-lead {
+    grid-template-columns: minmax(0, 1fr) clamp(76px, 24vw, 125px);
+    gap: 10px;
+    padding: 13px;
+  }
+  body.mobile-demo .drw-lead-copy { min-width: 0; gap: 6px; }
+  body.mobile-demo .drw-title { font-size: 17px; overflow-wrap: anywhere; }
+  body.mobile-demo .drw-thumb { width: 100%; align-self: start; }
+  body.mobile-demo #drwRun { width: max-content; max-width: 100%; white-space: normal; }
+  body.mobile-demo .drw-table-scroll { overscroll-behavior-x: contain; }
+  body.mobile-demo .tk-grid { grid-template-columns: minmax(0, 1fr); }
+  body.mobile-demo .tk-form :is(input, select) { min-width: 0; max-width: 100%; }
+  body.mobile-demo .tk-tpl { flex: 1 1 70px; max-width: 130px; height: auto; min-height: 118px; padding: 10px 8px; }
+  body.mobile-demo .tk-doc { min-width: 0; padding: 18px 12px; }
+  body.mobile-demo .tk-doc .tk-t { display: block; overflow-x: auto; overscroll-behavior-inline: contain; }
+  body.mobile-demo .tk-line { flex: 1 1 70px; min-width: 0; }
+
+  body.mobile-demo .wg-home-cols .wg-meets { grid-template-columns: minmax(0, 1fr); }
+  body.mobile-demo :is(.msg-modal, .snb-position-card, .tsk-drawer) :is(input:not([type=checkbox]):not([type=radio]), textarea, select),
+  body.mobile-demo :is(.pg-find, .tk-form) :is(input:not([type=checkbox]), select) { font-size: 16px; }
+}
