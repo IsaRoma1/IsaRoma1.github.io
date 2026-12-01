@@ -24,3 +24,37 @@
   .dev-stage iframe { height: clamp(300px, 74vh, 740px); height: clamp(300px, 74svh, 740px); }
   .dev-launch { bottom: 12px; }
 }
+
+/* The dedicated demo uses the first viewport, including the site's own navigation. */
+.development-page {
+  --outer-inset: 24px;
+  --frame-border: 2px;
+  --header-height: 0px;
+  padding: var(--outer-inset);
+}
+.development-page .dev-section {
+  --shell-height: calc(2 * var(--outer-inset) + 2 * var(--frame-border) + var(--header-height));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: calc(100vh - var(--shell-height));
+  height: calc(100dvh - var(--shell-height));
+  margin: 0 auto;
+  padding: 0 0 max(8px, env(safe-area-inset-bottom));
+}
+.dev-toolbar { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.dev-location { display: flex; align-items: center; min-width: 0; margin-right: auto; }
+.dev-location .breadcrumb { margin: 0; flex-wrap: nowrap; gap: 6px; align-items: center; }
+.dev-location h1 { font: inherit; font-weight: 600; color: var(--ink); letter-spacing: normal; }
+.dev-toolbar .dev-open { gap: 6px; }
+.development-page .dev-stage { min-height: 0; }
+.development-page .dev-stage iframe { height: 100%; }
+@media (max-width: 1100px) {
+  .development-page { --outer-inset: 16px; --header-height: 76px; }
+  .development-page .site-header { height: var(--header-height); }
+}
+@media (max-width: 700px) {
+  .development-page { --outer-inset: 0px; --frame-border: 0px; --header-height: 62px; }
+  .dev-toolbar { min-height: 44px; gap: 4px; }
+  .dev-toolbar .dev-open { font-size: 12px; gap: 4px; white-space: nowrap; }
+  .dev-location .breadcrumb { gap: 4px; }
+}
