@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f5ee">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://ii41.ru/liga/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Лига Профессионалов · Спикеры">
+  <meta property="og:description" content="Междисциплинарный альянс. Познакомьтесь со спикерами Лиги.">
+  <meta property="og:url" content="https://ii41.ru/liga/">
+  <meta property="og:image" content="https://ii41.ru/liga/assets/share.jpg">
+  <meta name="description" content="Лига Профессионалов — междисциплинарный альянс. Познакомьтесь со спикерами Лиги.">
+  <title>Лига Профессионалов · Спикеры</title>
+  <link rel="icon" href="assets/league-mark.webp" type="image/webp">
+  <link rel="preload" href="assets/pavlovich.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <header class="masthead frame">
+    <div class="brand">
+      <img src="assets/league-mark.webp" alt="" width="34" height="61">
+      <span>Лига<br>Профессионалов</span>
+    </div>
+    <a class="partnership" href="https://ig.me/m/ligamed_pro_academy" target="_blank" rel="noopener noreferrer"
+       aria-label="Обсудить партнерство в Instagram, откроется в новой вкладке">Обсудить партнерство</a>
+  </header>
+
+  <main>
+    <section class="intro frame" aria-labelledby="league-title">
+      <p class="eyebrow">Междисциплинарный альянс</p>
+      <h1 id="league-title">Лига Профессионалов</h1>
+      <p class="intro-note">Там, где экспертность и опыт выше алгоритмов.</p>
+    </section>
+
+    <section class="directory" aria-labelledby="gallery-title">
+      <div class="section-bar frame">
+        <h2 id="gallery-title">Спикеры Лиги</h2>
+        <span class="section-rule"></span>
+        <span class="section-count" id="section-count"></span>
+      </div>
+      <div class="stage" id="stage" aria-describedby="gallery-hint">
+        <canvas id="rail" aria-hidden="true"></canvas>
+        <div class="ring" id="ring"></div>
+        <span class="stage-marker" aria-hidden="true"></span>
+      </div>
+      <div class="gallery-footer frame">
+        <p id="gallery-hint">Листайте кольцо и выбирайте портрет</p>
+        <div class="navigation" aria-label="Перелистывание спикеров">
+          <button type="button" class="round previous" id="previous" aria-label="Предыдущий спикер"><span></span></button>
+          <span class="counter" id="counter" aria-hidden="true"></span>
+          <button type="button" class="round next" id="next" aria-label="Следующий спикер"><span></span></button>
+        </div>
+        <span class="visually-hidden" id="gallery-status" role="status"></span>
+      </div>
+      <noscript><p class="no-script frame">Включите JavaScript, чтобы открыть галерею спикеров.</p></noscript>
+    </section>
+  </main>
+
+  <dialog class="profile" id="profile" aria-labelledby="profile-name">
+    <div class="profile-inner">
+      <div class="profile-bar">
+        <button type="button" class="back" id="back" autofocus><span></span> К спикерам</button>
+        <button type="button" class="round close" id="close" aria-label="Закрыть профиль"><span></span></button>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-print" id="profile-print"></div>
+        <div class="profile-copy">
+          <p class="profile-field" id="profile-field"></p>
+          <h2 id="profile-name"></h2>
+          <p class="profile-city" id="profile-city"></p>
+          <p class="profile-role" id="profile-role"></p>
+          <ul class="credentials" id="credentials" aria-label="Регалии и профессиональный опыт"></ul>
+          <div class="profile-navigation" aria-label="Другие спикеры">
+            <button type="button" class="round previous" id="profile-previous" aria-label="Предыдущий профиль"><span></span></button>
+            <span class="counter" id="profile-counter" aria-hidden="true"></span>
+            <button type="button" class="round next" id="profile-next" aria-label="Следующий профиль"><span></span></button>
+          </div>
+          <span id="profile-status" class="visually-hidden" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,398 @@
+import { speakers } from './speakers.js';
+
+const stage = document.querySelector('#stage');
+const ring = document.querySelector('#ring');
+const rail = document.querySelector('#rail');
+const paint = rail.getContext('2d');
+const counter = document.querySelector('#counter');
+const status = document.querySelector('#gallery-status');
+const profile = document.querySelector('#profile');
+const profilePrint = document.querySelector('#profile-print');
+const profileField = document.querySelector('#profile-field');
+const profileName = document.querySelector('#profile-name');
+const profileCity = document.querySelector('#profile-city');
+const profileRole = document.querySelector('#profile-role');
+const credentials = document.querySelector('#credentials');
+const profileCounter = document.querySelector('#profile-counter');
+const profileStatus = document.querySelector('#profile-status');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const total = speakers.length;
+const pending = speakers.filter(speaker => speaker.pending).length;
+document.querySelector('#section-count').textContent = `${total - pending} спикеров · ${pending} анонса`;
+
+function portrait(speaker) {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.draggable = false;
+  img.src = `assets/${speaker.photo ?? speaker.id}.webp`;
+  return img;
+}
+
+function placeholder() {
+  const label = document.createElement('span');
+  label.className = 'placeholder';
+  const mark = new Image(48, 86);
+  mark.alt = '';
+  mark.src = 'assets/league-mark.webp';
+  label.append(mark, 'Скоро');
+  return label;
+}
+
+const cards = speakers.map((speaker, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'print';
+  button.tabIndex = -1;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', 'profile');
+  button.setAttribute('aria-label', speaker.pending
+    ? `Открыть анонс ${index + 1} из ${total}`
+    : `Открыть профиль — ${speaker.name}, ${speaker.field}`);
+
+  const photo = document.createElement('span');
+  photo.className = 'print-photo';
+  photo.style.setProperty('--photo-color', speaker.color);
+  photo.append(speaker.pending ? placeholder() : portrait(speaker));
+  if (index === 0) photo.firstElementChild.fetchPriority = 'high';
+
+  const label = document.createElement('span');
+  label.className = 'print-label';
+  const name = document.createElement('span');
+  name.className = 'print-name';
+  name.textContent = speaker.name;
+  const field = document.createElement('span');
+  field.className = 'print-field';
+  field.textContent = speaker.pending ? 'Анонс' : speaker.field;
+  label.append(name, field);
+  button.append(photo, label);
+  button.addEventListener('click', () => openProfile(index, button));
+  ring.append(button);
+  return button;
+});
+
+const tau = Math.PI * 2;
+const stepAngle = tau / total;
+const modulo = (value, divisor) => ((value % divisor) + divisor) % divisor;
+const wrap = value => modulo(value + total / 2, total) - total / 2;
+const formatCount = index => `${String(index + 1).padStart(2, '0')} / ${total}`;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+let width, height, radius, lens, railY, rise, stepPixels;
+let position = 0;
+let goal = 0;
+let velocity = 0;
+let currentIndex = -1;
+let openIndex = 0;
+let lastAnnouncement = -1;
+let frame = 0;
+let previousTime = 0;
+let drag = null;
+let suppressClick = false;
+let wheelTimer = 0;
+let flight = null;
+
+function railPoint(angle) {
+  const depth = 1 - Math.cos(angle);
+  const scale = lens / (lens + depth * radius * 1.55);
+  return { x: width / 2 + Math.sin(angle) * radius * scale, y: railY - rise * depth * scale, scale };
+}
+
+function sizeStage() {
+  ({ width, height } = stage.getBoundingClientRect());
+  if (!width || !height) return;
+  const mobile = width <= 760;
+  railY = clamp(height * .126, 35, 75);
+  rise = railY * .78;
+  const cardHeight = Math.min(height - railY - 39, width * .86, 459);
+  const cardWidth = cardHeight * (mobile ? .82 : .77);
+  radius = mobile ? width * 1.24 : Math.max(width * .65, cardWidth * 2.65);
+  lens = width * (mobile ? 1.65 : 1.04);
+  stepPixels = railPoint(stepAngle).x - width / 2;
+
+  stage.style.setProperty('--card-w', `${cardWidth}px`);
+  stage.style.setProperty('--card-h', `${cardHeight}px`);
+  stage.style.setProperty('--marker-y', `${railY - 16}px`);
+  if (paint) {
+    const dpr = Math.min(devicePixelRatio, 2);
+    rail.width = Math.round(width * dpr);
+    rail.height = Math.round(height * dpr);
+    paint.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawRail();
+  }
+  drawCards();
+}
+
+function drawRail() {
+  paint.clearRect(0, 0, width, height);
+  const samples = 80;
+  const back = paint.createLinearGradient(0, 0, width, 0);
+  back.addColorStop(0, '#b9946a35');
+  back.addColorStop(.5, '#b9946a16');
+  back.addColorStop(1, '#b9946a36');
+  const brass = paint.createLinearGradient(0, 0, width, 0);
+  brass.addColorStop(0, '#c6a78540');
+  brass.addColorStop(.24, '#aa7b4aaf');
+  brass.addColorStop(.50, '#d7b585');
+  brass.addColorStop(.77, '#9e7148b0');
+  brass.addColorStop(1, '#c6a78540');
+
+  function trace(from, to, offset) {
+    paint.beginPath();
+    for (let i = 0; i <= samples; i += 1) {
+      const angle = from + (to - from) * i / samples;
+      const { x, y } = railPoint(angle);
+      if (i === 0) paint.moveTo(x, y + offset);
+      else paint.lineTo(x, y + offset);
+    }
+    paint.stroke();
+  }
+
+  paint.strokeStyle = back;
+  paint.lineWidth = 1;
+  trace(Math.PI / 2, Math.PI * 1.5, 0);
+  paint.strokeStyle = brass;
+  paint.lineWidth = 2;
+  trace(-Math.PI / 2, Math.PI / 2, 0);
+  paint.strokeStyle = '#fff5db92';
+  paint.lineWidth = .65;
+  trace(-Math.PI / 2, Math.PI / 2, -.8);
+}
+
+function updateCurrent(index) {
+  if (currentIndex === index) return;
+  if (currentIndex >= 0) {
+    const previousCard = cards[currentIndex];
+    previousCard.removeAttribute('aria-current');
+    previousCard.tabIndex = -1;
+    if (document.activeElement === previousCard) cards[index].focus({ preventScroll: true });
+  }
+  currentIndex = index;
+  cards[index].tabIndex = 0;
+  cards[index].setAttribute('aria-current', 'true');
+  counter.textContent = formatCount(index);
+}
+
+function drawCards() {
+  if (!width || !height) return;
+  const active = modulo(Math.round(position), total);
+  cards.forEach((card, index) => {
+    const angle = wrap(index - position) * stepAngle;
+    const facing = Math.cos(angle);
+    const visible = facing > -.05;
+    card.hidden = !visible;
+    if (!visible) return;
+
+    const { x, y, scale } = railPoint(angle);
+    const sway = clamp(-velocity * 1.4, -11, 11) * Math.max(.22, facing);
+    card.style.setProperty('--x', `${(x - width / 2).toFixed(2)}px`);
+    card.style.setProperty('--y', `${(y + 17 * scale).toFixed(2)}px`);
+    card.style.setProperty('--turn', `${angle * .88}rad`);
+    card.style.setProperty('--sway', `${sway}deg`);
+    const prominence = width <= 760 ? .87 + .13 * Math.max(0, 1 - Math.abs(angle) / stepAngle) : 1;
+    card.style.setProperty('--scale', scale * prominence);
+    card.style.opacity = facing >= .4 ? 1 : .55 + 1.125 * Math.max(0, facing);
+    card.style.zIndex = Math.round(facing * 1000);
+  });
+  updateCurrent(active);
+}
+
+function announceSelection() {
+  if (lastAnnouncement === currentIndex) return;
+  lastAnnouncement = currentIndex;
+  status.textContent = `${speakers[currentIndex].name}, ${currentIndex + 1} из ${total}`;
+}
+
+function tick(timestamp) {
+  frame = 0;
+  const dt = previousTime ? clamp((timestamp - previousTime) / 1000, .001, .038) : .016;
+  previousTime = timestamp;
+  const stiffness = drag?.active ? 25 : 12;
+  const distance = position - goal;
+  const damping = Math.exp(-stiffness * dt);
+  const impulse = velocity + distance * stiffness;
+  position = goal + (distance + impulse * dt) * damping;
+  velocity = (velocity - stiffness * impulse * dt) * damping;
+  if (Math.abs(goal - position) < .001 && Math.abs(velocity) < .015) {
+    position = goal;
+    velocity = 0;
+    previousTime = 0;
+    drawCards();
+    if (!drag?.active && !wheelTimer) announceSelection();
+    return;
+  }
+  drawCards();
+  frame = requestAnimationFrame(tick);
+}
+
+function animateTo(target) {
+  goal = target;
+  if (reducedMotion.matches) {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previousTime = 0;
+    position = goal;
+    velocity = 0;
+    drawCards();
+    if (!drag?.active && !wheelTimer) announceSelection();
+    return;
+  }
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+
+function stopWheel() {
+  clearTimeout(wheelTimer);
+  wheelTimer = 0;
+}
+
+function step(offset) {
+  stopWheel();
+  animateTo(Math.round(goal) + offset);
+}
+
+document.querySelector('#previous').addEventListener('click', () => step(-1));
+document.querySelector('#next').addEventListener('click', () => step(1));
+document.querySelector('.directory').addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+
+stage.addEventListener('wheel', event => {
+  if (event.ctrlKey || drag) return;
+  const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+  if (!horizontal && width <= 760 && document.documentElement.scrollHeight > innerHeight + 4) return;
+  event.preventDefault();
+  const amount = (horizontal ? event.deltaX : event.deltaY) * [1, 16, height][event.deltaMode];
+  stopWheel();
+  wheelTimer = setTimeout(() => {
+    wheelTimer = 0;
+    animateTo(Math.round(goal));
+  }, 155);
+  animateTo(goal + clamp(amount / Math.max(125, stepPixels), -2, 2));
+}, { passive: false });
+
+stage.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  suppressClick = false;
+  drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+    startPosition: position, x: event.clientX, at: event.timeStamp, speed: 0, active: false };
+});
+
+stage.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX - drag.startX;
+  if (!drag.active) {
+    if (Math.abs(dx) <= Math.max(7, Math.abs(event.clientY - drag.startY))) return;
+    stopWheel();
+    drag.active = true;
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('dragging');
+  }
+  const elapsed = Math.max(10, event.timeStamp - drag.at);
+  const speed = (drag.x - event.clientX) * 1000 / (elapsed * stepPixels);
+  drag.speed = .42 * speed + .58 * drag.speed;
+  drag.x = event.clientX;
+  drag.at = event.timeStamp;
+  animateTo(drag.startPosition - dx / stepPixels);
+});
+
+function releaseDrag(event) {
+  if (!drag || drag.id !== event.pointerId) return;
+  const active = drag.active;
+  const momentum = event.type === 'pointerup' && event.timeStamp - drag.at < 95
+    ? clamp(drag.speed * .17, -2.6, 2.6)
+    : 0;
+  drag = null;
+  if (!active) return;
+  suppressClick = true;
+  stage.classList.remove('dragging');
+  animateTo(Math.round(goal + momentum));
+}
+
+window.addEventListener('pointerup', releaseDrag);
+window.addEventListener('pointercancel', releaseDrag);
+stage.addEventListener('click', event => {
+  if (!suppressClick || !event.detail) return;
+  suppressClick = false;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+
+function showSpeaker(index) {
+  flight?.cancel();
+  const speaker = speakers[index];
+  profilePrint.style.setProperty('--photo-color', speaker.color);
+  profilePrint.replaceChildren(speaker.pending ? placeholder() : portrait(speaker));
+  profileField.textContent = speaker.field;
+  profileName.textContent = speaker.fullName;
+  profileCity.textContent = speaker.city ?? '';
+  profileCity.hidden = !speaker.city;
+  profileRole.textContent = speaker.pending ? 'Профиль появится после анонса.' : speaker.role ?? '';
+  profileRole.hidden = !profileRole.textContent;
+  credentials.replaceChildren(...(speaker.credentials ?? []).map(credential => {
+    const item = document.createElement('li');
+    item.textContent = credential;
+    return item;
+  }));
+  credentials.hidden = speaker.pending;
+  profileCounter.textContent = formatCount(index);
+  profile.scrollTop = 0;
+}
+
+function movePortrait(origin, destination) {
+  if (reducedMotion.matches || origin?.tagName !== 'IMG' || !origin.complete || !origin.naturalWidth) return;
+  const start = origin.getBoundingClientRect();
+  const end = destination.getBoundingClientRect();
+  if (start.width < 45 || end.width < 45) return;
+  const copy = origin.cloneNode();
+  copy.className = 'fly-print';
+  Object.assign(copy.style, { left: `${end.x}px`, top: `${end.y}px`, width: `${end.width}px`, height: `${end.height}px` });
+  destination.style.visibility = 'hidden';
+  profile.append(copy);
+  flight = copy.animate([
+    { transformOrigin: 'top left', transform: `translate(${start.x - end.x}px, ${start.y - end.y}px) scale(${start.width / end.width}, ${start.height / end.height})` },
+    { transformOrigin: 'top left', transform: 'none' },
+  ], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const cleanUp = () => {
+    copy.remove();
+    destination.style.visibility = '';
+    flight = null;
+  };
+  flight.finished.then(cleanUp, cleanUp);
+}
+
+function openProfile(index, card) {
+  if (profile.open) return;
+  stopWheel();
+  openIndex = index;
+  showSpeaker(openIndex);
+  profile.showModal();
+  movePortrait(card.querySelector('.print-photo > img'), profilePrint.firstElementChild);
+  animateTo(Math.round(position) + wrap(index - modulo(Math.round(position), total)));
+}
+
+function stepProfile(offset) {
+  openIndex = modulo(openIndex + offset, total);
+  showSpeaker(openIndex);
+  profileStatus.textContent = `${speakers[openIndex].name}, ${openIndex + 1} из ${total}`;
+}
+
+document.querySelector('#profile-previous').addEventListener('click', () => stepProfile(-1));
+document.querySelector('#profile-next').addEventListener('click', () => stepProfile(1));
+document.querySelector('#back').addEventListener('click', () => profile.close());
+document.querySelector('#close').addEventListener('click', () => profile.close());
+profile.addEventListener('close', () => {
+  flight?.cancel();
+  position = goal = Math.round(position) + wrap(openIndex - modulo(Math.round(position), total));
+  velocity = 0;
+  drawCards();
+  announceSelection();
+  cards[openIndex].focus({ preventScroll: true });
+});
+
+new ResizeObserver(sizeStage).observe(stage);
+sizeStage();
+announceSelection();
