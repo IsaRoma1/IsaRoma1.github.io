@@ -10,7 +10,8 @@ export const speakers = [
     ],
   },
   {
-    id: 'anna-isaeva', photo: 'anna-isaeva-cutout', keepOriginalFrame: true, name: 'Анна Исаева', fullName: 'Анна Исаева',
+    id: 'anna-isaeva', photo: 'anna-isaeva-cutout', keepOriginalFrame: true, name: 'Анна Исаева', fullName: 'Анна Владимировна Исаева',
+    profileFraming: { contentFraction: .9 },
     field: 'Медицина долголетия', city: 'Екатеринбург', color: '#e5dace',
     role: 'Главный врач клиники Нудельмана, CEO Института долголетия',
     credentials: [
@@ -28,7 +29,8 @@ export const speakers = [
     ],
   },
   {
-    id: 'roman-isaev', photo: 'roman-isaev-cutout', keepOriginalFrame: true, name: 'Роман Исаев', fullName: 'Роман Исаев',
+    id: 'roman-isaev', photo: 'roman-isaev-cutout', keepOriginalFrame: true, name: 'Роман Исаев', fullName: 'Роман Васильевич Исаев',
+    profileFraming: { contentFraction: .851, aspect: .88 },
     field: 'Нейросети в бизнесе', color: '#d8c8bb',
     role: 'Нейросети в бизнесе — как находить заказы и сокращать рутину',
     credentials: [

@@ -1,4 +1,4 @@
-import { speakers } from './speakers.js?v=4';
+import { speakers } from './speakers.js?v=6';
 
 const stage = document.querySelector('#stage');
 const ring = document.querySelector('#ring');
@@ -7,6 +7,7 @@ const paint = rail.getContext('2d');
 const counter = document.querySelector('#counter');
 const status = document.querySelector('#gallery-status');
 const profile = document.querySelector('#profile');
+const profileGrid = profile.querySelector('.profile-grid');
 const profilePrint = document.querySelector('#profile-print');
 const profileField = document.querySelector('#profile-field');
 const profileName = document.querySelector('#profile-name');
@@ -96,6 +97,8 @@ let drag = null;
 let suppressClick = false;
 let wheelTimer = 0;
 let flight = null;
+let profileDrag = null;
+let profileSlide = null;
 
 function railPoint(angle) {
   const depth = 1 - Math.cos(angle);
@@ -347,6 +350,8 @@ function showSpeaker(index) {
   flight?.cancel();
   const speaker = speakers[index];
   profilePrint.style.setProperty('--photo-color', speaker.color);
+  profilePrint.style.setProperty('--profile-content-fraction', speaker.profileFraming?.contentFraction ?? 1);
+  profilePrint.style.setProperty('--profile-frame-aspect', speaker.profileFraming?.aspect ?? '4 / 5');
   profilePrint.replaceChildren(speaker.pending ? placeholder() : portrait(speaker));
   profileField.textContent = speaker.field;
   profileName.textContent = speaker.fullName;
@@ -401,14 +406,89 @@ function openProfile(index, card) {
 function stepProfile(offset) {
   openIndex = modulo(openIndex + offset, total);
   showSpeaker(openIndex);
-  profileStatus.textContent = `${speakers[openIndex].name}, ${openIndex + 1} из ${total}`;
+  profileStatus.textContent = `${speakers[openIndex].fullName}, ${openIndex + 1} из ${total}`;
 }
 
-document.querySelector('#profile-previous').addEventListener('click', () => stepProfile(-1));
-document.querySelector('#profile-next').addEventListener('click', () => stepProfile(1));
+function slideProfile(offset, distance, width) {
+  profileGrid.style.removeProperty('transform');
+  if (reducedMotion.matches) {
+    if (offset) stepProfile(offset);
+    return;
+  }
+
+  const outgoing = profileGrid.animate([
+    { transform: `translateX(${distance}px)` },
+    { transform: `translateX(${-offset * width}px)` },
+  ], { duration: offset ? 150 : 190, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'forwards' });
+  profileSlide = outgoing;
+  outgoing.finished.then(() => {
+    if (profileSlide !== outgoing || !profile.open) return;
+    outgoing.cancel();
+    profileSlide = null;
+    if (!offset) return;
+
+    stepProfile(offset);
+    const incoming = profileGrid.animate([
+      { transform: `translateX(${offset * width}px)` },
+      { transform: 'none' },
+    ], { duration: 245, easing: 'cubic-bezier(.2,.78,.28,1)' });
+    profileSlide = incoming;
+    incoming.finished.then(() => {
+      if (profileSlide === incoming) profileSlide = null;
+    }, () => {});
+  }, () => {});
+}
+
+profileGrid.addEventListener('pointerdown', event => {
+  if (!compact || event.pointerType !== 'touch' || !event.isPrimary || profileDrag || profileSlide
+    || event.target.closest('button, a')) return;
+  profileDrag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    width: profile.clientWidth, distance: 0, active: false };
+});
+
+profileGrid.addEventListener('pointermove', event => {
+  if (!profileDrag || profileDrag.id !== event.pointerId) return;
+  const dx = event.clientX - profileDrag.x;
+  const dy = event.clientY - profileDrag.y;
+  if (!profileDrag.active) {
+    if (Math.abs(dy) > Math.max(9, Math.abs(dx))) {
+      profileDrag = null;
+      return;
+    }
+    if (Math.abs(dx) < Math.max(9, Math.abs(dy) * 1.25)) return;
+    profileDrag.active = true;
+    profileGrid.setPointerCapture(event.pointerId);
+  }
+  profileDrag.distance = dx;
+  if (!reducedMotion.matches) profileGrid.style.transform = `translateX(${dx}px)`;
+});
+
+function releaseProfileDrag(event) {
+  if (!profileDrag || profileDrag.id !== event.pointerId) return;
+  const { active, width, distance } = profileDrag;
+  profileDrag = null;
+  if (!active) return;
+
+  const threshold = Math.min(70, width * .15);
+  const offset = event.type === 'pointerup' && Math.abs(distance) >= threshold ? -Math.sign(distance) : 0;
+  slideProfile(offset, distance, width);
+}
+
+window.addEventListener('pointerup', releaseProfileDrag);
+window.addEventListener('pointercancel', releaseProfileDrag);
+document.querySelector('#profile-previous').addEventListener('click', () => {
+  if (!profileSlide) stepProfile(-1);
+});
+document.querySelector('#profile-next').addEventListener('click', () => {
+  if (!profileSlide) stepProfile(1);
+});
 document.querySelector('#back').addEventListener('click', () => profile.close());
 document.querySelector('#close').addEventListener('click', () => profile.close());
 profile.addEventListener('close', () => {
+  profileDrag = null;
+  profileSlide?.cancel();
+  profileSlide = null;
+  profileGrid.style.removeProperty('transform');
   flight?.cancel();
   position = goal = Math.round(position) + wrap(openIndex - modulo(Math.round(position), total));
   velocity = 0;

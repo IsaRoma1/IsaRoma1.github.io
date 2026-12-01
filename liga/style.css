@@ -233,7 +233,7 @@ button, a[href] { cursor: pointer; }
 }
 .print-photo .original-frame { height: 100%; object-fit: contain; object-position: center bottom; }
 .profile-print img {
-  height: calc(100% - 13px);
+  height: calc((100% - 13px) / var(--profile-content-fraction, 1));
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(5px 8px 11px #63422b4d) drop-shadow(1px 2px 2px #66412732);
@@ -450,7 +450,7 @@ button, a[href] { cursor: pointer; }
 }
 .profile-print {
   align-self: start;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: var(--profile-frame-aspect, 4 / 5);
   min-height: 0;
   border-radius: 11px;
   box-shadow: 0 2px 3px #73502927, 0 24px 37px -25px #62402284;
@@ -543,6 +543,7 @@ button, a[href] { cursor: pointer; }
   .navigation { order: -1; gap: 7px; }
   .counter { min-width: 53px; font-size: .8125rem; }
   .gallery-footer p { font-size: .8125rem; text-align: center; text-wrap: balance; }
+  .profile { overflow-x: hidden; touch-action: pan-y pinch-zoom; }
   .profile-grid { grid-template-columns: 1fr; padding-top: 13px; gap: 12px; }
   .profile-print { width: 100%; aspect-ratio: auto; height: clamp(167px, 34svh, 266px); }
   .profile-bar { justify-content: center; padding-block: max(10px, env(safe-area-inset-top)) 8px; }
