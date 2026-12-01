@@ -10,9 +10,8 @@ export const speakers = [
     ],
   },
   {
-    id: 'anna-isaeva', name: 'Анна Исаева', fullName: 'Анна Исаева',
+    id: 'anna-isaeva', photo: 'anna-isaeva-cutout', keepOriginalFrame: true, name: 'Анна Исаева', fullName: 'Анна Исаева',
     field: 'Медицина долголетия', city: 'Екатеринбург', color: '#e5dace',
-    mobilePhotoPosition: '50% 37%',
     role: 'Главный врач клиники Нудельмана, CEO Института долголетия',
     credentials: [
       'Кандидат медицинских наук.',
@@ -29,8 +28,8 @@ export const speakers = [
     ],
   },
   {
-    id: 'roman-isaev', name: 'Роман Исаев', fullName: 'Роман Исаев',
-    field: 'Нейросети в бизнесе', color: '#d8c8bb', mobilePhotoPosition: '50% 22%',
+    id: 'roman-isaev', photo: 'roman-isaev-cutout', keepOriginalFrame: true, name: 'Роман Исаев', fullName: 'Роман Исаев',
+    field: 'Нейросети в бизнесе', color: '#d8c8bb',
     role: 'Нейросети в бизнесе — как находить заказы и сокращать рутину',
     credentials: [
       'Основатель ИИ41. Обучает предпринимателей и их команды применять ИИ в ежедневной работе. Занимается заказной разработкой с интеграцией ИИ.',

@@ -1,4 +1,4 @@
-import { speakers } from './speakers.js?v=3';
+import { speakers } from './speakers.js?v=4';
 
 const stage = document.querySelector('#stage');
 const ring = document.querySelector('#ring');
@@ -27,11 +27,8 @@ function portrait(speaker) {
   const img = document.createElement('img');
   img.alt = '';
   img.draggable = false;
+  img.classList.toggle('original-frame', Boolean(speaker.keepOriginalFrame));
   img.src = `assets/${speaker.photo ?? speaker.id}.webp`;
-  if (speaker.mobilePhotoPosition) {
-    img.classList.add('full-photo');
-    img.style.setProperty('--mobile-photo-position', speaker.mobilePhotoPosition);
-  }
   return img;
 }
 
@@ -111,9 +108,9 @@ function sizeStage() {
   if (!width || !height) return;
   compact = width <= 760;
   railY = clamp(height * .126, 35, 75);
-  rise = railY * .78;
+  rise = railY * .92;
   const cardHeight = Math.min(height - railY - 39, width * .86, 459);
-  const cardWidth = cardHeight * (compact ? .82 : .77);
+  const cardWidth = cardHeight * (compact ? .85 : .77);
   radius = compact ? width * 1.53 : Math.max(width * .65, cardWidth * 2.65);
   lens = width * (compact ? 1.65 : 1.04);
   stepPixels = railPoint(stepAngle).x - width / 2;
@@ -135,15 +132,16 @@ function drawRail() {
   paint.clearRect(0, 0, width, height);
   const samples = 80;
   const back = paint.createLinearGradient(0, 0, width, 0);
-  back.addColorStop(0, '#b9946a35');
-  back.addColorStop(.5, '#b9946a16');
-  back.addColorStop(1, '#b9946a36');
+  back.addColorStop(0, '#ac81594d');
+  back.addColorStop(.5, '#b9946a27');
+  back.addColorStop(1, '#ac81594d');
   const brass = paint.createLinearGradient(0, 0, width, 0);
-  brass.addColorStop(0, '#c6a78540');
-  brass.addColorStop(.24, '#aa7b4aaf');
-  brass.addColorStop(.50, '#d7b585');
-  brass.addColorStop(.77, '#9e7148b0');
-  brass.addColorStop(1, '#c6a78540');
+  brass.addColorStop(0, '#b28b614b');
+  brass.addColorStop(.18, '#b38757b8');
+  brass.addColorStop(.43, '#d6b17e');
+  brass.addColorStop(.54, '#f0d7ab');
+  brass.addColorStop(.77, '#a6764bb8');
+  brass.addColorStop(1, '#b28b614b');
 
   function trace(from, to, offset) {
     paint.beginPath();
@@ -159,11 +157,14 @@ function drawRail() {
   paint.strokeStyle = back;
   paint.lineWidth = 1;
   trace(Math.PI / 2, Math.PI * 1.5, 0);
+  paint.strokeStyle = '#94704a29';
+  paint.lineWidth = 2.8;
+  trace(-Math.PI / 2, Math.PI / 2, 1.6);
   paint.strokeStyle = brass;
-  paint.lineWidth = 2;
+  paint.lineWidth = 2.6;
   trace(-Math.PI / 2, Math.PI / 2, 0);
-  paint.strokeStyle = '#fff5db92';
-  paint.lineWidth = .65;
+  paint.strokeStyle = '#fff6dbbc';
+  paint.lineWidth = .7;
   trace(-Math.PI / 2, Math.PI / 2, -.8);
 }
 
