@@ -1,4 +1,4 @@
-import { speakers } from './speakers.js';
+import { speakers } from './speakers.js?v=2';
 
 const stage = document.querySelector('#stage');
 const ring = document.querySelector('#ring');
@@ -13,19 +13,25 @@ const profileName = document.querySelector('#profile-name');
 const profileCity = document.querySelector('#profile-city');
 const profileRole = document.querySelector('#profile-role');
 const credentials = document.querySelector('#credentials');
+const partnership = document.querySelector('#profile-partnership');
+const partnershipList = document.querySelector('#partnership-list');
 const profileCounter = document.querySelector('#profile-counter');
 const profileStatus = document.querySelector('#profile-status');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const total = speakers.length;
 const pending = speakers.filter(speaker => speaker.pending).length;
-document.querySelector('#section-count').textContent = `${total - pending} спикеров · ${pending} анонса`;
+document.querySelector('#section-count').textContent = `${total - pending} спикеров${pending ? ` · ${pending} анонса` : ''}`;
 
 function portrait(speaker) {
   const img = document.createElement('img');
   img.alt = '';
   img.draggable = false;
   img.src = `assets/${speaker.photo ?? speaker.id}.webp`;
+  if (speaker.mobilePhotoPosition) {
+    img.classList.add('full-photo');
+    img.style.setProperty('--mobile-photo-position', speaker.mobilePhotoPosition);
+  }
   return img;
 }
 
@@ -321,6 +327,20 @@ stage.addEventListener('click', event => {
   event.stopPropagation();
 }, true);
 
+function renderList(list, entries) {
+  list.replaceChildren(...entries.map(entry => {
+    const item = document.createElement('li');
+    if (typeof entry === 'string') {
+      item.textContent = entry;
+    } else {
+      const strong = document.createElement('strong');
+      strong.textContent = entry.emphasis;
+      item.append(strong, entry.text);
+    }
+    return item;
+  }));
+}
+
 function showSpeaker(index) {
   flight?.cancel();
   const speaker = speakers[index];
@@ -332,12 +352,10 @@ function showSpeaker(index) {
   profileCity.hidden = !speaker.city;
   profileRole.textContent = speaker.pending ? 'Профиль появится после анонса.' : speaker.role ?? '';
   profileRole.hidden = !profileRole.textContent;
-  credentials.replaceChildren(...(speaker.credentials ?? []).map(credential => {
-    const item = document.createElement('li');
-    item.textContent = credential;
-    return item;
-  }));
+  renderList(credentials, speaker.credentials ?? []);
   credentials.hidden = speaker.pending;
+  partnership.hidden = !speaker.partnership?.length;
+  renderList(partnershipList, speaker.partnership ?? []);
   profileCounter.textContent = formatCount(index);
   profile.scrollTop = 0;
 }
@@ -349,6 +367,9 @@ function movePortrait(origin, destination) {
   if (start.width < 45 || end.width < 45) return;
   const copy = origin.cloneNode();
   copy.className = 'fly-print';
+  const destinationStyle = getComputedStyle(destination);
+  copy.style.objectFit = destinationStyle.objectFit;
+  copy.style.objectPosition = destinationStyle.objectPosition;
   Object.assign(copy.style, { left: `${end.x}px`, top: `${end.y}px`, width: `${end.width}px`, height: `${end.height}px` });
   destination.style.visibility = 'hidden';
   profile.append(copy);

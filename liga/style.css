@@ -209,6 +209,10 @@ button, a[href] { cursor: pointer; }
   object-position: center top;
   pointer-events: none;
 }
+.print-photo .full-photo, .profile-print .full-photo {
+  height: 100%;
+  object-position: center 24%;
+}
 .print-label {
   position: relative;
   display: flex;
@@ -382,6 +386,17 @@ button, a[href] { cursor: pointer; }
   position: absolute; left: 2px; top: .61em; width: 5px; height: 5px;
   background: #a77c51; transform: rotate(45deg);
 }
+.profile-partnership {
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.profile-partnership h3 {
+  margin: 0;
+  font: normal clamp(1.13rem, 1.65vw, 1.42rem)/1.26 var(--serif);
+  text-wrap: balance;
+}
+.profile-partnership .credentials { margin-top: 11px; padding-top: 0; border-top: 0; }
 .profile-navigation { margin-top: 22px; }
 .no-script { padding-block: 16px; }
 .fly-print { position: fixed; z-index: 2; object-fit: cover; object-position: center top; pointer-events: none; }
@@ -417,6 +432,13 @@ button, a[href] { cursor: pointer; }
   .profile-grid { grid-template-columns: 1fr; padding-top: 13px; gap: 12px; }
   .profile-print { width: 100%; aspect-ratio: auto; height: clamp(155px, 32svh, 268px); }
   .profile-print img { object-fit: contain; object-position: center bottom; }
+  .profile-print:has(.full-photo) {
+    justify-self: center;
+    width: min(100%, 240px);
+    height: auto;
+    aspect-ratio: 1.08;
+  }
+  .profile-print .full-photo { object-fit: cover; object-position: var(--mobile-photo-position); }
   .profile-bar { padding-block: 6px; }
   .profile-copy { padding-block: 2px 0; }
   .profile-copy h2 { font-size: clamp(1.85rem, 8.5vw, 3.1rem); }

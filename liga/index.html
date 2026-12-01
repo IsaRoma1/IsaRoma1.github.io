@@ -16,8 +16,8 @@
   <title>Лига Профессионалов · Спикеры</title>
   <link rel="icon" href="assets/league-mark.webp" type="image/webp">
   <link rel="preload" href="assets/pavlovich.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="gallery.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="gallery.js?v=2"></script>
 </head>
 <body>
   <header class="masthead frame">
@@ -74,6 +74,10 @@
           <p class="profile-city" id="profile-city"></p>
           <p class="profile-role" id="profile-role"></p>
           <ul class="credentials" id="credentials" aria-label="Регалии и профессиональный опыт"></ul>
+          <section class="profile-partnership" id="profile-partnership" aria-labelledby="partnership-title" hidden>
+            <h3 id="partnership-title">Основные направления партнёрского взаимодействия</h3>
+            <ul class="credentials" id="partnership-list"></ul>
+          </section>
           <div class="profile-navigation" aria-label="Другие спикеры">
             <button type="button" class="round previous" id="profile-previous" aria-label="Предыдущий профиль"><span></span></button>
             <span class="counter" id="profile-counter" aria-hidden="true"></span>
