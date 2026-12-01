@@ -47,6 +47,8 @@ body.mobile-demo {
   position: sticky;
   inset: 0 0 auto;
   display: grid !important;
+  flex: none;
+  height: auto;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "brand menu" "section section";
   align-items: center;

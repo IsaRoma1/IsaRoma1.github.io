@@ -1,4 +1,4 @@
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 820px) {
   body.mobile-demo .main > section,
   body.mobile-demo :is(.ref, .ref-panes, .ref-panes > section, .pg, .pg-body, .msg-shell, .msg-sidebar) {
     box-sizing: border-box;
@@ -27,6 +27,7 @@
     overscroll-behavior-inline: contain;
   }
   body.mobile-demo .pg-tabs > button { flex-shrink: 0; min-height: 40px; white-space: nowrap; }
+  body.mobile-demo .pg-tab.on::after { bottom: 1px; }
 
   /* The chat module already switches between the list and the conversation. */
   body.mobile-demo .msg-chat { min-height: 62px; }
@@ -98,6 +99,8 @@
   body.mobile-demo .snb-position-offer > button { grid-column: 1 / -1; justify-self: start; }
   body.mobile-demo :is(.snb-lhead, .snb-bar) { row-gap: 6px; }
   body.mobile-demo :is(.snb-lhead, .snb-bar) .seg { max-width: 100%; overflow-x: auto; }
+  body.mobile-demo .snb-lhead .sx-q { min-width: 0; max-width: 100%; }
+  body.mobile-demo .snb-kind em { position: static; flex: none; }
 
   /* Keep the drawing and its recognition action together above the fold. */
   body.mobile-demo .drw-lead {
@@ -120,4 +123,30 @@
   body.mobile-demo .wg-home-cols .wg-meets { grid-template-columns: minmax(0, 1fr); }
   body.mobile-demo :is(.msg-modal, .snb-position-card, .tsk-drawer) :is(input:not([type=checkbox]):not([type=radio]), textarea, select),
   body.mobile-demo :is(.pg-find, .tk-form) :is(input:not([type=checkbox]), select) { font-size: 16px; }
+}
+
+/* Both the total and the overdue count belong inside their respective tab. */
+@media screen and (max-width: 480px) {
+  body.mobile-demo .snb-kinds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+    overflow: visible;
+  }
+  body.mobile-demo .snb-kind {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    align-content: center;
+    justify-content: center;
+    gap: 3px 4px;
+    height: auto;
+    min-height: 45px;
+    min-width: 0;
+    padding: 4px 2px;
+  }
+  body.mobile-demo .snb-kind b,
+  body.mobile-demo .snb-kind i:only-of-type:last-child { grid-column: 1 / -1; }
+  body.mobile-demo .snb-kind :is(i, em) { justify-self: center; }
+  body.mobile-demo .snb-kind svg { display: none; }
 }
