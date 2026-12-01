@@ -33,9 +33,9 @@
     frame.title = "Интерактивная платформа ИИ41";
     frame.allow = "fullscreen; clipboard-write";
     frame.allowFullscreen = true;
-    update();
     poster.hidden = true;
     stage.classList.add("is-running");
+    update();
     stage.append(frame);
     if (focus) frame.focus({preventScroll: true});
   }

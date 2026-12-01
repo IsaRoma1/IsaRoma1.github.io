@@ -1,11 +1,5 @@
 .dev-section { box-sizing: border-box; width: var(--content-width); max-width: 100%; margin: var(--section-space) auto; min-width: 0; }
 .dev-section .breadcrumb { margin: 0 0 16px; }
-.dev-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
-.dev-heading > div { min-width: 0; }
-.dev-heading :is(h1,h2) { margin: 0; line-height: 1.12; color: var(--ink); }
-.dev-heading h1 { font-size: var(--type-title, clamp(32px, 4vw, 48px)); }
-.dev-heading h2 { font-size: var(--type-h2, clamp(24px, 3vw, 36px)); }
-.dev-heading p { max-width: 67ch; margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
 .dev-open { flex-shrink: 0; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
 .dev-stage { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius,16px); overflow: hidden; background: var(--surface,#fff); box-shadow: var(--shadow-card); }
 .dev-poster { display: block; position: relative; color: #fff; text-align: center; }
@@ -18,11 +12,42 @@
 .dev-play { font-size: .75em; }
 .dev-stage iframe { display: block; width: 100%; height: clamp(440px, 78vh, 840px); height: clamp(440px, 78svh, 840px); border: 0; }
 @media (max-width: 700px) {
-  .dev-heading { flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
-  .dev-heading p { margin-top: 8px; }
   .dev-stage { border-radius: 12px; }
   .dev-stage iframe { height: clamp(300px, 74vh, 740px); height: clamp(300px, 74svh, 740px); }
   .dev-launch { bottom: 12px; }
+}
+
+/* Homepage card follows the image inset, radius and spacing of the training offers. */
+#services.home-training-offers { padding-bottom: 0; }
+.dev-section.dev-card {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 12px;
+  margin: 20px auto 0;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.dev-card .dev-heading { min-width: 0; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; padding: 14px 12px 4px; }
+.dev-card .dev-heading .dev-open { margin-top: auto; }
+.dev-card h2 { margin: 0; font-size: clamp(24px, 2.45vw, 36px); line-height: 1.14; color: var(--ink); }
+.dev-card .dev-heading p { max-width: 56ch; margin: 14px 0 8px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.dev-card .dev-stage { border-radius: 10px; box-shadow: none; background: var(--surface-2); }
+.dev-card .dev-poster picture { height: auto; aspect-ratio: 1180 / 660; }
+.dev-card .dev-poster img { object-position: center top; }
+.dev-card .dev-launch { bottom: 12px; }
+.dev-card:has(.dev-stage.is-running) { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+.dev-card:has(.dev-stage.is-running) .dev-heading { padding: 16px 22px 8px; }
+.dev-card .dev-stage.is-running { border-radius: 0 0 16px 16px; }
+@media (max-width: 860px) {
+  .dev-section.dev-card { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dev-card .dev-heading { padding: 10px 10px 8px; }
+}
+@media (max-width: 700px) {
+  .dev-card .dev-heading p { margin-top: 10px; font-size: 15px; }
+  .dev-card .dev-poster picture { aspect-ratio: 4 / 3; }
 }
 
 /* The dedicated demo uses the first viewport, including the site's own navigation. */
