@@ -107,7 +107,7 @@ function sizeStage() {
   ({ width, height } = stage.getBoundingClientRect());
   if (!width || !height) return;
   compact = width <= 760;
-  railY = clamp(height * .126, 35, 75);
+  railY = clamp(height * .11, 31, 68);
   rise = railY * .92;
   const cardHeight = Math.min(height - railY - 39, width * .86, 459);
   const cardWidth = cardHeight * (compact ? .85 : .77);
@@ -130,42 +130,37 @@ function sizeStage() {
 
 function drawRail() {
   paint.clearRect(0, 0, width, height);
-  const samples = 80;
-  const back = paint.createLinearGradient(0, 0, width, 0);
-  back.addColorStop(0, '#ac81594d');
-  back.addColorStop(.5, '#b9946a27');
-  back.addColorStop(1, '#ac81594d');
+  const samples = 144;
   const brass = paint.createLinearGradient(0, 0, width, 0);
-  brass.addColorStop(0, '#b28b614b');
-  brass.addColorStop(.18, '#b38757b8');
-  brass.addColorStop(.43, '#d6b17e');
-  brass.addColorStop(.54, '#f0d7ab');
-  brass.addColorStop(.77, '#a6764bb8');
-  brass.addColorStop(1, '#b28b614b');
+  brass.addColorStop(0, '#946238');
+  brass.addColorStop(.2, '#c19a62');
+  brass.addColorStop(.46, '#e3c18d');
+  brass.addColorStop(.58, '#d6ae77');
+  brass.addColorStop(.82, '#b48a56');
+  brass.addColorStop(1, '#946238');
 
-  function trace(from, to, offset) {
+  function traceRing(offset) {
     paint.beginPath();
-    for (let i = 0; i <= samples; i += 1) {
-      const angle = from + (to - from) * i / samples;
+    for (let i = 0; i < samples; i += 1) {
+      const angle = -Math.PI + tau * i / samples;
       const { x, y } = railPoint(angle);
       if (i === 0) paint.moveTo(x, y + offset);
       else paint.lineTo(x, y + offset);
     }
+    paint.closePath();
     paint.stroke();
   }
 
-  paint.strokeStyle = back;
-  paint.lineWidth = 1;
-  trace(Math.PI / 2, Math.PI * 1.5, 0);
-  paint.strokeStyle = '#94704a29';
-  paint.lineWidth = 2.8;
-  trace(-Math.PI / 2, Math.PI / 2, 1.6);
+  paint.lineJoin = 'round';
+  paint.strokeStyle = '#80552e34';
+  paint.lineWidth = 5;
+  traceRing(1.6);
   paint.strokeStyle = brass;
-  paint.lineWidth = 2.6;
-  trace(-Math.PI / 2, Math.PI / 2, 0);
-  paint.strokeStyle = '#fff6dbbc';
-  paint.lineWidth = .7;
-  trace(-Math.PI / 2, Math.PI / 2, -.8);
+  paint.lineWidth = 4;
+  traceRing(0);
+  paint.strokeStyle = '#fff6dbcd';
+  paint.lineWidth = 1;
+  traceRing(-1.1);
 }
 
 function updateCurrent(index) {
