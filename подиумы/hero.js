@@ -4,6 +4,8 @@ const hero = document.querySelector(".hero");
 const frame = hero.querySelector(".frame");
 const stage = hero.querySelector(".stage");
 const canvas = hero.querySelector(".model");
+const photograph = hero.querySelector(".model-reference");
+const platform = hero.querySelector(".platform");
 const still = hero.querySelector(".product-still");
 const rotateTarget = hero.querySelector(".rotate-target");
 const rotationToggle = hero.querySelector(".rotation-toggle");
@@ -29,9 +31,10 @@ let previous = 0;
 let selected = -1;
 let dirty = true;
 
-function beginModel() {
+async function beginModel() {
   try {
-    model = Podium.create(canvas);
+    await photograph.decode();
+    model = Podium.create(canvas, {reference: photograph});
   } catch (error) {
     console.warn("Не удалось запустить 3D-просмотр.", error);
   }
@@ -61,6 +64,7 @@ function closestView(value) {
 function display(value) {
   if (model) model.draw(value, pitch);
   stage.style.setProperty("--dial", (value * 180 / Math.PI) + "deg");
+  platform.style.setProperty("--dial", stage.style.getPropertyValue("--dial"));
   const index = closestView(value);
   if (selected === index) return;
   selected = index;

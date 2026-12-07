@@ -2,104 +2,83 @@
 
 const Podium = (() => {
   const TAU = Math.PI * 2;
-  const speaker = { x: -1.79, y: .07, radius: .72 };
-  const mounts = [
-    { x: -2.40, y: -.59, radius: .09 },
-    { x: -.04, y: -.495, radius: .079 },
-    { x: 2.45, y: -.266, radius: .068 },
-  ];
-  // Outline traced in proportion to the photographs, with a tighter turn at the rear tip.
-  const outline = [
-    [3.04, .72], [2.91, .71], [2.83, .55], [2.54, .424],
-    [1.93, .374], [1.27, .376], [.52, .452], [-.10, .567],
-    [-.77, .716], [-1.40, .922], [-1.84, 1.013], [-2.27, .904],
-    [-2.62, .618], [-2.86, .187], [-3.03, -.349], [-3.06, -.619],
-    [-2.91, -.811], [-2.57, -.863], [-2.15, -.84], [-1.64, -.752],
-    [-.91, -.64], [-.05, -.594], [.79, -.521], [1.65, -.446],
-    [2.34, -.367], [2.78, -.264], [2.99, -.123], [3.065, .18], [3.064, .53],
-  ];
+  const LENGTH = 6.18;
+  const reference = PodiumReference;
+  const [rear, front] = reference.faces;
+  const rearTilt = -.49;
+  const frontTilt = .645;
+  const planes = new Map([
+    [rear, {cos: Math.cos(rearTilt), sin: Math.sin(rearTilt)}],
+    [front, {cos: Math.cos(frontTilt), sin: Math.sin(frontTilt)}],
+  ]);
+  const rearPlane = planes.get(rear);
+  const frontPlane = planes.get(front);
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const mix = (a, b, t) => a + (b - a) * t;
-  const smooth = (a, b, x) => {
-    const t = clamp((x - a) / (b - a), 0, 1);
+  function smooth(a, b, value) {
+    const t = clamp((value - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
-  };
-  function softenedMinimum(a, b, width) {
-    const blend = Math.max(0, width - Math.abs(a - b)) / width;
-    return Math.min(a, b) - blend * blend * width / 4;
+  }
+  const photographX = (face, u) => LENGTH * ((u - face.min) / face.span - .5);
+  const photographY = (face, v) => LENGTH * v / face.span;
+
+  function texturePoint(face, u, v) {
+    const x = face.p[0] + u * face.d[0] + v * face.n[0];
+    const y = face.p[1] + u * face.d[1] + v * face.n[1];
+    return [(x + .5) / reference.width, (y + .5) / reference.height];
   }
 
-  function spline(a, b, c, d, t) {
-    return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  function pointOnPhoto(face, x, v, depth) {
+    const {cos, sin} = planes.get(face);
+    return [x, (photographY(face, v) + sin * depth) / cos, depth];
   }
 
-  const contour = outline.flatMap((point, i, points) => {
-    const at = (offset) => points[(i + offset + points.length) % points.length];
-    return Array.from({length: 9}, (_, j) =>
-      point.map((_, axis) => spline(at(-1)[axis], point[axis], at(1)[axis], at(2)[axis], j / 9)));
-  });
-
-  function skirt(x, y) {
-    return -.087 - .035 * y + .33 * smooth(2.45, 3.08, x) + .032 * smooth(-2.2, -3.1, x);
+  function sharedDepth(col, field) {
+    const frontV = photographY(front, front.rows[col][field]);
+    const rearV = photographY(rear, rear.rows[col][field]);
+    return (frontPlane.cos * rearV - rearPlane.cos * frontV) /
+      (rearPlane.cos * frontPlane.sin - frontPlane.cos * rearPlane.sin);
   }
 
-  const boundary = contour.map(([x, y], i) => {
-    const next = contour[(i + 1) % contour.length];
-    const dx = next[0] - x;
-    const dy = next[1] - y;
-    return {x, y, dx, dy, inverseLength: 1 / (dx * dx + dy * dy)};
-  });
+  function sliceDepth(face, col, upper, t) {
+    const inside = sharedDepth(col, upper ? 4 : 3);
+    const outside = sharedDepth(col, upper ? 2 : 1);
+    const [first, last] = face.boreIndex;
+    const aperture = smooth(-10, 0, Math.min(col - first, last - col));
+    const x = mix(photographX(rear, rear.rows[col][0]), photographX(front, front.rows[col][0]), .5);
+    const toe = smooth(-3.09, -2.63, x);
+    const tip = 1 - smooth(2.49, 3.09, x);
+    const shelf = mix(1 - smooth(.15, 1, t), Math.sin(Math.PI * t), aperture);
+    const body = mix(.35, .29, smooth(-.82, -.31, x));
+    const partition = Math.exp(-Math.pow((x + .55) / .16, 2));
+    const relief = face === front ? body : .054 - .065 * partition;
+    const proposed = mix(inside, outside, t) + relief * toe * tip * shelf;
+    if (t === 1 || (t === 0 && aperture === 1)) return proposed;
 
-  function distanceToFlange(x, y) {
-    let squared = Infinity;
-    for (const edge of boundary) {
-      const px = x - edge.x;
-      const py = y - edge.y;
-      const t = clamp((px * edge.dx + py * edge.dy) * edge.inverseLength, 0, 1);
-      const dx = px - t * edge.dx;
-      const dy = py - t * edge.dy;
-      squared = Math.min(squared, dx * dx + dy * dy);
-    }
-    return Math.sqrt(squared);
-  }
-
-  function borePlane(x, y) {
-    return .831 - .085 * (x - speaker.x) - .176 * (y - speaker.y);
-  }
-
-  function faceHeight(x, y, radius, margin) {
-    const fromBore = radius - speaker.radius;
-    const rimRoll = smooth(.018, .22, margin);
-    const boreLand = 1 - smooth(.027, .187, fromBore);
-    const cone = Math.exp(-Math.pow(Math.max(0, fromBore - .046) / .58, 1.12));
-    const arm = smooth(-1.49, -.09, x) * (1 - smooth(2.36, 3.13, x));
-    const spine = Math.exp(-Math.pow((y - .1 - .016 * x) / .62, 2));
-    const base = skirt(x, y) + .077 + (.68 * cone + .395 * arm * spine) * (.19 + .81 * rimRoll);
-    const shoulder = mix(base, borePlane(x, y), boreLand);
-    const dimples = mounts.reduce((depth, screw) => depth + .038 * Math.exp(
-      -2 * ((x - screw.x) ** 2 + (y - screw.y) ** 2) / screw.radius ** 2), 0);
-    return shoulder - dimples * smooth(.095, .25, fromBore);
-  }
-
-  function rearHeight(x, y, radius, margin) {
-    const fromBore = radius - speaker.radius;
-    const lip = skirt(x, y) - .015;
-    const inside = smooth(.084, .305, margin);
-    const bridge = Math.exp(-Math.pow((x + .63) / .19, 2));
-    const tray = smooth(-.61, -.34, x) * (1 - smooth(2.69, 3.08, x));
-    const speakerChamber = 1 - smooth(-.86, -.57, x);
-    const lowerBowl = inside * (.355 * tray + .215 * speakerChamber);
-    const seat = (.555 - .045 * (x - speaker.x) - .095 * (y - speaker.y)) *
-      (1 - smooth(.026, .285, fromBore));
-    const divider = -inside * .075 * bridge;
-    const underside = mix(lip, lip + lowerBowl + divider + seat, smooth(.025, .14, margin));
-    return softenedMinimum(underside, faceHeight(x, y, radius, margin) - .083, .15);
+    // Intersect the two silhouette projections. The hidden face cannot stick
+    // out beyond the photographed rim or intrude into the through opening.
+    const other = face === front ? rear : front;
+    const thisPlane = planes.get(face);
+    const otherPlane = planes.get(other);
+    const factor = otherPlane.cos / thisPlane.cos;
+    const slope = factor * thisPlane.sin - otherPlane.sin;
+    const row = face.rows[col];
+    const from = other.rows[col];
+    const v = mix(row[upper ? 4 : 3], row[upper ? 2 : 1], t);
+    const projectedBase = factor * photographY(face, v);
+    const boundLow = photographY(other, from[aperture === 1 && upper ? 4 : 1]);
+    const boundHigh = photographY(other, from[aperture === 1 && !upper ? 3 : 2]);
+    const low = (boundLow - projectedBase) / slope;
+    const high = (boundHigh - projectedBase) / slope;
+    return clamp(proposed, Math.min(low, high), Math.max(low, high));
   }
 
   function geometry(detailed) {
     const vertices = [];
     const indices = [];
-    function grid(steps, count, reverse, sample, closed = true) {
+    const seams = [];
+
+    function grid(steps, count, reverse, sample, closed) {
       const start = vertices.length;
       for (let row = 0; row <= steps; row++) {
         for (let col = 0; col < count; col++) vertices.push(sample(row / steps, col));
@@ -117,88 +96,33 @@ const Podium = (() => {
       return start;
     }
 
-    // Sample matching cross-sections along the full molding, including its narrow tail.
-    // The upper and lower surfaces meet outside the speaker opening.
-    const minX = Math.min(...contour.map(([x]) => x));
-    const maxX = Math.max(...contour.map(([x]) => x));
-    const boreLeft = speaker.x - speaker.radius;
-    const boreRight = speaker.x + speaker.radius;
-    const sections = [];
-    function addSections(start, end, steps, throughBore) {
-      for (let i = sections.length ? 1 : 0; i <= steps; i++) {
-        const spacing = (1 - Math.cos(Math.PI * i / steps)) / 2;
-        const x = mix(start, end, spacing);
-        let lower = Infinity;
-        let upper = -Infinity;
-        for (const edge of boundary) {
-          if (Math.abs(edge.dx) < 1e-10) continue;
-          const t = (x - edge.x) / edge.dx;
-          if (t < -1e-8 || t > 1 + 1e-8) continue;
-          const y = edge.y + edge.dy * clamp(t, 0, 1);
-          lower = Math.min(lower, y);
-          upper = Math.max(upper, y);
-        }
-        const opening = throughBore ? Math.sqrt(Math.max(0, speaker.radius ** 2 - (x - speaker.x) ** 2)) : 0;
-        sections.push({x, lower, upper, center: clamp(speaker.y, lower, upper), opening});
+    for (const face of [front, rear]) {
+      const columns = face.rows.length;
+      const [first, last] = face.boreIndex;
+      const halves = [true, false].map((upper) => grid(detailed ? 36 : 24, columns, upper === (face === rear), (position, col) => {
+        const [u, lo, hi, mouthLo, mouthHi] = face.rows[col];
+        const from = upper ? mouthHi : mouthLo;
+        const to = upper ? hi : lo;
+        const t = (1 - Math.cos(position * Math.PI)) / 2;
+        const v = mix(from, to, t);
+        const inward = upper ? -1 : 1;
+        const atMouth = col >= first && col <= last ? (1 - smooth(0, .06, t)) * 1.2 : 0;
+        const atRim = smooth(.96, 1, t) * 1.2;
+        const localTexture = texturePoint(face, u, v + inward * (atRim - atMouth));
+        const other = face === front ? rear : front;
+        const x = mix(photographX(face, u), photographX(other, other.rows[col][0]), .5);
+        return [...pointOnPhoto(face, x, v, sliceDepth(face, col, upper, t)), ...localTexture, 1];
+      }, false));
+      for (let i = 0; i < columns; i++) {
+        if (i < first || i > last) seams.push([halves[0] + i, halves[1] + i]);
       }
     }
-    addSections(minX, boreLeft, detailed ? 53 : 39, false);
-    addSections(boreLeft, boreRight, detailed ? 105 : 82, true);
-    addSections(boreRight, maxX, detailed ? 155 : 102, false);
 
-    const seam = [];
-    function shell(rear) {
-      const height = rear ? rearHeight : faceHeight;
-      const strips = [true, false].map((upper) => grid(detailed ? 34 : 24, sections.length, upper === rear, (t, col) => {
-        const column = sections[col];
-        const from = column.center + (upper ? column.opening : -column.opening);
-        const outer = upper ? column.upper : column.lower;
-        const x = column.x;
-        const y = mix(from, outer, (1 - Math.cos(t * Math.PI)) / 2);
-        const radius = Math.hypot(x - speaker.x, y - speaker.y);
-        const margin = distanceToFlange(x, y);
-        const material = rear ? .34 + .17 * smooth(.11, .38, margin) : 0;
-        return [x, y, height(x, y, radius, margin), material];
-      }, false));
-      sections.forEach((column, i) => {
-        if (column.opening < 1e-6) seam.push([strips[0] + i, strips[1] + i]);
-      });
-    }
-    shell(false);
-    shell(true);
-
-    const bore = sections.filter(({x}) => x >= boreLeft - 1e-6 && x <= boreRight + 1e-6);
-    const opening = [
-      ...bore.slice().reverse().map(({x, opening}) => [x, speaker.y + opening]),
-      ...bore.slice(1, -1).map(({x, opening}) => [x, speaker.y - opening]),
-    ];
-    grid(14, opening.length, false, (t, col) => {
-      const [x, y] = opening[col];
-      const radius = speaker.radius;
-      const margin = distanceToFlange(x, y);
-      const z = mix(faceHeight(x, y, radius, margin), rearHeight(x, y, radius, margin), t);
-      const widening = .017 * Math.sin(t * Math.PI) / radius;
-      return [x + (x - speaker.x) * widening, y + (y - speaker.y) * widening, z, .34];
-    });
-
-    const rim = [
-      ...sections.slice().reverse().map(({x, upper}) => [x, upper]),
-      ...sections.slice(1, -1).map(({x, lower}) => [x, lower]),
-    ];
-    grid(9, rim.length, true, (t, col) => {
-      const [x, y] = rim[col];
-      const radius = Math.hypot(x - speaker.x, y - speaker.y);
-      const z = mix(faceHeight(x, y, radius, 0), rearHeight(x, y, radius, 0), t);
-      const before = rim[(col - 1 + rim.length) % rim.length];
-      const after = rim[(col + 1) % rim.length];
-      const dx = after[0] - before[0];
-      const dy = after[1] - before[1];
-      const roll = Math.sin(t * Math.PI) * .027 / (Math.hypot(dx, dy) || 1);
-      return [x + dy * roll, y - dx * roll, z, .12 + .2 * t];
-    });
-
-    function fastenerSurface(origin, axis, rings, segments, material, sides = 0, threads = 0) {
-      const normal = axis.map((n) => n / Math.hypot(...axis));
+    // The front and rear photographs meet on one physical rim and one speaker aperture.
+    // The surfaces lift away from those shared contours to form the shell and its cavities.
+    function hardware(origin, axis, rings, segments, finish, hex = false, thread = 0) {
+      const length = Math.hypot(...axis);
+      const normal = axis.map((n) => n / length);
       const tangentLength = Math.hypot(normal[2], normal[0]);
       const tangent = [normal[2] / tangentLength, 0, -normal[0] / tangentLength];
       const bitangent = [
@@ -207,48 +131,33 @@ const Podium = (() => {
       grid(rings.length - 1, segments, false, (t, col) => {
         const [distance, baseRadius] = rings[Math.round(t * (rings.length - 1))];
         const angle = col * TAU / segments;
-        const sector = sides ? TAU / sides : 0;
-        const hexagon = sides ? Math.cos(sector / 2) / Math.cos(angle % sector - sector / 2) : 1;
-        const ridges = threads ? Math.cos(TAU * threads * t - angle) * .0032 * Math.sin(t * Math.PI) : 0;
-        const radius = (baseRadius + ridges) * hexagon;
-        return [...origin.map((coord, index) => coord + distance * normal[index] +
-          radius * (Math.cos(angle) * tangent[index] + Math.sin(angle) * bitangent[index])), material];
-      });
+        const sector = TAU / 6;
+        const factor = hex ? Math.cos(sector / 2) / Math.cos(angle % sector - sector / 2) : 1;
+        const ridges = thread ? Math.cos(TAU * thread * t - angle) * .0025 * Math.sin(t * Math.PI) : 0;
+        const radius = (baseRadius + ridges) * factor;
+        const point = origin.map((coord, index) => coord + distance * normal[index] +
+          radius * (Math.cos(angle) * tangent[index] + Math.sin(angle) * bitangent[index]));
+        return [...point, 0, 0, finish];
+      }, true);
     }
 
-    for (const {x, y, radius} of mounts) {
-      const r = Math.hypot(x - speaker.x, y - speaker.y);
-      const z = rearHeight(x, y, r, distanceToFlange(x, y));
-      const origin = [x, y, z];
-      const axis = [0, 0, -1];
-      fastenerSurface(origin, axis, [
-        [-.025, radius], [.027, radius * .90], [.042, radius * .68],
-        [.042, radius * .40], [.008, radius * .38], [.007, .001],
-      ], 28, .52);
-      fastenerSurface(origin, axis, [
-        [.009, radius * .38], [.009, .001],
-      ], 16, .83);
-    }
+    const boltPixel = [287, 180];
+    const offset = boltPixel.map((n, i) => n - rear.p[i]);
+    const u = offset[0] * rear.d[0] + offset[1] * rear.d[1];
+    const v = offset[0] * rear.n[0] + offset[1] * rear.n[1];
+    const section = rear.rows.reduce((best, row, i) =>
+      Math.abs(u - row[0]) < Math.abs(u - rear.rows[best][0]) ? i : best, rear.boreIndex[0]);
+    const boltX = mix(photographX(rear, u), photographX(front, front.rows[section][0]), .5);
+    const bolt = pointOnPhoto(rear, boltX, v, sliceDepth(rear, section, false, .03) + .016);
+    const boltAxis = [.078, .43, -.90];
+    hardware(bolt, boltAxis, [[-.011, .058], [.009, .063], [.022, .058], [.022, .032]], 28, -.9);
+    hardware(bolt, boltAxis, [[.022, .037], [.031, .049], [.061, .049], [.075, .039], [.075, .024]], 30, -1, true);
+    hardware(bolt, boltAxis, [
+      ...Array.from({length: 33}, (_, i) => [.067 + i * .0021, .023]),
+      [.137, .018], [.139, .002],
+    ], 24, -.97, false, 5);
 
-    // M6 stud fixed to the inner shoulder beside the speaker opening.
-    const pinX = -2.57;
-    const pinY = -.115;
-    const pinRadius = Math.hypot(pinX - speaker.x, pinY - speaker.y);
-    const pinZ = rearHeight(pinX, pinY, pinRadius, distanceToFlange(pinX, pinY));
-    const pin = [pinX, pinY, pinZ + .018];
-    const pinAxis = [.46, -.09, -.88];
-    fastenerSurface(pin, pinAxis, [
-      [-.011, .062], [.013, .066], [.024, .061], [.028, .035], [.025, .024],
-    ], 36, .96);
-    fastenerSurface(pin, pinAxis, [
-      [.025, .042], [.035, .063], [.074, .063], [.087, .054], [.087, .032],
-    ], 48, 1, 6);
-    fastenerSurface(pin, pinAxis, [
-      ...Array.from({length: 55}, (_, i) => [.063 + i * .00205, .0275]),
-      [.176, .022], [.178, .004],
-    ], 36, .98, 0, 7);
-
-    // Keep smooth normals at the curved grid joins, leaving the molded rims distinct.
+    // Combine the normals where the two strips meet away from the aperture.
     const normals = vertices.map(() => [0, 0, 0]);
     for (let i = 0; i < indices.length; i += 3) {
       const a = indices[i];
@@ -256,21 +165,21 @@ const Podium = (() => {
       const c = indices[i + 2];
       const u = vertices[a].map((n, k) => vertices[b][k] - n);
       const v = vertices[a].map((n, k) => vertices[c][k] - n);
-      const face = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       for (const index of [a, b, c]) {
-        for (let k = 0; k < 3; k++) normals[index][k] += face[k];
+        for (let k = 0; k < 3; k++) normals[index][k] += normal[k];
       }
     }
-    for (const [upper, lower] of seam) {
+    for (const [upper, lower] of seams) {
       const joined = normals[upper].map((value, i) => value + normals[lower][i]);
       normals[upper] = joined;
       normals[lower] = joined;
     }
-    const data = new Float32Array(vertices.length * 7);
+    const data = new Float32Array(vertices.length * 9);
     vertices.forEach((v, i) => {
       const normal = normals[i];
       const length = Math.hypot(...normal) || 1;
-      data.set([v[0], v[1], v[2], normal[0] / length, normal[1] / length, normal[2] / length, v[3]], i * 7);
+      data.set([v[0], v[1], v[2], normal[0] / length, normal[1] / length, normal[2] / length, v[3], v[4], v[5]], i * 9);
     });
     return {data, indices: new Uint16Array(indices)};
   }
@@ -278,6 +187,7 @@ const Podium = (() => {
   const vertexSource = `
     attribute vec3 aPosition;
     attribute vec3 aNormal;
+    attribute vec2 aUV;
     attribute float aFinish;
     uniform vec3 uPart;
     uniform vec3 uOffset;
@@ -285,8 +195,7 @@ const Podium = (() => {
     uniform vec2 uSize;
     uniform float uZoom;
     varying vec3 vNormal;
-    varying vec3 vWorld;
-    varying vec3 vLocal;
+    varying vec2 vUV;
     varying float vFinish;
 
     vec3 rotateX(vec3 p, float a) {
@@ -298,64 +207,47 @@ const Podium = (() => {
     vec3 rotateZ(vec3 p, float a) {
       return vec3(p.x*cos(a)-p.y*sin(a), p.x*sin(a)+p.y*cos(a), p.z);
     }
-    vec3 part(vec3 p) {
-      return rotateZ(rotateY(vec3(p.x, uPart.z*p.y, p.z), uPart.x), uPart.y);
+    vec3 pose(vec3 p, bool point) {
+      vec3 tilted = rotateX(p, uPart.y);
+      tilted.z *= uPart.z;
+      if (point) tilted.y -= .72;
+      return rotateZ(tilted, uPart.x);
     }
     void main() {
-      vec3 p = rotateX(rotateY(part(aPosition) + uOffset, uView.x), uView.y);
-      vNormal = rotateX(rotateY(part(aNormal), uView.x), uView.y);
-      vLocal = aPosition;
-      vWorld = p;
+      vec3 p = rotateX(rotateY(pose(aPosition, true) + uOffset, uView.x), uView.y);
+      vNormal = rotateX(rotateY(pose(aNormal, false), uView.x), uView.y);
+      vUV = aUV;
       vFinish = aFinish;
-      gl_Position = vec4(p.xy * uZoom / uSize, -.115*p.z, 1.0 - .06*p.z);
+      gl_Position = vec4(p.xy * uZoom / uSize, -.115*p.z, 1.0);
     }
   `;
 
   const fragmentSource = `
-    precision highp float;
+    precision mediump float;
+    uniform sampler2D uReference;
     varying vec3 vNormal;
-    varying vec3 vWorld;
-    varying vec3 vLocal;
+    varying vec2 vUV;
     varying float vFinish;
-
-    float noise(vec3 p) {
-      vec3 i = floor(p);
-      vec3 f = fract(p);
-      f = f*f*(3.0-2.0*f);
-      vec4 v = dot(i, vec3(127.1,311.7,74.7)) + vec4(0.0,127.1,311.7,438.8);
-      vec4 low = fract(sin(v) * 43758.5453);
-      vec4 high = fract(sin(v + 74.7) * 43758.5453);
-      vec4 n = mix(low, high, f.z);
-      return mix(mix(n.x,n.y,f.x), mix(n.z,n.w,f.x), f.y);
-    }
 
     void main() {
       vec3 n = normalize(vNormal);
-      vec3 view = normalize(vec3(0.0, 0.0, 13.0) - vWorld);
-      vec3 ref = reflect(-view, n);
       vec3 key = normalize(vec3(-.43, .81, .59));
-      vec3 fill = normalize(vec3(.71, -.23, .62));
-      float side = max(0.0, dot(n, fill));
-      float top = max(0.0, dot(n, key));
-      float broad = pow(max(0.0, dot(ref, normalize(vec3(-.28,.6,.81)))), 5.0);
-      float strip = pow(max(0.0, ref.y*.926 + ref.z*.376), 20.0) * smoothstep(-.86,-.05,ref.x);
-      float lower = pow(max(0.0, dot(ref, normalize(vec3(.4,-.78,.57)))), 9.0);
-      float rim = pow(1.0 - abs(dot(n,view)), 2.2);
-      float pebbles = noise(vLocal*142.0) - .5;
-      float fleck = noise(vLocal*239.0) - .5;
-      vec3 vinyl = vec3(.024,.027,.032) * (.8 + .85*top + .45*side + .22*n.y);
-      vinyl += broad * vec3(.053,.060,.069) + lower * vec3(.036,.043,.053);
-      vinyl += strip * vec3(.052,.053,.054) + rim * vec3(.038,.054,.072) * (.31 + .48*top + .24*side);
-      vinyl *= 1.0 + pebbles*.20 + fleck*.083;
-      vinyl *= mix(1.0, .67, smoothstep(.1,.52,vFinish));
-      vinyl *= 1.0 - smoothstep(.72,.86,vFinish)*.82;
-      vec3 hardware = vec3(.13,.15,.17)*(.64 + .65*side + .48*top) + vec3(.53)*pow(max(0.0, dot(ref,key)), 11.0) + vec3(.06)*rim;
-      vinyl = mix(vinyl, hardware, smoothstep(.91,1.0,vFinish));
-      gl_FragColor = vec4(pow(max(vinyl, vec3(0.0)), vec3(.49)),1.0);
+      float side = max(0.0, dot(n, normalize(vec3(.71,-.23,.62))));
+      float light = max(0.0, dot(n,key));
+      float edge = pow(1.0 - abs(n.z), 3.2);
+      if (vFinish < 0.0) {
+        float spec = pow(max(0.0, dot(reflect(vec3(0,0,-1),n),key)), 12.0);
+        gl_FragColor = vec4(vec3(.31,.33,.34) * (.72 + .46*light + .25*side) + .37*spec, 1.0);
+      } else {
+        vec4 photo = texture2D(uReference,vUV);
+        vec3 base = mix(vec3(.073,.076,.085), photo.rgb, min(1.0, photo.a * 2.0));
+        vec3 lit = base * (.94 + .14 * light + .085 * side) + edge * vec3(.005,.011,.016);
+        gl_FragColor = vec4(lit,1.0);
+      }
     }
   `;
 
-  function create(canvas, options = {}) {
+  function create(canvas, options) {
     const gl = canvas.getContext("webgl", {
       alpha: true,
       antialias: true,
@@ -384,28 +276,36 @@ const Podium = (() => {
     const elements = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
-    for (const [name, size, offset] of [["aPosition", 3, 0], ["aNormal", 3, 12], ["aFinish", 1, 24]]) {
+    for (const [name, size, offset] of [["aPosition", 3, 0], ["aNormal", 3, 12], ["aUV", 2, 24], ["aFinish", 1, 32]]) {
       const location = gl.getAttribLocation(program, name);
       gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, size, gl.FLOAT, false, 28, offset);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, 36, offset);
     }
-    const uniform = Object.fromEntries(["uPart", "uOffset", "uView", "uSize", "uZoom"].map(
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, options.reference);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const uniform = Object.fromEntries(["uPart", "uOffset", "uView", "uSize", "uZoom", "uReference"].map(
       (name) => [name, gl.getUniformLocation(program, name)]));
+    gl.uniform1i(uniform.uReference, 0);
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
 
     const parts = [
-      {pose: [-.27, .23, 1], offset: [-.07, 1.17, -.22]},
-      {pose: [2.61, .23, -1], offset: [.08, -1.02, .22]},
+      {pose: [rear.roll, rearTilt, -1], offset: [-.13, 1.02, .39]},
+      {pose: [front.roll, frontTilt, 1], offset: [.13, -.86, -.37]},
     ];
     function draw(angle, pitch) {
       const {width, height} = canvas;
       const aspect = width / height;
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(uniform.uSize, Math.max(3.63, 2.62 * aspect), Math.max(2.62, 3.63 / aspect));
-      const compact = aspect < 1.5 || canvas.clientWidth < 500;
-      gl.uniform1f(uniform.uZoom, options.zoom || (compact ? .99 : .88));
+      gl.uniform2f(uniform.uSize, Math.max(3.49, 2.56 * aspect), Math.max(2.56, 3.49 / aspect));
+      gl.uniform1f(uniform.uZoom, options.zoom || (aspect < 1.5 || canvas.clientWidth < 500 ? .98 : .865));
       gl.uniform2f(uniform.uView, angle, pitch);
       for (const {pose, offset} of parts) {
         gl.uniform3fv(uniform.uPart, pose);
@@ -416,7 +316,6 @@ const Podium = (() => {
     return {draw};
   }
 
-  const angles = [0, 1.08, Math.PI, 4.24];
-  const pitch = .21;
-  return {create, angles, pitch};
+  const angles = [0, .82, Math.PI, 5.36];
+  return {create, angles, pitch: 0};
 })();
