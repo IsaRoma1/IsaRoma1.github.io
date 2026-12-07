@@ -14,8 +14,8 @@
   <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg?v=5">
   <meta property="og:image:alt" content="Комплект подиумов Урал Подиум для Chevrolet Niva">
   <title>Ural Podium — подиумы для Chevrolet Niva</title>
-  <link rel="stylesheet" href="hero.css?v=7">
-  <script defer src="hero.js?v=5"></script>
+  <link rel="stylesheet" href="hero.css?v=8">
+  <script defer src="hero.js?v=8"></script>
 </head>
 <body>
   <main class="hero" id="top">
@@ -52,15 +52,17 @@
       <section class="view" id="view" aria-label="Фото подиумов">
         <div class="gallery-stage">
           <div class="gallery-panel gallery-panel-kit" id="photo-kit" role="tabpanel" aria-labelledby="tab-kit">
-            <img class="gallery-photo" src="assets/gallery-kit.webp?v=5" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high">
+            <img class="kit-photo" src="assets/gallery-kit.webp?v=5" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high" draggable="false">
+            <div class="kit-turn" role="slider" aria-label="Горизонтальный поворот комплекта" aria-valuemin="-45" aria-valuemax="45" aria-valuenow="0" tabindex="0" hidden></div>
+            <button type="button" class="kit-playback" aria-label="Приостановить вращение" title="Приостановить вращение" hidden></button>
           </div>
           <div class="gallery-panel" id="photo-empty" role="tabpanel" aria-labelledby="tab-empty" hidden>
-            <img class="gallery-photo" src="assets/gallery-empty.webp?v=7" alt="Подиум на передней двери Chevrolet Niva с пустым отверстием под динамик" width="1200" height="901" decoding="async">
+            <img class="gallery-photo" src="assets/gallery-empty.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с пустым отверстием под динамик" width="1440" height="810" decoding="async">
           </div>
           <div class="gallery-panel" id="photo-speaker" role="tabpanel" aria-labelledby="tab-speaker" hidden>
-            <img class="gallery-photo" src="assets/gallery-speaker.webp?v=7" alt="Подиум на передней двери Chevrolet Niva с установленным динамиком под сеткой" width="1200" height="900" decoding="async">
+            <img class="gallery-photo" src="assets/gallery-speaker.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с установленным динамиком под сеткой" width="1440" height="810" decoding="async">
           </div>
-          <button type="button" class="photo-enlarge" aria-label="Увеличить фото" aria-haspopup="dialog">
+          <button type="button" class="photo-enlarge" aria-label="Увеличить фото" aria-haspopup="dialog" hidden>
             <span aria-hidden="true"></span>
           </button>
         </div>
@@ -70,11 +72,11 @@
             <span>Комплект</span>
           </button>
           <button type="button" class="gallery-tab" id="tab-empty" role="tab" aria-selected="false" aria-controls="photo-empty" tabindex="-1">
-            <img src="assets/thumb-empty.webp?v=7" alt="" width="276" height="207">
+            <img src="assets/thumb-empty.webp?v=8" alt="" width="276" height="132">
             <span>На двери <small>без динамика</small></span>
           </button>
           <button type="button" class="gallery-tab" id="tab-speaker" role="tab" aria-selected="false" aria-controls="photo-speaker" tabindex="-1">
-            <img src="assets/thumb-speaker.webp?v=7" alt="" width="276" height="207">
+            <img src="assets/thumb-speaker.webp?v=8" alt="" width="276" height="132">
             <span>На двери <small>с динамиком</small></span>
           </button>
         </div>
