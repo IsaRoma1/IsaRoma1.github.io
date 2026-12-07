@@ -227,6 +227,10 @@ motion.addEventListener("change", queue);
 finePointer.addEventListener("change", queue);
 
 const orderDialog = document.querySelector(".order-dialog");
-document.querySelector(".order .buy").addEventListener("click", () => orderDialog.showModal());
+document.querySelector(".order .buy").addEventListener("click", (event) => {
+  if (typeof orderDialog.showModal !== "function" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  orderDialog.showModal();
+});
 document.querySelector('.mast a[href="#view"]').addEventListener("click", () => tabs[active].focus({preventScroll: true}));
 document.querySelector(".mast-order").addEventListener("click", () => document.querySelector(".order .buy").focus({preventScroll: true}));
