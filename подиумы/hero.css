@@ -294,6 +294,23 @@ h1, .quality h2, .purchase-price strong {
   touch-action: pan-y pinch-zoom;
 }
 .kit-turn:active { cursor: grabbing; }
+.kit-turn:focus-visible { outline: none; }
+.kit-turn:focus-visible::after {
+  content: "↔";
+  position: absolute;
+  left: calc(50% - 40px);
+  bottom: -34px;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 24px;
+  border: 1px solid #e8ebee;
+  border-radius: 12px;
+  color: #e8ebee;
+  background: #101114e8;
+  pointer-events: none;
+}
 .kit-playback {
   position: absolute;
   left: 50%;
