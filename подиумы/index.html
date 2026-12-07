@@ -5,19 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111214">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Акустические подиумы Урал Подиум для передних дверей Chevrolet Niva. 3D-обзор комплекта, четыре ракурса и цена.">
+  <meta name="description" content="Фото акустических подиумов Урал Подиум для Chevrolet Niva. Комплект и установка на двери, без динамика и с динамиком.">
   <link rel="canonical" href="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Урал Подиум — подиумы для Chevrolet Niva">
-  <meta property="og:description" content="Акустические подиумы Урал Подиум для передних дверей Chevrolet Niva. 3D-обзор комплекта, четыре ракурса и цена.">
+  <meta property="og:description" content="Фото акустических подиумов Урал Подиум для Chevrolet Niva. Комплект и установка на двери, без динамика и с динамиком.">
   <meta property="og:url" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/">
-  <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg?v=4">
-  <meta property="og:image:alt" content="Акустические подиумы на фоне Chevrolet Niva">
+  <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg?v=5">
+  <meta property="og:image:alt" content="Комплект подиумов Урал Подиум для Chevrolet Niva">
   <title>Ural Podium — подиумы для Chevrolet Niva</title>
-  <link rel="stylesheet" href="hero.css?v=4">
-  <script defer src="podium-reference.js?v=4"></script>
-  <script defer src="podium.js?v=4"></script>
-  <script defer src="hero.js?v=4"></script>
+  <link rel="stylesheet" href="hero.css?v=5">
+  <script defer src="hero.js?v=5"></script>
 </head>
 <body>
   <main class="hero" id="top">
@@ -28,8 +26,7 @@
           <div class="platform-surface">
             <div class="platform-inner"></div>
             <div class="platform-arc"></div>
-            <div class="platform-marker"></div>
-          </div>
+            </div>
         </div>
         <div class="backdrop-car"></div>
       </div>
@@ -52,31 +49,33 @@
         <div class="spec"><span>Ø 16,5 см</span><span>Чёрный термовинил</span></div>
       </article>
 
-      <section class="view" aria-label="Круговой обзор пары подиумов">
-        <div class="stage" id="view">
-          <img class="product-still" src="assets/podium-front.webp?v=4" alt="Два подиума Ural Podium, вид спереди и с обратной стороны" width="920" height="580" fetchpriority="high">
-          <canvas class="model" width="920" height="580" aria-hidden="true"></canvas>
-          <img class="model-reference" src="assets/podiums-reference.webp?v=4" alt="" width="1440" height="737" hidden>
-          <div class="rotate-target" tabindex="0" role="group" aria-label="Вращение подиумов" aria-describedby="rotate-hint"></div>
+      <section class="view" id="view" aria-label="Фото подиумов">
+        <div class="gallery-stage">
+          <div class="gallery-panel gallery-panel-kit" id="photo-kit" role="tabpanel" aria-labelledby="tab-kit">
+            <img class="gallery-photo" src="assets/gallery-kit.webp?v=5" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high">
+          </div>
+          <div class="gallery-panel" id="photo-empty" role="tabpanel" aria-labelledby="tab-empty" hidden>
+            <img class="gallery-photo" src="assets/gallery-empty.webp?v=5" alt="Подиум на передней двери Chevrolet Niva с пустым отверстием под динамик" width="1440" height="810" decoding="async">
+          </div>
+          <div class="gallery-panel" id="photo-speaker" role="tabpanel" aria-labelledby="tab-speaker" hidden>
+            <img class="gallery-photo" src="assets/gallery-speaker.webp?v=5" alt="Подиум на передней двери Chevrolet Niva с установленным динамиком под сеткой" width="1440" height="810" decoding="async">
+          </div>
+          <button type="button" class="photo-enlarge" aria-label="Увеличить фото" aria-haspopup="dialog">
+            <span aria-hidden="true"></span>
+          </button>
         </div>
-        <div class="view-controls">
-          <p class="hint" id="rotate-hint">
-            <span aria-hidden="true">⟷</span> Потяните, чтобы повернуть <b>360°</b>
-          </p>
-          <button type="button" class="rotation-toggle" hidden>Пауза</button>
-        </div>
-        <div class="angles glass" role="group" aria-label="Ракурсы подиумов">
-          <button type="button" class="angle" aria-label="Начальный ракурс" aria-pressed="true" data-angle="0">
-            <img src="assets/podium-front.webp?v=4" alt="" width="920" height="580">
+        <div class="gallery-tabs" role="tablist" aria-label="Фото комплекта и установки">
+          <button type="button" class="gallery-tab" id="tab-kit" role="tab" aria-selected="true" aria-controls="photo-kit">
+            <img src="assets/thumb-kit.webp?v=5" alt="" width="276" height="132">
+            <span>Комплект</span>
           </button>
-          <button type="button" class="angle" aria-label="Вид под углом справа" aria-pressed="false" data-angle="1">
-            <img src="assets/podium-right.webp?v=4" alt="" width="920" height="580">
+          <button type="button" class="gallery-tab" id="tab-empty" role="tab" aria-selected="false" aria-controls="photo-empty" tabindex="-1">
+            <img src="assets/thumb-empty.webp?v=5" alt="" width="276" height="132">
+            <span>На двери <small>без динамика</small></span>
           </button>
-          <button type="button" class="angle" aria-label="Вид с обратной стороны" aria-pressed="false" data-angle="2">
-            <img src="assets/podium-back.webp?v=4" alt="" width="920" height="580">
-          </button>
-          <button type="button" class="angle" aria-label="Вид под углом слева" aria-pressed="false" data-angle="3">
-            <img src="assets/podium-left.webp?v=4" alt="" width="920" height="580">
+          <button type="button" class="gallery-tab" id="tab-speaker" role="tab" aria-selected="false" aria-controls="photo-speaker" tabindex="-1">
+            <img src="assets/thumb-speaker.webp?v=5" alt="" width="276" height="132">
+            <span>На двери <small>с динамиком</small></span>
           </button>
         </div>
       </section>
@@ -99,6 +98,12 @@
       </section>
     </div>
   </main>
+  <dialog class="photo-dialog" aria-label="Увеличенное фото подиумов">
+    <img alt="">
+    <form method="dialog">
+      <button type="submit" class="photo-close" aria-label="Закрыть фото" autofocus>×</button>
+    </form>
+  </dialog>
   <dialog class="order-dialog glass" aria-labelledby="order-title">
     <h2 id="order-title">Комплект для Chevrolet Niva</h2>
     <p class="purchase-price"><strong>13&#8239;000 ₽</strong></p>
