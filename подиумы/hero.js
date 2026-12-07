@@ -121,7 +121,6 @@ rotateTarget.addEventListener("pointerdown", (event) => {
   targetPitch = pitch;
   drag = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, speed: 0};
   rotateTarget.setPointerCapture(event.pointerId);
-  if (event.pointerType === "mouse") rotateTarget.focus({preventScroll: true});
   queue();
 });
 rotateTarget.addEventListener("pointermove", (event) => {

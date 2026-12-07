@@ -19,6 +19,7 @@
   background: #111214;
   color: #f7f7f6;
   --subtle: #c4c6c8;
+  --accent: #ff9a29;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
@@ -53,6 +54,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   position: absolute;
   inset: 0;
   background: url("assets/chevrolet-niva-centered.jpg") center / 100% 100% no-repeat;
+  filter: blur(clamp(.65px, .075vw, 1.15px));
 }
 .backdrop-photo {
   mask-image: linear-gradient(transparent 10%, #000 26% 82%, transparent 100%);
@@ -108,8 +110,8 @@ button { color: inherit; font: inherit; cursor: pointer; }
   align-items: center;
   padding: 5px 10px 5px 9px;
 }
-.wordmark { justify-self: start; border-radius: 14px; overflow: hidden; }
-.wordmark img { display: block; width: clamp(146px, 12.35vw, 180px); height: auto; }
+.wordmark { justify-self: start; display: flex; align-items: center; padding-inline: 8px; }
+.wordmark img { display: block; width: clamp(145px, 12.6vw, 186px); height: auto; }
 .mast nav, .mast-order { display: flex; align-items: center; }
 .mast nav { gap: clamp(16px, 2.8vw, 42px); }
 .mast nav a, .mast-order { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 560; }
@@ -137,7 +139,8 @@ button { color: inherit; font: inherit; cursor: pointer; }
   top: 26.3%;
 }
 h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.055; font-weight: 620; letter-spacing: -.066em; }
-h1 span { display: block; margin-top: .11em; white-space: nowrap; font-weight: 520; color: #d5d9de; }
+h1 span { display: block; margin-top: .11em; white-space: nowrap; font-weight: 520; }
+h1, .quality h2, .purchase-price strong { color: var(--accent); }
 .intro p { margin-top: 21px; max-width: 24ch; font-size: 15px; line-height: 1.48; color: #e3e3e5; }
 .spec {
   display: flex;
@@ -231,7 +234,7 @@ h1 span { display: block; margin-top: .11em; white-space: nowrap; font-weight: 5
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 26px 26px #0505068c);
+  filter: drop-shadow(0 0 6px #f4f7ff2b) drop-shadow(0 15px 19px #05050678);
 }
 .model { visibility: hidden; }
 .stage.has-model .model { visibility: visible; }
@@ -247,7 +250,11 @@ h1 span { display: block; margin-top: .11em; white-space: nowrap; font-weight: 5
   -webkit-tap-highlight-color: transparent;
 }
 .rotate-target:active { cursor: grabbing; }
-.rotate-target:focus-visible { outline-offset: -5px; }
+.rotate-target:focus-visible { outline: none; }
+.stage:has(.rotate-target:focus-visible) + .view-controls .hint {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .platform {
   position: absolute;
   left: 49.6%;

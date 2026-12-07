@@ -2,25 +2,47 @@
 
 const Podium = (() => {
   const TAU = Math.PI * 2;
-  const LENGTH = 6.18;
   const reference = PodiumReference;
   const [rear, front] = reference.faces;
-  const rearTilt = -.49;
-  const frontTilt = .645;
-  const planes = new Map([
-    [rear, {cos: Math.cos(rearTilt), sin: Math.sin(rearTilt)}],
-    [front, {cos: Math.cos(frontTilt), sin: Math.sin(frontTilt)}],
-  ]);
-  const rearPlane = planes.get(rear);
-  const frontPlane = planes.get(front);
+  const radius = .70;
+  const toeX = -1.73;
+  const tailX = 4.45;
+  const midpoint = (toeX + tailX) / 2;
+  const frontRim = .086;
+  const rearRim = -.062;
+  const [first, last] = front.boreIndex;
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const mix = (a, b, t) => a + (b - a) * t;
+  const cosine = (t) => (1 - Math.cos(t * Math.PI)) / 2;
   function smooth(a, b, value) {
     const t = clamp((value - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
   }
-  const photographX = (face, u) => LENGTH * ((u - face.min) / face.span - .5);
-  const photographY = (face, v) => LENGTH * v / face.span;
+
+  // The axis ratios and slopes come from the speaker openings in each photo.
+  // A circular aperture gives the tilt and yaw independently of its pixel size.
+  function calibrate(face, center, major, axisRatio, slope, side) {
+    const ellipseRoll = slope * Math.PI / 180;
+    const cosYaw = Math.sqrt(Math.cos(ellipseRoll) ** 2 + (axisRatio * Math.sin(ellipseRoll)) ** 2);
+    const sinYaw = Math.sign(slope) * side * Math.sqrt(1 - cosYaw ** 2);
+    const cosTilt = axisRatio / cosYaw;
+    const sinTilt = side * Math.sqrt(1 - cosTilt ** 2);
+    const scale = radius / major;
+    const from = face.min - center[0];
+    const to = from + face.span;
+    const width = (skew) => scale * (to / (1 + skew * to) - from / (1 + skew * from));
+    const projectedWidth = (tailX - toeX) * cosYaw;
+    let lo = -.00032;
+    let hi = .00032;
+    for (let i = 0; i < 20; i++) {
+      const current = (lo + hi) / 2;
+      if (width(current) > projectedWidth) lo = current;
+      else hi = current;
+    }
+    return {center, scale, skew: (lo + hi) / 2, cosTilt, along: sinTilt * sinYaw, depth: sinTilt * cosYaw};
+  }
+  const frontCamera = calibrate(front, [140.63, 146.84], 142.71, .585, -14.38, 1);
+  const rearCamera = calibrate(rear, [161.14, 183.19], 126.79, .556, 4.01, -1);
 
   function texturePoint(face, u, v) {
     const x = face.p[0] + u * face.d[0] + v * face.n[0];
@@ -28,49 +50,54 @@ const Podium = (() => {
     return [(x + .5) / reference.width, (y + .5) / reference.height];
   }
 
-  function pointOnPhoto(face, x, v, depth) {
-    const {cos, sin} = planes.get(face);
-    return [x, (photographY(face, v) + sin * depth) / cos, depth];
+  function station(i) {
+    if (i < first) return mix(toeX, -radius, cosine(i / first));
+    if (i <= last) return mix(-radius, radius, cosine((i - first) / (last - first)));
+    return mix(radius, tailX, cosine((i - last) / (front.rows.length - 1 - last)));
   }
 
-  function sharedDepth(col, field) {
-    const frontV = photographY(front, front.rows[col][field]);
-    const rearV = photographY(rear, rear.rows[col][field]);
-    return (frontPlane.cos * rearV - rearPlane.cos * frontV) /
-      (rearPlane.cos * frontPlane.sin - frontPlane.cos * rearPlane.sin);
+  function projection(camera, [u, ...values], field, x) {
+    const corrected = (values[field - 1] - camera.center[1]) * camera.scale /
+      (1 + camera.skew * (u - camera.center[0]));
+    return corrected - camera.along * x;
   }
 
-  function sliceDepth(face, col, upper, t) {
-    const inside = sharedDepth(col, upper ? 4 : 3);
-    const outside = sharedDepth(col, upper ? 2 : 1);
-    const [first, last] = face.boreIndex;
-    const aperture = smooth(-10, 0, Math.min(col - first, last - col));
-    const x = mix(photographX(rear, rear.rows[col][0]), photographX(front, front.rows[col][0]), .5);
-    const toe = smooth(-3.09, -2.63, x);
-    const tip = 1 - smooth(2.49, 3.09, x);
-    const shelf = mix(1 - smooth(.15, 1, t), Math.sin(Math.PI * t), aperture);
-    const body = mix(.35, .29, smooth(-.82, -.31, x));
-    const partition = Math.exp(-Math.pow((x + .55) / .16, 2));
-    const relief = face === front ? body : .054 - .065 * partition;
-    const proposed = mix(inside, outside, t) + relief * toe * tip * shelf;
-    if (t === 1 || (t === 0 && aperture === 1)) return proposed;
+  function sharedPoint(i, field) {
+    const x = station(i);
+    const visible = projection(frontCamera, front.rows[i], field, x);
+    const reverse = projection(rearCamera, rear.rows[i], field, x);
+    const z = (frontCamera.cosTilt * reverse - rearCamera.cosTilt * visible) /
+      (rearCamera.cosTilt * frontCamera.depth - frontCamera.cosTilt * rearCamera.depth);
+    const y = (visible + frontCamera.depth * z) / frontCamera.cosTilt;
+    return [x, y, z];
+  }
 
-    // Intersect the two silhouette projections. The hidden face cannot stick
-    // out beyond the photographed rim or intrude into the through opening.
-    const other = face === front ? rear : front;
-    const thisPlane = planes.get(face);
-    const otherPlane = planes.get(other);
-    const factor = otherPlane.cos / thisPlane.cos;
-    const slope = factor * thisPlane.sin - otherPlane.sin;
-    const row = face.rows[col];
-    const from = other.rows[col];
-    const v = mix(row[upper ? 4 : 3], row[upper ? 2 : 1], t);
-    const projectedBase = factor * photographY(face, v);
-    const boundLow = photographY(other, from[aperture === 1 && upper ? 4 : 1]);
-    const boundHigh = photographY(other, from[aperture === 1 && !upper ? 3 : 2]);
-    const low = (boundLow - projectedBase) / slope;
-    const high = (boundHigh - projectedBase) / slope;
-    return clamp(proposed, Math.min(low, high), Math.max(low, high));
+  function borePoint(face, i, upper) {
+    const x = station(i);
+    const y = Math.sqrt(Math.max(0, radius ** 2 - x ** 2)) * (upper ? 1 : -1);
+    return [x, y, face === front ? frontRim : rearRim];
+  }
+
+  function innerPoint(face, i, upper) {
+    if (i >= first && i <= last) return borePoint(face, i, upper);
+    const middle = sharedPoint(i, 3);
+    const towardOpening = i < first ? smooth(first - 16, first, i) : 1 - smooth(last, last + 19, i);
+    return [middle[0], mix(middle[1], 0, towardOpening),
+      mix(middle[2], face === front ? frontRim : rearRim, towardOpening)];
+  }
+
+  function surfacePoint(face, i, upper, t) {
+    const from = innerPoint(face, i, upper);
+    const to = sharedPoint(i, upper ? 2 : 1);
+    const x = from[0];
+    const aperture = smooth(-10, 0, Math.min(i - first, last - i));
+    const endTaper = smooth(toeX, toeX + .40, x) * (1 - smooth(tailX - .53, tailX, x));
+    const shoulder = mix(1 - smooth(.13, 1, t), Math.sin(Math.PI * t), aperture);
+    const bridge = Math.exp(-Math.pow((x - .89) / .16, 2));
+    const relief = face === front
+      ? mix(.275, .22, smooth(.56, 1.17, x))
+      : -.055 - .045 * bridge;
+    return [x - midpoint, mix(from[1], to[1], t), mix(from[2], to[2], t) + relief * endTaper * shoulder];
   }
 
   function geometry(detailed) {
@@ -109,17 +136,24 @@ const Podium = (() => {
         const atMouth = col >= first && col <= last ? (1 - smooth(0, .06, t)) * 1.2 : 0;
         const atRim = smooth(.96, 1, t) * 1.2;
         const localTexture = texturePoint(face, u, v + inward * (atRim - atMouth));
-        const other = face === front ? rear : front;
-        const x = mix(photographX(face, u), photographX(other, other.rows[col][0]), .5);
-        return [...pointOnPhoto(face, x, v, sliceDepth(face, col, upper, t)), ...localTexture, 1];
+        return [...surfacePoint(face, col, upper, t), ...localTexture, 1];
       }, false));
       for (let i = 0; i < columns; i++) {
         if (i < first || i > last) seams.push([halves[0] + i, halves[1] + i]);
       }
     }
 
-    // The front and rear photographs meet on one physical rim and one speaker aperture.
-    // The surfaces lift away from those shared contours to form the shell and its cavities.
+    // A circular sleeve joins the two faces, with a bevel at each opening.
+    const aperture = [];
+    for (let i = last; i >= first; i--) aperture.push([i, true]);
+    for (let i = first + 1; i < last; i++) aperture.push([i, false]);
+    grid(10, aperture.length, false, (t, col) => {
+      const [i, upper] = aperture[col];
+      const p = borePoint(front, i, upper);
+      const bevel = 1 - .026 * Math.sin(Math.PI * t);
+      return [p[0] * bevel - midpoint, p[1] * bevel, mix(p[2], rearRim, t), 0, 0, .25];
+    }, true);
+
     function hardware(origin, axis, rings, segments, finish, hex = false, thread = 0) {
       const length = Math.hypot(...axis);
       const normal = axis.map((n) => n / length);
@@ -141,15 +175,10 @@ const Podium = (() => {
       }, true);
     }
 
-    const boltPixel = [287, 180];
-    const offset = boltPixel.map((n, i) => n - rear.p[i]);
-    const u = offset[0] * rear.d[0] + offset[1] * rear.d[1];
-    const v = offset[0] * rear.n[0] + offset[1] * rear.n[1];
-    const section = rear.rows.reduce((best, row, i) =>
-      Math.abs(u - row[0]) < Math.abs(u - rear.rows[best][0]) ? i : best, rear.boreIndex[0]);
-    const boltX = mix(photographX(rear, u), photographX(front, front.rows[section][0]), .5);
-    const bolt = pointOnPhoto(rear, boltX, v, sliceDepth(rear, section, false, .03) + .016);
-    const boltAxis = [.078, .43, -.90];
+    const fastener = 2.69;
+    const radial = [Math.cos(fastener), Math.sin(fastener)];
+    const bolt = [radial[0] * .692 - midpoint, radial[1] * .692, .042];
+    const boltAxis = [-.92 * radial[0], -.92 * radial[1], -.39];
     hardware(bolt, boltAxis, [[-.011, .058], [.009, .063], [.022, .058], [.022, .032]], 28, -.9);
     hardware(bolt, boltAxis, [[.022, .037], [.031, .049], [.061, .049], [.075, .039], [.075, .024]], 30, -1, true);
     hardware(bolt, boltAxis, [
@@ -207,15 +236,14 @@ const Podium = (() => {
     vec3 rotateZ(vec3 p, float a) {
       return vec3(p.x*cos(a)-p.y*sin(a), p.x*sin(a)+p.y*cos(a), p.z);
     }
-    vec3 pose(vec3 p, bool point) {
+    vec3 pose(vec3 p) {
       vec3 tilted = rotateX(p, uPart.y);
       tilted.z *= uPart.z;
-      if (point) tilted.y -= .72;
       return rotateZ(tilted, uPart.x);
     }
     void main() {
-      vec3 p = rotateX(rotateY(pose(aPosition, true) + uOffset, uView.x), uView.y);
-      vNormal = rotateX(rotateY(pose(aNormal, false), uView.x), uView.y);
+      vec3 p = rotateX(rotateY(pose(aPosition) + uOffset, uView.x), uView.y);
+      vNormal = rotateX(rotateY(pose(aNormal), uView.x), uView.y);
       vUV = aUV;
       vFinish = aFinish;
       gl_Position = vec4(p.xy * uZoom / uSize, -.115*p.z, 1.0);
@@ -229,6 +257,25 @@ const Podium = (() => {
     varying vec2 vUV;
     varying float vFinish;
 
+    vec4 repairedTexture(vec2 uv) {
+      vec2 dimensions = vec2(1440.0,737.0);
+      vec2 px = uv * dimensions;
+      vec4 photo = texture2D(uReference,uv);
+      // The photographed reflections at the stud are removed from the vinyl.
+      // Only the attached piece of geometry supplies moving metallic highlights.
+      float rearRepair = 1.0 - smoothstep(.62,1.0,length((px-vec2(288.0,188.0))/vec2(21.0,22.0)));
+      float frontRepair = 1.0 - smoothstep(.60,1.0,length((px-vec2(341.0,517.0))/vec2(15.0,18.0)));
+      if (rearRepair > .0) {
+        vec4 vinyl = texture2D(uReference,(px + vec2(-26.0,12.0))/dimensions);
+        photo = mix(photo,vinyl,rearRepair);
+      }
+      if (frontRepair > .0) {
+        vec4 vinyl = texture2D(uReference,(px + vec2(-22.0,11.0))/dimensions);
+        photo = mix(photo,vinyl,frontRepair);
+      }
+      return photo;
+    }
+
     void main() {
       vec3 n = normalize(vNormal);
       vec3 key = normalize(vec3(-.43, .81, .59));
@@ -237,11 +284,14 @@ const Podium = (() => {
       float edge = pow(1.0 - abs(n.z), 3.2);
       if (vFinish < 0.0) {
         float spec = pow(max(0.0, dot(reflect(vec3(0,0,-1),n),key)), 12.0);
-        gl_FragColor = vec4(vec3(.31,.33,.34) * (.72 + .46*light + .25*side) + .37*spec, 1.0);
+        gl_FragColor = vec4(vec3(.39,.41,.42) * (.74 + .44*light + .24*side) + .41*spec, 1.0);
+      } else if (vFinish < .5) {
+        vec3 sleeve = vec3(.090,.091,.101) * (.61 + .55 * light + .26 * side);
+        gl_FragColor = vec4(sleeve + edge * vec3(.016),1.0);
       } else {
-        vec4 photo = texture2D(uReference,vUV);
+        vec4 photo = repairedTexture(vUV);
         vec3 base = mix(vec3(.073,.076,.085), photo.rgb, min(1.0, photo.a * 2.0));
-        vec3 lit = base * (.94 + .14 * light + .085 * side) + edge * vec3(.005,.011,.016);
+        vec3 lit = base * (.96 + .13 * light + .085 * side) + edge * vec3(.021,.022,.024);
         gl_FragColor = vec4(lit,1.0);
       }
     }
@@ -296,8 +346,8 @@ const Podium = (() => {
     gl.clearColor(0, 0, 0, 0);
 
     const parts = [
-      {pose: [rear.roll, rearTilt, -1], offset: [-.13, 1.02, .39]},
-      {pose: [front.roll, frontTilt, 1], offset: [.13, -.86, -.37]},
+      {pose: [.19, -.87, -1], offset: [-.075, 1.15, .39]},
+      {pose: [.19, .87, 1], offset: [.075, -1.08, -.37]},
     ];
     function draw(angle, pitch) {
       const {width, height} = canvas;
@@ -305,7 +355,7 @@ const Podium = (() => {
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(uniform.uSize, Math.max(3.49, 2.56 * aspect), Math.max(2.56, 3.49 / aspect));
-      gl.uniform1f(uniform.uZoom, options.zoom || (aspect < 1.5 || canvas.clientWidth < 500 ? .98 : .865));
+      gl.uniform1f(uniform.uZoom, options.zoom || (aspect < 1.5 || canvas.clientWidth < 500 ? .965 : .84));
       gl.uniform2f(uniform.uView, angle, pitch);
       for (const {pose, offset} of parts) {
         gl.uniform3fv(uniform.uPart, pose);
