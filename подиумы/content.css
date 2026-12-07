@@ -302,7 +302,7 @@
 .video-stage { gap: 10px; padding: 10px; }
 .video-stage video {
   display: block;
-  width: min(100%, 256px);
+  width: min(100%, 276px);
   height: auto;
   aspect-ratio: 9 / 16;
   border-radius: 8px;
@@ -310,6 +310,35 @@
   object-fit: contain;
 }
 .video-download { text-align: center; }
+@supports (grid-template-rows: subgrid) and (width: 1cqw) {
+  @media (min-width: 981px) {
+    .install-layout:has(video[hidden]) { align-items: stretch; }
+    .install-layout:has(video[hidden]) > .media-panel {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 12px;
+    }
+    .install-layout:has(video[hidden]) .install-media .media-frame {
+      width: 100%;
+      min-height: 495px;
+    }
+    .install-layout:has(video[hidden]) .video-stage {
+      container-type: size;
+      min-height: 0;
+    }
+    .install-layout:has(video[hidden]) .video-stage video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      width: min(100cqw, calc(100cqh * 0.5625));
+      height: auto;
+    }
+  }
+  @media (981px <= width <= 1120px) {
+    .install-layout:has(video[hidden]) { grid-template-columns: minmax(0, 1.6fr) minmax(0, .96fr); }
+  }
+}
 .video-download a, .text-link { color: #ffc184; text-decoration: underline; text-underline-offset: .21em; }
 .video-download a:hover, .text-link:hover { color: #ffe1be; }
 .production-notes { display: grid; align-content: start; gap: var(--content-gap); }
@@ -412,11 +441,13 @@
 .media-dialog:not(.is-review) .dialog-image-area img { max-height: 78dvh; object-fit: contain; }
 .media-dialog.is-review .dialog-image-area img { width: min(100%, 790px); }
 
+@media (max-width: 980px) {
+  .install-layout { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 840px) {
   .product-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .review-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .benefits-layout { grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr); }
-  .install-layout { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   .product-grid, .install-layout, .production-layout, .review-layout, .benefits-layout, .faq-list { grid-template-columns: minmax(0, 1fr); }
