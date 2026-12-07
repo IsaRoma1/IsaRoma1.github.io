@@ -427,6 +427,13 @@ h1, .quality h2, .purchase-price strong {
 .order-dialog p { margin-top: 15px; line-height: 1.4; }
 .order-dialog form { margin-top: 18px; }
 
+@media (min-width: 881px) {
+  .gallery-stage:has(#photo-empty:not([hidden])) {
+    justify-self: end;
+    width: 92%;
+    aspect-ratio: 1.6744;
+  }
+}
 @media (min-width: 881px) and (max-height: 800px) {
   .quality { top: 16%; }
   .order { top: 59%; }
