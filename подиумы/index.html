@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Акустические подиумы Урал Подиум для передних дверей Chevrolet Niva. 3D-обзор комплекта, четыре ракурса и цена.">
+  <link rel="canonical" href="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Урал Подиум — подиумы для Chevrolet Niva">
+  <meta property="og:description" content="Акустические подиумы Урал Подиум для передних дверей Chevrolet Niva. 3D-обзор комплекта, четыре ракурса и цена.">
+  <meta property="og:url" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/">
+  <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg">
+  <meta property="og:image:alt" content="Акустические подиумы на фоне Chevrolet Niva">
+  <title>Ural Podium — подиумы для Chevrolet Niva</title>
+  <link rel="stylesheet" href="hero.css">
+  <script defer src="podium.js"></script>
+  <script defer src="hero.js"></script>
+</head>
+<body>
+  <main class="hero" id="top">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="frame">
+      <header class="mast glass">
+        <a class="wordmark" href="#top" aria-label="Ural Podium, наверх">
+          <img src="assets/ural-podium-logo.png" alt="Урал Подиум" width="650" height="197">
+        </a>
+        <nav aria-label="Первый экран">
+          <a href="#view">Комплект</a>
+          <a href="#quality">Особенности</a>
+        </nav>
+        <a class="mast-order" href="#order">Заказать <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <article class="card glass intro" data-float="0.85">
+        <h1>Подиумы для <span>Chevrolet Niva</span></h1>
+        <p>Пара акустических подиумов Ural Podium для передних дверей.</p>
+        <div class="spec"><span>Ø 16,5 см</span><span>Чёрный термовинил</span></div>
+      </article>
+
+      <section class="view" aria-label="Круговой обзор пары подиумов">
+        <div class="stage" id="view">
+          <div class="platform" aria-hidden="true">
+            <div class="platform-surface">
+              <div class="platform-inner"></div>
+              <div class="platform-arc"></div>
+              <div class="platform-marker"></div>
+            </div>
+          </div>
+          <img class="product-still" src="assets/podium-front.webp" alt="Два подиума Ural Podium, вид спереди и с обратной стороны" width="920" height="580" fetchpriority="high">
+          <canvas class="model" width="920" height="580" aria-hidden="true"></canvas>
+          <div class="rotate-target" tabindex="0" role="group" aria-label="Вращение подиумов" aria-describedby="rotate-hint"></div>
+        </div>
+        <div class="view-controls">
+          <p class="hint" id="rotate-hint">
+            <span aria-hidden="true">⟷</span> Потяните, чтобы повернуть <b>360°</b>
+          </p>
+          <button type="button" class="rotation-toggle" hidden>Пауза</button>
+        </div>
+        <div class="angles glass" role="group" aria-label="Ракурсы подиумов">
+          <button type="button" class="angle" aria-label="Начальный ракурс" aria-pressed="true" data-angle="0">
+            <img src="assets/podium-front.webp" alt="" width="920" height="580">
+          </button>
+          <button type="button" class="angle" aria-label="Вид под углом справа" aria-pressed="false" data-angle="1">
+            <img src="assets/podium-right.webp" alt="" width="920" height="580">
+          </button>
+          <button type="button" class="angle" aria-label="Вид с обратной стороны" aria-pressed="false" data-angle="2">
+            <img src="assets/podium-back.webp" alt="" width="920" height="580">
+          </button>
+          <button type="button" class="angle" aria-label="Вид под углом слева" aria-pressed="false" data-angle="3">
+            <img src="assets/podium-left.webp" alt="" width="920" height="580">
+          </button>
+        </div>
+      </section>
+
+      <section class="card glass quality" id="quality" aria-labelledby="quality-title" data-float="-0.7">
+        <h2 id="quality-title">Ультравысокое<br> качество</h2>
+        <ul>
+          <li>Глушат вибрации</li>
+          <li>Плотный корпус держит болты</li>
+          <li>Подиумы не выпадают из креплений</li>
+          <li>Посадка без зазоров</li>
+        </ul>
+      </section>
+
+      <section class="card glass order" id="order" aria-label="Заказ комплекта" data-float="-0.45">
+        <p class="purchase-price"><strong>13&#8239;000 ₽</strong> <span>за комплект</span></p>
+        <button class="buy" type="button" aria-haspopup="dialog">
+          Заказать <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </div>
+  </main>
+  <dialog class="order-dialog glass" aria-labelledby="order-title">
+    <h2 id="order-title">Комплект для Chevrolet Niva</h2>
+    <p class="purchase-price"><strong>13&#8239;000 ₽</strong></p>
+    <p>Это предпросмотр. Оформление заказа пока не подключено.</p>
+    <form method="dialog"><button class="buy" autofocus>Вернуться к комплекту</button></form>
+  </dialog>
+</body>
+</html>
