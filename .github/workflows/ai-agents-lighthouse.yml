@@ -1,0 +1,58 @@
+name: Verify public AI agents mobile performance
+on:
+  push:
+    branches:
+      - task/ai-agents-lighthouse-2026-12-12
+permissions:
+  contents: read
+jobs:
+  mobile-lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run three consecutive default mobile audits
+        shell: bash
+        env:
+          URL: https://ii41.ru/articles/ai-agents/
+          PAGE_SHA: bc3dd78a09bbe87472a615b1d5cae4e444d081e3a7e65139ff1b2c8fdae79d0d
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsS "$URL" -o public.html
+          test "$(sha256sum public.html | cut -d' ' -f1)" = "$PAGE_SHA"
+          npm install --no-audit --no-fund --save-exact lighthouse@13.4.1
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
+          for i in 1 2 3; do
+            npx --no-install lighthouse "$URL" --quiet --output=json --output-path="mobile-$i.json" --chrome-flags="--headless --no-sandbox --disable-gpu" --only-categories=performance,accessibility,best-practices,seo
+          done
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const rows = [1,2,3].map(run => {
+            const report = JSON.parse(fs.readFileSync('mobile-' + run + '.json', 'utf8'));
+            const metrics = report.audits;
+            const settings = report.configSettings;
+            return {
+              run,
+              url: report.finalDisplayedUrl,
+              lighthouse: report.lighthouseVersion,
+              fetchTime: report.fetchTime,
+              benchmarkIndex: report.environment.benchmarkIndex,
+              throttlingMethod: settings.throttlingMethod,
+              formFactor: settings.formFactor,
+              scores: Object.fromEntries(Object.entries(report.categories).map(([id,c]) => [id,Math.round(c.score*100)])),
+              lcp: metrics['largest-contentful-paint'].numericValue,
+              tbt: metrics['total-blocking-time'].numericValue,
+              cls: metrics['cumulative-layout-shift'].numericValue,
+            };
+          });
+          fs.writeFileSync('summary.json', JSON.stringify(rows,null,2)+'\n');
+          console.log(JSON.stringify(rows, null, 2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-lighthouse-summary
+          path: summary.json
+          retention-days: 7
