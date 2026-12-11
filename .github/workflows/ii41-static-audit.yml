@@ -1,0 +1,42 @@
+name: Check II41 public entry points
+on:
+  push:
+    branches:
+      - task/ii41-static-audit-2026-12-12
+permissions:
+  contents: read
+jobs:
+  http:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,subprocess,re
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import build_opener,HTTPRedirectHandler,Request
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          paths = subprocess.check_output(['git','ls-files','-z','--','*.html']).decode().split('\0')
+          routes = sorted('/'+re.sub(r'(^|/)index\.html$',r'\1',p) for p in paths if p)
+          routes += ['/robots.txt','/sitemap-index.xml','/sitemap.xml','/rss.xml','/articles/search-index.json','/llms.txt']
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          def measure(path):
+              req=Request('https://ii41.ru'+quote(path,safe='/'),method='HEAD',headers={'User-Agent':'Mozilla/5.0 II41 HTTP audit'})
+              try:
+                  try: response=build_opener(NoRedirect()).open(req,timeout=12)
+                  except HTTPError as e: response=e
+                  with response:
+                      return dict(path=path,status=response.code,redirect=response.headers.get('Location'),xRobotsTag=response.headers.get('X-Robots-Tag'),contentType=response.headers.get('Content-Type'))
+              except Exception as e: return dict(path=path,error=str(e))
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              rows=list(pool.map(measure,routes))
+          print('HTTP '+json.dumps(rows,ensure_ascii=False))
+          open('http.json','w').write(json.dumps(rows,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ii41-http-inventory
+          path: http.json
+          retention-days: 7
