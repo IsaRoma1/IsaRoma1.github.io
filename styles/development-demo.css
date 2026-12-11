@@ -72,6 +72,8 @@
 .dev-location h1 { font: inherit; font-weight: 600; color: var(--ink); letter-spacing: normal; }
 .dev-toolbar .dev-open { gap: 6px; }
 .development-page .dev-stage { min-height: 0; }
+.development-page .dev-poster,
+.development-page .dev-poster picture { height: 100%; }
 .development-page .dev-stage iframe { height: 100%; }
 @media (max-width: 1100px) {
   .development-page { --outer-inset: 16px; --header-height: 76px; }

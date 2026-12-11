@@ -27,7 +27,7 @@
     }
     if (openLink) openLink.href = urlFor(mode, true);
   }
-  function launch(focus) {
+  function launch() {
     if (frame) return;
     frame = document.createElement("iframe");
     frame.title = "Интерактивная платформа ИИ41";
@@ -37,17 +37,16 @@
     stage.classList.add("is-running");
     update();
     stage.append(frame);
-    if (focus) frame.focus({preventScroll: true});
+    new ResizeObserver(update).observe(stage);
+    frame.focus({preventScroll: true});
   }
   poster.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    launch(true);
+    launch();
   });
   openLink?.addEventListener("click", () => {
     section = sectionFromFrame();
     update();
   });
-  new ResizeObserver(update).observe(stage);
-  if (stage.dataset.platformDemo === "open") launch(false);
 })();
