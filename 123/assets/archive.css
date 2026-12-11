@@ -34,3 +34,16 @@
 
 /* The archived page is fully rendered in HTML before its galleries connect. */
 [data-reveal] { opacity: 1; transform: none; }
+
+.hero-tagline {
+  opacity: .92;
+  text-shadow: 0 0 .6rem rgba(255, 102, 0, .42);
+}
+
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  .hero-tagline { animation: archive-tagline-in .6s ease-out both; }
+}
+
+@keyframes archive-tagline-in {
+  from { opacity: 0; transform: translateY(.2rem); }
+}
