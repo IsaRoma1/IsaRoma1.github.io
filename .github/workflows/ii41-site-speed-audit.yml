@@ -1,0 +1,221 @@
+name: Audit live II41 mobile speed and navigation
+on:
+  push:
+    branches:
+      - task/ii41-site-speed-audit-2026-12-12
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Audit shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Lighthouse and browser client
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ii41-audit" --no-audit --no-fund --save-exact lighthouse@13.4.1
+          google-chrome --version
+      - name: Check public pages
+        env:
+          AUDIT_DIR: ${{ runner.temp }}/ii41-audit
+          SHARD: ${{ matrix.shard }}
+        run: |
+          cat > "$AUDIT_DIR/audit.mjs" <<'JS'
+          import fs from 'node:fs/promises';
+          import {execFileSync} from 'node:child_process';
+          import {launch} from 'chrome-launcher';
+          import lighthouse from 'lighthouse';
+          import puppeteer from 'puppeteer-core';
+
+          const base = 'https://ii41.ru';
+          const shard = Number(process.env.SHARD);
+          const flags = ['--headless','--no-sandbox','--disable-gpu'];
+          const exclusions = new Map([
+            ['/me/','private app'], ['/mi/','private app alias'], ['/plov/','protected area'],
+            ['/task-tracker/','potential private records'],
+          ]);
+          const infrastructure = /^\/(?:404\.html|anna-presentation\/(?:404(?:\.html|\/)|_not-found\/)|yandex_[a-f0-9]+\.html)$/;
+          const aliases = new Set(['/privacy.html','/services/ai-audit/','/services/ai-implementation/','/karkas/login.html','/аннапрезентация/']);
+          const paths = execFileSync('git',['ls-files','-z','--','*.html'],{encoding:'utf8'}).split('\0').filter(Boolean)
+            .map(path => '/' + path.replace(/(^|\/)index\.html$/,'$1'));
+          const sitemap = await (await fetch(base+'/sitemap.xml',{signal:AbortSignal.timeout(20000)})).text();
+          const mapPaths = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>decodeURI(new URL(m[1]).pathname)));
+          if (mapPaths.size<30) throw Error('Sitemap discovery failed');
+          const inventory = [...new Set([...paths,...mapPaths])].sort();
+          const candidates = inventory.filter(path=>!infrastructure.test(path)&&!exclusions.has(path));
+          const rows=[];
+          const pageUrl=path=>new URL(path,base).href;
+          const css=(section, name)=>section.querySelector(name);
+          const match=async (page, selector, text)=>await page.$eval(selector,(el,t)=>el.textContent.includes(t),text);
+          const delay=ms=>new Promise(r=>setTimeout(r,ms));
+          const chrome=await launch({chromeFlags:flags});
+          const browser=await puppeteer.connect({browserURL:'http://127.0.0.1:'+chrome.port});
+          const directory=process.env.AUDIT_DIR;
+          const seenAssets=new Map();
+          const brokenAssets=[];
+          const status=async uri=>{
+            if(!seenAssets.has(uri)){
+              seenAssets.set(uri,(async()=>{try{
+                const r=await fetch(uri,{method:'HEAD',signal:AbortSignal.timeout(12000)});
+                return r.status;
+              }catch(e){return String(e.cause?.code||e.name||e);}})());
+            }
+            return seenAssets.get(uri);
+          };
+          const safeResource=(uri,path)=>{
+            try{
+              const u=new URL(uri,pageUrl(path));const p=decodeURI(u.pathname);
+              if(u.origin!==base||exclusions.has(p)||/^\/(?:api|me|mi|plov|task-tracker)(?:\/|$)/.test(p)||/\b(?:logout|delete|delete-account|unsubscribe)\b/i.test(p))return null;
+              u.hash='';u.search='';return u.href;
+            }catch{return null;}
+          };
+
+          async function checkBrowser(path){
+            const page=await browser.newPage();
+            const events=[];
+            page.on('pageerror',e=>events.push(String(e.message).slice(0,200)));
+            await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            await page.setRequestInterception(true);
+            page.on('request',req=>{
+              const u=new URL(req.url());
+              // This interactive smoke test uses anonymous, read-only requests.
+              if((u.protocol==='http:'||u.protocol==='https:')&&(u.origin!==base||!['GET','HEAD'].includes(req.method())|| /^\/(?:api|me|mi|plov|task-tracker)(?:\/|$)/.test(u.pathname)))void req.abort();
+              else void req.continue();
+            });
+            try{
+              const response=await page.goto(pageUrl(path),{waitUntil:'domcontentloaded',timeout:22000});
+              if(response?.status()!==200)return {status:response?.status(),events};
+              await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]));
+              const data=await page.evaluate(()=>{
+                const ratio=()=>document.documentElement.scrollWidth-document.documentElement.clientWidth;
+                const read=()=>({
+                  overflow:ratio(),
+                  title:document.title,
+                  h1:document.querySelectorAll('h1').length,
+                  metaRobots:document.querySelector('meta[name=robots]')?.content||'',
+                  canon:document.querySelector('link[rel=canonical]')?.href||'',
+                  links:[...document.querySelectorAll('a[href],link[rel=stylesheet],script[src],picture source[srcset],img[src]')].flatMap(e=>{
+                    if(e.tagName==='SOURCE') return (e.getAttribute('srcset')||'').split(',').map(p=>p.trim().split(/\s+/)[0]);
+                    return [e.getAttribute('href')||e.getAttribute('src')];
+                  }).filter(Boolean),
+                  brokenAnchors:[...document.querySelectorAll('a[href^="#"]')].map(e=>e.getAttribute('href')).filter(h=>h.length>1&&!document.getElementById(decodeURIComponent(h.slice(1)))&&!document.getElementsByName(decodeURIComponent(h.slice(1))).length)
+                });
+                return read();
+              });
+              if(path==='/'||path==='/articles/'){
+                const menu=await page.$('.mobile-menu summary');
+                if(menu){
+                  await menu.click();
+                  data.mobileMenu=await page.$eval('.mobile-menu',e=>e.open);
+                  await page.keyboard.press('Escape');
+                  data.menuEsc=await page.$eval('.mobile-menu',e=>!e.open);
+                }
+              }
+              if(path==='/articles/'){
+                try {
+                  const input=await page.waitForSelector('input[type=search]',{timeout:5000});
+                  await input.type('подготовь черновик ответа на одну заявку');
+                  await input.press('Enter');
+                  await page.waitForFunction(()=>document.querySelector('[role=status]')?.textContent?.includes('1')&&[...document.querySelectorAll('a[href="/articles/ai-agents/"]')].some(a=>a.getBoundingClientRect().width>0),{timeout:6500});
+                  data.catalogSearch=true;
+                }catch(e){data.catalogSearch=false;data.searchError=String(e.message).slice(0,180);}
+              }
+              if(path.startsWith('/articles/')&&path.split('/').filter(Boolean).length===2){
+                const summary=await page.$('.article-toc summary');
+                if(summary){
+                  await summary.click();
+                  const links=await page.$$('.article-toc a[href^="#"]');
+                  if(links.length){
+                    await links.at(-1).click();
+                    await delay(700);
+                    data.toc=await page.evaluate(()=>{const e=document.querySelector(':target');if(!e)return false;const b=e.getBoundingClientRect();return b.bottom>=0&&b.top<innerHeight;});
+                  }
+                }
+              }
+              if(path==='/economy/'){
+                const inputs=await page.$$('[data-calculator] input[type=number]');
+                const before=await page.$eval('#released-hours',e=>e.textContent).catch(()=>null);
+                if(inputs.length){
+                  await inputs[0].click({clickCount:3});
+                  await page.keyboard.press('Backspace');
+                  await inputs[0].type('820');
+                  await delay(750);
+                }
+                const after=await page.$eval('#released-hours',e=>e.textContent).catch(()=>null);
+                data.calculator={inputs:inputs.length,outputChanged:before!==after,before,after};
+              }
+              const privacy=await page.$('[data-privacy-open]:not([hidden])');
+              if(path==='/privacy/'&&privacy){
+                await privacy.click();
+                try{await page.waitForSelector('dialog[open]',{timeout:3500});data.privacyDialog=true;}catch{data.privacyDialog=false;}
+              }
+              if(mapPaths.has(path) || ['/под​иумы/','/liga/','/karkas-mobile/'].map(x=>x.replace(/\u200b/g,'')).includes(path)){
+                await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
+                data.desktopOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+                await page.setViewport({width:320,height:820,isMobile:true,hasTouch:true,deviceScaleFactor:1});
+                data.narrowOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+              }
+              const resources=[...new Set(data.links.map(u=>safeResource(u,path)).filter(Boolean))];
+              // Avoid an unbounded load on the origin. Shared files are checked once per shard.
+              for(let i=0;i<resources.length;i+=8){
+                await Promise.all(resources.slice(i,i+8).map(async url=>{
+                  const code=await status(url);
+                  if(typeof code!=='number'||code>=400)brokenAssets.push({path,url,status:code});
+                }));
+              }
+              delete data.links;
+              return {...data,events:[...new Set(events)].slice(0,6)};
+            }finally{await page.close();}
+          }
+
+          try{
+            for(const [index,path] of candidates.entries()){
+              if(index%8!==shard)continue;
+              const info={path,inSitemap:mapPaths.has(path),group:mapPaths.has(path)?(path.startsWith('/articles/')&&path.split('/').filter(Boolean).length===2?'article':'main'):'standalone'};
+              try{
+                const response=await fetch(pageUrl(path),{signal:AbortSignal.timeout(15000)});
+                info.http=response.status;
+                info.redirect=response.redirected?response.url:null;
+                if(response.ok&&aliases.has(path)&&!response.redirected){
+                  const html=await response.text();
+                  info.metaRedirect=html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/i)?.[0]||null;
+                }else{await response.body?.cancel();}
+                if(!response.ok||aliases.has(path)||response.redirected){rows.push(info);continue;}
+                const {lhr}=await lighthouse(pageUrl(path),{port:chrome.port,onlyCategories:['performance','accessibility','best-practices','seo'],logLevel:'error'});
+                if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                info.scores=Object.fromEntries(Object.entries(lhr.categories).map(([k,c])=>[k,Math.round(c.score*100)]));
+                const audits=lhr.audits;
+                for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',fcp:'first-contentful-paint',bytes:'total-byte-weight'}))info[k]=audits[id]?.numericValue;
+                info.benchmarkIndex=lhr.environment.benchmarkIndex;
+                info.top=[...Object.values(audits)].filter(x=>x.score!==null&&x.score<0.9&&x.details?.type==='opportunity').sort((a,b)=>(b.numericValue||0)-(a.numericValue||0)).slice(0,4).map(x=>[x.id,x.displayValue]);
+              }catch(e){info.auditError=String(e.message).slice(0,220);}
+              if(info.http===200&&!info.redirect)try{info.browser=await checkBrowser(path);}catch(e){info.browserError=String(e.message).slice(0,220);}
+              rows.push(info);
+              console.log('ROW '+JSON.stringify(info));
+              await fs.writeFile(directory+'/partial.json',JSON.stringify(rows,null,2));
+            }
+          }finally{
+            await browser.disconnect();
+            chrome.kill();
+          }
+          const result={shard,lighthouse:'13.4.1',base,sitemap:mapPaths.size,inventory:inventory.length,exclusions:[...exclusions],infrastructure:inventory.filter(path=>infrastructure.test(path)),assetsChecked:seenAssets.size,brokenAssets,rows};
+          await fs.writeFile(directory+'/result.json',JSON.stringify(result,null,2));
+          console.log('SUMMARY '+JSON.stringify(result));
+          JS
+          node "$AUDIT_DIR/audit.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ii41-audit-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/ii41-audit/result.json
+            ${{ runner.temp }}/ii41-audit/partial.json
+          retention-days: 7
