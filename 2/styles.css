@@ -460,6 +460,7 @@ a {
 }
 
 .missing-chip {
+  flex: 0 0 auto;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -635,21 +636,6 @@ a {
   }
 }
 
-.page {
-  animation: enter 180ms ease-out;
-}
-
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .hero {
   margin-bottom: 18px;
 }
@@ -698,6 +684,7 @@ h3 {
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -755,7 +742,8 @@ h3 {
   padding: 8px 11px;
   font-size: 12px;
   font-weight: 800;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .badge.green,
@@ -828,7 +816,7 @@ h3 {
 .button-row,
 .button-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: 10px;
 }
 
@@ -854,6 +842,7 @@ input,
 textarea,
 select {
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1082,6 +1071,7 @@ textarea {
 
 .contour-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-top: 14px;
 }
@@ -1252,7 +1242,7 @@ textarea {
 
 .bottom-nav-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 
