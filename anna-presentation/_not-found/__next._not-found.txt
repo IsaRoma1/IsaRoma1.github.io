@@ -2,4 +2,4 @@
 2:I[11226,["/anna-presentation/_next/static/chunks/3e9oyzpnd7h-i.js","/anna-presentation/_next/static/chunks/3bhf1ir07ff2i.js"],"default"]
 3:I[60318,["/anna-presentation/_next/static/chunks/3e9oyzpnd7h-i.js","/anna-presentation/_next/static/chunks/3bhf1ir07ff2i.js"],"default"]
 4:[]
-0:{"rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":"$W4","buildId":"ru5cVVqLcKi9boQ37CD0u"}
+0:{"rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":"$W4","buildId":"geWceIcohRC-9XXBjKeE3"}
