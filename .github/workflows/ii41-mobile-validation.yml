@@ -1,0 +1,67 @@
+name: Repeat mobile checks of final homepage and archive
+on:
+  push:
+    branches:
+      - task/ii41-mobile-headroom-2026-12-12
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - name: Check final public release with isolated Chrome sessions
+        run: |
+          cd "$RUNNER_TEMP/ii41"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs/promises';
+          import {spawnSync} from 'node:child_process';
+          const base = 'https://ii41.ru';
+          const targets = ['/', '/123/'];
+          const markers = ['.home-page .globe-art img { border-radius: 50%; }', 'certificate-gallery.js'];
+          for (const [index,path] of targets.entries()) {
+            const html=await (await fetch(base+path,{signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}})).text();
+            if(!html.includes(markers[index])) throw Error('Expected published HTML missing at '+path);
+          }
+          const archiveCss=await (await fetch(base+'/123/assets/archive.css',{signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}})).text();
+          if (!archiveCss.includes('prefers-reduced-motion')) throw Error('Expected archive stylesheet missing');
+          const rows=[];
+          for(let run=1;run<=3;run++){
+            for(const path of targets){
+              const url=base+path;
+              const head=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(12000)}).then(r=>r.status);
+              const file=`result-${run}-${path==='/'?'home':'archive'}.json`;
+              const result=spawnSync('./node_modules/.bin/lighthouse',[url,'--quiet','--output=json','--output-path='+file,'--chrome-flags=--headless --no-sandbox --disable-gpu','--only-categories=performance,accessibility,best-practices,seo'],{timeout:80000,encoding:'utf8'});
+              const row={path,run,head};
+              try{
+                if(result.error)throw result.error;
+                const lhr=JSON.parse(await fs.readFile(file,'utf8'));
+                if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                row.scores=Object.fromEntries(Object.entries(lhr.categories).map(([id,cat])=>[id,Math.round(cat.score*100)]));
+                for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=lhr.audits[id]?.numericValue;
+                row.finalUrl=lhr.finalDisplayedUrl;
+                row.benchmarkIndex=lhr.environment.benchmarkIndex;
+                row.version=lhr.lighthouseVersion;
+                row.renderWork=lhr.audits['mainthread-work-breakdown']?.details?.items;
+                row.longTasks=lhr.audits['long-tasks']?.details?.items?.slice(0,5);
+              }catch(e){row.error=String(e.message).slice(0,200);}
+              await fs.rm(file,{force:true});
+              console.log('SPEED '+JSON.stringify(row));
+              rows.push(row);
+            }
+          }
+          await fs.writeFile('report.json',JSON.stringify(rows,null,2));
+          if(rows.some(r=>r.head!==200||(r.scores?.performance??0)<90))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ii41-mobile-final-headroom
+          path: ${{ runner.temp }}/ii41/report.json
+          retention-days: 14
