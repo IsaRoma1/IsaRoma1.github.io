@@ -1,0 +1,55 @@
+name: Check remaining II41 pages in isolated Chrome
+on:
+  push:
+    branches:
+      - task/ii41-audit-timeout-fill-2026-12-12
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: mobile-demo
+            path: /karkas-mobile/app.html
+          - id: partners
+            path: /partners/
+          - id: menu
+            path: /menu/
+          - id: team
+            path: /services/team-training/
+    name: Audit ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - env:
+          URL: https://ii41.ru${{ matrix.path }}
+          CHECK: ${{ matrix.id }}
+        run: |
+          cd "$RUNNER_TEMP/ii41"
+          export CHROME_PATH="$(command -v google-chrome)"
+          for i in 1 2; do
+            timeout 75s ./node_modules/.bin/lighthouse "$URL" --quiet --output=json --output-path="mobile-$i.json" --chrome-flags="--headless --no-sandbox --disable-gpu" --only-categories=performance,accessibility,best-practices,seo || true
+          done
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const rows=[];
+          for(let n=1;n<=2;n++){
+            try{
+              const r=JSON.parse(fs.readFileSync('mobile-'+n+'.json','utf8'));
+              if(r.runtimeError)throw Error(r.runtimeError.message);
+              const row={path:new URL(process.env.URL).pathname,run:n};
+              row.scores=Object.fromEntries(Object.entries(r.categories).map(([k,c])=>[k,Math.round(c.score*100)]));
+              for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=r.audits[id]?.numericValue;
+              row.lcpElement=r.audits['lcp-breakdown-insight']?.details?.items?.find(i=>i.type==='node')?.selector??null;
+              row.finalUrl=r.finalDisplayedUrl;
+              rows.push(row);
+            }catch(e){rows.push({path:new URL(process.env.URL).pathname,run:n,error:e.message.slice(0,200)});}
+          }
+          console.log('FOLLOWUP '+JSON.stringify({group:process.env.CHECK,rows}));
+          JS
