@@ -162,12 +162,17 @@
 </style><style>@media (max-width: 700px) {
   .home-page .hero h1 { text-wrap: wrap; }
   .home-page .mentor-portrait picture { filter: none; }
-  .home-page .globe-art picture { animation-delay: 1.2s; }
-  .home-page #content > .tech-section:nth-child(n+5) {
+  .home-page .mentor-portrait::before { filter: none; }
+  .home-page .globe-art { mask-image: none; }
+  .home-page .globe-art img { border-radius: 50%; }
+  .home-page.motion-ready .globe-art picture { animation: none; }
+  .home-page #content > .tech-section {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 650px;
   }
   .home-page #content > :is(:has(:target), :focus-within, :target) { content-visibility: visible; }
+  .home-page #content > #services { contain-intrinsic-block-size: auto 1950px; }
+  .home-page #content > #development { contain-intrinsic-block-size: auto 500px; }
   .home-page #content > #economy { contain-intrinsic-block-size: auto 1550px; }
   .home-page #content > #reviews { contain-intrinsic-block-size: auto 2650px; }
   .home-page #content > :is(#ehub, #vayb-urala, #knowledge) { contain-intrinsic-block-size: auto 920px; }
