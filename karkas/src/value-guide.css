@@ -16,7 +16,7 @@
 #kvFloat::backdrop { pointer-events: none; background: transparent; }
 #kvFloat > :is(dialog, button) { pointer-events: auto; }
 /* The phone is a second, independent scrolling surface over the workspace. */
-#kvDialog, #kvLauncher {
+:is(#kvDialog, #kvDialogPreview), #kvLauncher {
   --kv-wine: #6b1837;
   --kv-wine-dark: #491026;
   --kv-ink: #2e1821;
@@ -34,7 +34,7 @@
   font-family: var(--sans, system-ui, sans-serif);
 }
 
-dialog#kvDialog {
+:is(#kvDialog, #kvDialogPreview) {
   --kv-pad: clamp(14px, 1.4vw, 21px);
   --kv-radius: 40px;
   z-index: 2147483500;
@@ -54,10 +54,10 @@ dialog#kvDialog {
 }
 
 #kvDialog:not([open]), #kvLauncher[hidden] { display: none !important; }
-#kvDialog[open] { display: block; }
-#kvDialog *, #kvLauncher::before { box-sizing: border-box; }
+:is(#kvDialog, #kvDialogPreview)[open] { display: block; }
+:is(#kvDialog, #kvDialogPreview) *, #kvLauncher::before { box-sizing: border-box; }
 
-#kvDialog .kv-screen {
+:is(#kvDialog, #kvDialogPreview) .kv-screen {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
@@ -69,7 +69,7 @@ dialog#kvDialog {
   font-size: 13px;
   line-height: 1.44;
 }
-#kvDialog .kv-head {
+:is(#kvDialog, #kvDialogPreview) .kv-head {
   position: relative;
   display: flex;
   align-items: center;
@@ -80,7 +80,7 @@ dialog#kvDialog {
   background: var(--kv-rose);
   color: var(--kv-wine);
 }
-#kvDialog .kv-island {
+:is(#kvDialog, #kvDialogPreview) .kv-island {
   position: absolute;
   top: 8px;
   left: 50%;
@@ -90,7 +90,7 @@ dialog#kvDialog {
   background: #251b21;
   transform: translateX(-50%);
 }
-#kvDialog .kv-island::after {
+:is(#kvDialog, #kvDialogPreview) .kv-island::after {
   content: "";
   position: absolute;
   top: 5px;
@@ -101,15 +101,15 @@ dialog#kvDialog {
   background: #413641;
   box-shadow: inset 1px 1px 1px #61516a;
 }
-#kvDialog .kv-kicker {
+:is(#kvDialog, #kvDialogPreview) .kv-kicker {
   min-width: 0;
   font-size: 11.5px;
   line-height: 1.3;
   font-weight: 700;
 }
-#kvDialog button, #kvDialog summary, #kvLauncher { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#kvDialog button { font-family: inherit; }
-#kvDialog .kv-close {
+:is(#kvDialog, #kvDialogPreview) button, :is(#kvDialog, #kvDialogPreview) summary, #kvLauncher { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(#kvDialog, #kvDialogPreview) button { font-family: inherit; }
+:is(#kvDialog, #kvDialogPreview) .kv-close {
   display: grid;
   flex: none;
   place-items: center;
@@ -123,8 +123,8 @@ dialog#kvDialog {
   color: var(--kv-wine);
   font: 500 25px/1 system-ui, sans-serif;
 }
-#kvDialog .kv-close:hover { background: #eed5dc; }
-#kvDialog .kv-body {
+:is(#kvDialog, #kvDialogPreview) .kv-close:hover { background: #eed5dc; }
+:is(#kvDialog, #kvDialogPreview) .kv-body {
   min-height: 0;
   padding: 16px var(--kv-pad) 17px;
   overflow-x: hidden;
@@ -135,32 +135,32 @@ dialog#kvDialog {
   scrollbar-width: thin;
   overflow-wrap: anywhere;
 }
-#kvDialog .kv-title {
+:is(#kvDialog, #kvDialogPreview) .kv-title {
   margin: 0 0 7px;
   color: var(--kv-ink);
   font: 750 clamp(22px, 1.8vw, 27px)/1.08 var(--sans, system-ui, sans-serif);
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-#kvDialog .kv-description {
+:is(#kvDialog, #kvDialogPreview) .kv-description {
   margin: 0 0 12px;
   color: var(--kv-muted);
   font-size: 13px;
 }
-#kvDialog .kv-benefits {
+:is(#kvDialog, #kvDialogPreview) .kv-benefits {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-#kvDialog .kv-benefits li {
+:is(#kvDialog, #kvDialogPreview) .kv-benefits li {
   position: relative;
   display: grid;
   gap: 2px;
   padding: 8px 0 8px 13px;
   border-top: 1px solid var(--kv-line);
 }
-#kvDialog .kv-benefits li::before {
+:is(#kvDialog, #kvDialogPreview) .kv-benefits li::before {
   content: "";
   position: absolute;
   top: 15px;
@@ -170,22 +170,22 @@ dialog#kvDialog {
   border-radius: 50%;
   background: #a33a5c;
 }
-#kvDialog .kv-benefits strong { color: var(--kv-wine); font-size: 14px; line-height: 1.24; }
-#kvDialog .kv-benefits span { color: var(--kv-ink); font-size: 12.5px; }
-#kvDialog .kv-effect {
+:is(#kvDialog, #kvDialogPreview) .kv-benefits strong { color: var(--kv-wine); font-size: 14px; line-height: 1.24; }
+:is(#kvDialog, #kvDialogPreview) .kv-benefits span { color: var(--kv-ink); font-size: 12.5px; }
+:is(#kvDialog, #kvDialogPreview) .kv-effect {
   margin: 10px 0 0;
   padding: 11px 12px 6px;
   border: 1px solid var(--kv-line);
   border-radius: 13px;
   background: #f8ebed;
 }
-#kvDialog .kv-effect h3 {
+:is(#kvDialog, #kvDialogPreview) .kv-effect h3 {
   margin: 0;
   color: var(--kv-muted);
   font: 650 11px/1.35 var(--sans, system-ui, sans-serif);
 }
-#kvDialog .kv-model { margin: 0; }
-#kvDialog summary {
+:is(#kvDialog, #kvDialogPreview) .kv-model { margin: 0; }
+:is(#kvDialog, #kvDialogPreview) summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -199,8 +199,8 @@ dialog#kvDialog {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
-#kvDialog summary::-webkit-details-marker { display: none; }
-#kvDialog summary::after {
+:is(#kvDialog, #kvDialogPreview) summary::-webkit-details-marker { display: none; }
+:is(#kvDialog, #kvDialogPreview) summary::after {
   content: "";
   flex: none;
   width: 8px;
@@ -210,10 +210,10 @@ dialog#kvDialog {
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
-#kvDialog .kv-model[open] summary::after { transform: translateY(2px) rotate(225deg); }
-#kvDialog .kv-operation, #kvDialog .kv-formula, #kvDialog .kv-model-note { margin: 8px 0; font-size: 12px; }
-#kvDialog .kv-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
-#kvDialog .kv-fields label {
+:is(#kvDialog, #kvDialogPreview) .kv-model[open] summary::after { transform: translateY(2px) rotate(225deg); }
+:is(#kvDialog, #kvDialogPreview) .kv-operation, :is(#kvDialog, #kvDialogPreview) .kv-formula, :is(#kvDialog, #kvDialogPreview) .kv-model-note { margin: 8px 0; font-size: 12px; }
+:is(#kvDialog, #kvDialogPreview) .kv-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+:is(#kvDialog, #kvDialogPreview) .kv-fields label {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -222,7 +222,7 @@ dialog#kvDialog {
   font-size: 11px;
   line-height: 1.32;
 }
-#kvDialog .kv-fields input {
+:is(#kvDialog, #kvDialogPreview) .kv-fields input {
   width: 100%;
   min-width: 0;
   height: 37px;
@@ -235,9 +235,9 @@ dialog#kvDialog {
   font: 600 14px/1.2 var(--sans, system-ui, sans-serif);
   font-variant-numeric: tabular-nums;
 }
-#kvDialog .kv-formula { font-weight: 700; }
-#kvDialog .kv-model-note { color: var(--kv-muted); font-size: 11.5px; }
-#kvDialog .kv-nav {
+:is(#kvDialog, #kvDialogPreview) .kv-formula { font-weight: 700; }
+:is(#kvDialog, #kvDialogPreview) .kv-model-note { color: var(--kv-muted); font-size: 11.5px; }
+:is(#kvDialog, #kvDialogPreview) .kv-nav {
   display: flex;
   align-items: stretch;
   gap: 6px;
@@ -246,7 +246,7 @@ dialog#kvDialog {
   border-top: 1px solid var(--kv-line);
   background: var(--kv-paper);
 }
-#kvDialog .kv-nav button {
+:is(#kvDialog, #kvDialogPreview) .kv-nav button {
   min-height: 39px;
   margin: 0;
   padding: 5px 8px;
@@ -259,12 +259,12 @@ dialog#kvDialog {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-#kvDialog .kv-nav [data-kv=map] { flex: 0 1 auto; }
-#kvDialog .kv-nav [data-kv=next] { flex: 1 1 52%; border-color: var(--kv-wine); background: var(--kv-wine); color: #fff; }
-#kvDialog .kv-nav [data-kv=map]:hover { background: var(--kv-rose); }
-#kvDialog .kv-nav [data-kv=next]:hover, #kvLauncher:hover { background: var(--kv-wine-dark); }
-#kvDialog :is(button, summary, input):focus-visible, #kvLauncher:focus-visible { outline: 3px solid #9a395f; outline-offset: 2px; }
-#kvDialog .kv-body:focus-visible { outline: 2px solid #9a395f; outline-offset: -3px; }
+:is(#kvDialog, #kvDialogPreview) .kv-nav [data-kv=map] { flex: 0 1 auto; }
+:is(#kvDialog, #kvDialogPreview) .kv-nav [data-kv=next] { flex: 1 1 52%; border-color: var(--kv-wine); background: var(--kv-wine); color: #fff; }
+:is(#kvDialog, #kvDialogPreview) .kv-nav [data-kv=map]:hover { background: var(--kv-rose); }
+:is(#kvDialog, #kvDialogPreview) .kv-nav [data-kv=next]:hover, #kvLauncher:hover { background: var(--kv-wine-dark); }
+:is(#kvDialog, #kvDialogPreview) :is(button, summary, input):focus-visible, #kvLauncher:focus-visible { outline: 3px solid #9a395f; outline-offset: 2px; }
+:is(#kvDialog, #kvDialogPreview) .kv-body:focus-visible { outline: 2px solid #9a395f; outline-offset: -3px; }
 
 #kvLauncher {
   z-index: 2147483501;
@@ -311,11 +311,11 @@ dialog#kvDialog {
 }
 
 @media (max-width: 684px) {
-  #kvDialog, #kvLauncher {
+  :is(#kvDialog, #kvDialogPreview), #kvLauncher {
     --kv-edge: max(6px, env(safe-area-inset-right, 0px));
     --kv-bottom: max(6px, env(safe-area-inset-bottom, 0px));
   }
-  dialog#kvDialog {
+  :is(#kvDialog, #kvDialogPreview) {
     --kv-pad: 12px;
     --kv-radius: 29px;
     width: min(318px, calc(100vw - var(--kv-edge) - 59px));
@@ -323,31 +323,36 @@ dialog#kvDialog {
     height: min(57dvh, 515px);
     padding: 3px;
   }
-  #kvDialog .kv-screen { border-width: 2px; border-radius: calc(var(--kv-radius) - 4px); }
-  #kvDialog .kv-head { padding-top: 18px; padding-bottom: 1px; }
-  #kvDialog .kv-island { top: 5px; width: 53px; height: 13px; }
-  #kvDialog .kv-island::after { top: 4px; }
-  #kvDialog .kv-close { width: 40px; height: 40px; }
-  #kvDialog .kv-body { padding-block: 12px; }
-  #kvDialog .kv-title { font-size: 21px; }
-  #kvDialog .kv-nav { padding-block: 6px 9px; }
-  #kvDialog .kv-nav button, #kvDialog summary { min-height: 40px; }
-  #kvDialog .kv-fields input { font-size: 16px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-screen { border-width: 2px; border-radius: calc(var(--kv-radius) - 4px); }
+  :is(#kvDialog, #kvDialogPreview) .kv-head { padding-top: 18px; padding-bottom: 1px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-island { top: 5px; width: 53px; height: 13px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-island::after { top: 4px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-close { width: 40px; height: 40px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-body { padding-block: 12px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-title { font-size: 21px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-nav { padding-block: 6px 9px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-nav button, :is(#kvDialog, #kvDialogPreview) summary { min-height: 40px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-fields input { font-size: 16px; }
   body:has(.side:not(.min)) #kvFloat:not(dialog #kvFloat) #kvDialog { visibility: hidden; }
   #kvLauncher { min-height: 44px; }
 }
 @media (max-height: 480px) {
-  dialog#kvDialog { height: min(78vh, calc(100vh - var(--kv-bottom) - 9px)); height: min(78dvh, calc(100dvh - var(--kv-bottom) - 9px)); }
-  #kvDialog .kv-head { padding-top: 1px; }
-  #kvDialog .kv-island { display: none; }
-  #kvDialog .kv-nav { padding-block: 4px 7px; }
+  :is(#kvDialog, #kvDialogPreview) { height: min(78vh, calc(100vh - var(--kv-bottom) - 9px)); height: min(78dvh, calc(100dvh - var(--kv-bottom) - 9px)); }
+  :is(#kvDialog, #kvDialogPreview) .kv-head { padding-top: 1px; }
+  :is(#kvDialog, #kvDialogPreview) .kv-island { display: none; }
+  :is(#kvDialog, #kvDialogPreview) .kv-nav { padding-block: 4px 7px; }
 }
 @media (forced-colors: active) {
-  dialog#kvDialog, #kvDialog .kv-screen, #kvDialog .kv-nav button, #kvLauncher { border: 2px solid ButtonText; }
-  #kvDialog .kv-island, #kvDialog .kv-island::after { background: CanvasText; }
+  :is(#kvDialog, #kvDialogPreview), :is(#kvDialog, #kvDialogPreview) .kv-screen, :is(#kvDialog, #kvDialogPreview) .kv-nav button, #kvLauncher { border: 2px solid ButtonText; }
+  :is(#kvDialog, #kvDialogPreview) .kv-island, :is(#kvDialog, #kvDialogPreview) .kv-island::after { background: CanvasText; }
 }
-@media print { dialog#kvDialog, #kvLauncher { display: none !important; } }
+@media print { :is(#kvDialog, #kvDialogPreview), #kvLauncher { display: none !important; } }
 
-#kvDialog .kv-assumptions { margin: 3px 0 6px; color: var(--kv-muted); font: 500 11.5px/1.35 var(--sans, system-ui, sans-serif); }
+:is(#kvDialog, #kvDialogPreview) .kv-assumptions { margin: 3px 0 6px; color: var(--kv-muted); font: 500 11.5px/1.35 var(--sans, system-ui, sans-serif); }
 
-#kvDialog .kv-notice:not([hidden]) { margin: 0 0 10px; padding: 8px; border-left: 3px solid var(--kv-wine); color: var(--kv-wine); background: var(--kv-rose); }
+:is(#kvDialog, #kvDialogPreview) .kv-notice:not([hidden]) { margin: 0 0 10px; padding: 8px; border-left: 3px solid var(--kv-wine); color: var(--kv-wine); background: var(--kv-rose); }
+
+#kvDialogPreview { display: none; pointer-events: none; }
+[data-initial-guide="message"] #kvDialogPreview { display: block; }
+#kvDialogPreview .kv-nav span, #kvDialogPreview .kv-preview-summary { padding: 8px; border-radius: 10px; background: var(--kv-rose); font-weight: 700; }
+#kvDialogPreview .kv-nav span:last-child { background: var(--kv-wine); color: white; }

@@ -2,20 +2,22 @@
 <html lang="ru">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<script src="src/static-demo.js?v=20261201-company"></script>
+<script src="src/static-demo.js?v=20261212-speed"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Успеваемость · Каркас</title>
 <link rel="icon" type="image/png" href="src/favicon.png?v=20261124-brand">
 <link rel="apple-touch-icon" href="src/icon-180.png?v=20261124-brand">
+<link rel="preload" href="src/styles.css?v=2026-08-28-13" as="style">
+<link rel="preload" href="/fonts/manrope-cyrillic-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="src/onest.css?v=2026-08-25-01">
-<link rel="stylesheet" href="src/fonts.css?v=2026-08-25-01">
+<link rel="stylesheet" href="src/fonts.css?v=20261212-speed">
 <link rel="stylesheet" href="src/styles.css?v=2026-08-28-13">
 <link rel="stylesheet" href="src/glass.css?v=20261124-brand">
 <link rel="stylesheet" href="src/demo.css?v=20261124-brand">
 <link rel="stylesheet" href="src/demo-shell.css?v=20261124-brand">
 <link rel="stylesheet" href="src/case-tour.css?v=20261130">
-<link rel="stylesheet" href="src/value-guide.css?v=20261201-company">
+<link rel="stylesheet" href="src/value-guide.css?v=20261212-speed">
 <meta name="theme-color" content="#f1f3fa">
 <script>
   document.documentElement.dataset.skin = "glass";
@@ -24,6 +26,26 @@
     if (localStorage.getItem("karkas-theme") === "dark") document.documentElement.dataset.theme = "dark";
   } catch (_) { /* Keep the public default. */ }
 </script>
+<style>
+body.tv .content > [hidden] { display: none; }
+body.tv #tvLoading { position: absolute; padding: 14px 18px; }
+body.tv .tv-head { min-height: 45px; flex-wrap: nowrap; }
+body.tv .brand-title { flex: 1 1 0; min-width: 0; }
+body.tv .top-gap { display: none; }
+body.tv .live { min-width: 66px; margin-left: 0; }
+body.tv .tv-nav { min-width: 91px; }
+body.tv .tv-nav[hidden] { display: inline-flex; visibility: hidden; }
+@media (max-width: 684px) {
+  body.tv .tv-head { min-height: 69px; padding-inline: 8px; gap: 7px; }
+  body.tv .brand-title { display: block; }
+  body.tv .brand-title h1 { font-size: 13px; }
+  body.tv .live { min-width: 49px; }
+  body.tv .live .clock b { font-size: 15px; }
+  body.tv .tv-nav { min-width: 34px; }
+  body.tv .tv-nav .tv-page, body.tv #fresh { display: none; }
+  body.tv .tv-nav button { width: 18px; }
+}
+</style>
 </head>
 <!-- Витрина: отдельная страница без входа и без единого элемента
      управления. Класс tv стоит сразу — app.js по нему понимает, что
@@ -62,18 +84,19 @@
 <main class="content">
   <div id="error" class="error" hidden></div>
   <div id="offline" class="offline" hidden></div>
+  <div id="tvLoading" class="placeholder" role="status">Загрузка показателей…</div>
 
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis" hidden></div>
 
   <!-- Тот же состав, что в разделе «Сотрудники»: мастера и остальные.
        «Горит сейчас» отсюда убрано — экран про людей, а не про список
        просроченных дел. -->
-  <section class="card" id="masters">
+  <section class="card" id="masters" hidden>
     <h2><span class="h-title">Мастера и их объекты</span></h2>
     <div class="placeholder" id="masters-body">загрузка…</div>
   </section>
 
-  <section class="card" id="others">
+  <section class="card" id="others" hidden>
     <h2>Остальные сотрудники <span class="h-note">выполнение задач</span></h2>
     <div class="placeholder" id="others-body">загрузка…</div>
   </section>
@@ -83,8 +106,8 @@
      с трёх метров движение полосы заметнее, чем смена строк. -->
 <div class="tv-bar"><i id="tvBar"></i></div>
 
-<script src="src/awards.js?v=2026-08-28-13"></script>
-<script src="src/app.js?v=20261201-company"></script>
+<script defer src="src/awards.js?v=2026-08-28-13"></script>
+<script defer src="src/app.js?v=20261212-stable"></script>
 <div id="kvFloat" hidden>
 <dialog class="kt-value" id="kvDialog" aria-labelledby="kvTitle" tabindex="-1">
   <div class="kv-screen">
@@ -114,8 +137,8 @@
 </dialog>
 <button type="button" id="kvLauncher" class="kv-launcher" data-value-home aria-controls="kvDialog" aria-expanded="false" hidden>Описание платформы</button>
 </div>
-<script src="src/value-team.js?v=20261201-company"></script>
-<script src="src/value-models.js?v=20261201-company"></script>
-<script src="src/value-guide.js?v=20261201-company"></script>
+<script defer src="src/value-team.js?v=20261212-speed"></script>
+<script defer src="src/value-models.js?v=20261212-speed"></script>
+<script defer src="src/value-guide.js?v=20261212-speed"></script>
 </body>
 </html>

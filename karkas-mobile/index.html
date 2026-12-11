@@ -3,6 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    const app = new URL("app.html", location.href);
+    app.search = location.search;
+    app.hash = location.hash;
+    if (!app.searchParams.has("tour")) app.searchParams.set("tour", "value");
+    if (!app.searchParams.has("s")) app.searchParams.set("s", "msg");
+
+    if (matchMedia("(max-width: 684px)").matches) {
+      location.replace(app.href);
+    }
+  </script>
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#f1f3fa">
   <meta name="description" content="Мобильная демоверсия ИИ41 для строительно-монтажной компании. Переписка, задачи, снабжение и объекты в одной платформе.">
@@ -37,15 +48,7 @@
     <noscript>Для интерактивного демо включите JavaScript в браузере.</noscript>
   </main>
   <script>
-    const app = new URL("app.html", location.href);
-    app.search = location.search;
-    app.hash = location.hash;
-    if (!app.searchParams.has("tour")) app.searchParams.set("tour", "value");
-    if (!app.searchParams.has("s")) app.searchParams.set("s", "msg");
-
-    if (matchMedia("(max-width: 684px)").matches) {
-      location.replace(app.href);
-    } else {
+    if (matchMedia("(min-width: 685px)").matches) {
       const frame = document.getElementById("preview");
       const web = document.getElementById("web");
       let observer;

@@ -275,10 +275,7 @@ window.ASSIST = (() => {
   }
 
   /* Кнопку в шапке вешаем сами: app.js не должен знать про ассистента. */
-  document.addEventListener("DOMContentLoaded", () => {
-    const b = document.getElementById("askBtn");
-    if (b) b.addEventListener("click", open);
-  });
+  document.getElementById("askBtn")?.addEventListener("click", open);
 
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {

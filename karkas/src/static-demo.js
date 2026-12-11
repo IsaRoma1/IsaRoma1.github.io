@@ -64,11 +64,13 @@
   state.deletedTasks = state.deletedTasks || [];
   const save = () => store.setItem("edits", JSON.stringify(state));
 
-  let fixtures = {};
-  const ready = nativeFetch(new URL("data/demo-api.json", base).href, { cache: "no-cache" })
+  const startupData = document.getElementById("karkas-start-data")?.textContent;
+  const fixtures = startupData ? JSON.parse(startupData) : {};
+  let allFixtures;
+  const loadFixtures = () => allFixtures ||= nativeFetch(new URL("data/demo-api.json", base).href)
     .then(r => { if (!r.ok) throw new Error("Demo examples could not load"); return r.json(); })
     .then(data => {
-      fixtures = data.responses || data;
+      Object.assign(fixtures, data.responses || data);
       window.KARKAS_DEMO_READY = true;
       return fixtures;
     }).catch(error => {
@@ -76,6 +78,14 @@
       notify("Не удалось загрузить примеры. Обновите страницу.");
       return fixtures;
     });
+
+  let startup;
+  const loadStartup = () => startup ||= nativeFetch(new URL("data/demo-start.json", base).href)
+    .then(r => { if (!r.ok) throw new Error("Startup data unavailable"); return r.json(); })
+    .then(data => { Object.assign(fixtures, data); return fixtures; })
+    .catch(loadFixtures);
+  const startupPaths = new Set(["/api/me", "/api/people/bands", "/api/messenger/chats",
+    "/api/messenger/people", "/api/tasks/badge", "/api/issues/badge", "/api/req/badge", "/api/wg/badge", "/api/learn"]);
 
   function apiPath(path) {
     const match = path.match(/(?:^|\/)api(?=\/|$)/);
@@ -344,10 +354,13 @@
       if (url.pathname.startsWith("/data/")) return nativeFetch(new URL(url.pathname.slice(1) + url.search, base), options);
       return nativeFetch(input, options);
     }
-    await ready;
     const method = String(options.method || (typeof input === "object" && input.method) || "GET").toUpperCase();
     let body = {};
     if (typeof options.body === "string") { try { body = JSON.parse(options.body); } catch (_) { /* non-JSON content */ } }
+    if (method === "GET" && startupPaths.has(path) && !url.search) {
+      if (!Object.hasOwn(fixtures, path)) await loadStartup();
+    }
+    else if (!(["/api/login", "/api/logout"].includes(path) || /\/(read|seen)$/.test(path) && method !== "GET")) await loadFixtures();
     if (path === "/api/me" && method === "GET") return json(persona());
     if (path === "/api/login") return json({ token: "public-demo-session", user: persona() });
     if (path === "/api/logout") return json({ ok: true });
@@ -411,7 +424,7 @@
     const edition = ["start", "map", "reset"].includes(new URLSearchParams(location.search).get("tour")) ? "start" : "value";
     location.assign(new URL("./?tour=" + edition, base).href);
   }
-  window.KARKAS_DEMO = { ready, notify, reset: resetDemo, base: base.href, entrySearch };
+  window.KARKAS_DEMO = { get ready() { return loadFixtures(); }, notify, reset: resetDemo, base: base.href, entrySearch };
 
   function mount() {
     if (document.body.classList.contains("tv") && window.self === window.top) {

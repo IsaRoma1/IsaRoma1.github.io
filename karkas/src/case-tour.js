@@ -411,6 +411,7 @@
   function initialize() {
     if (initialized || !allowed("msg")) return;
     initialized = true; observedSection = current();
+    document.documentElement.removeAttribute("data-initial-guide");
     for (const a of anchors.values()) { a.setAttribute("role","button"); a.tabIndex = 0; }
     if (valueEdition) {
       if (valueRoute().includes(parentSection(current()))) section(current()); else visit(valueRoute()[0]);

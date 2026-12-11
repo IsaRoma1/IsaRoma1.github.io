@@ -16,7 +16,7 @@
   let originTab = "contract";
   let destination = "";
   const section = () => document.documentElement.dataset.sec;
-  const isSite = () => SITES.current()?.id === siteId && SITES.current()?.mode === "obj";
+  const isSite = () => typeof SITES === "object" && SITES.current()?.id === siteId && SITES.current()?.mode === "obj";
 
   function renderCutaway() {
     const body = site.querySelector(".pg-body");

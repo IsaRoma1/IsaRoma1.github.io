@@ -164,10 +164,12 @@ const MESSENGER = (() => {
       o.start(t); o.stop(t + 0.35);
     } catch (_) { /* без звука */ }
   }
+  let shellWired = false;
   function shell() {
     const host = $m("#sec-msg");
-    if (!host || $m(".msg-shell", host)) return;
-    host.innerHTML = `<div class="msg-shell">
+    if (!host || shellWired) return;
+    shellWired = true;
+    if (!$m(".msg-shell", host)) host.innerHTML = `<div class="msg-shell">
       <aside class="msg-sidebar" aria-label="Список чатов">
         <header class="msg-list-head"><div><h2>Чаты</h2><span>Внутри команды</span></div>
           <button type="button" class="btn sm" id="msgNew">${icon.plus}Новый чат</button></header>
@@ -178,6 +180,8 @@ const MESSENGER = (() => {
       </aside>
       <div class="msg-conversation" id="msgConversation"></div>
     </div>`;
+    $m("#msgBySite").classList.toggle("on", bySite);
+    $m("#msgBySite").setAttribute("aria-pressed", String(bySite));
     $m("#msgNew").addEventListener("click", () => picker());
     $m("#msgSearch").addEventListener("input", (ev) => { filter = ev.target.value; paintList(); });
     $m("#msgBySite").addEventListener("click", (ev) => {
@@ -230,6 +234,7 @@ const MESSENGER = (() => {
     if (!host) return;
     const q = filter.trim().toLocaleLowerCase("ru");
     // Чат находится и по названию, и по своему объекту (правка № 5).
+    document.body.classList.add("karkas-chat-bound");
     const selected = rows.filter((r) => (r.title + " " + (r.site_name || "")).toLocaleLowerCase("ru").includes(q));
     // По объектам: закреплённые — как были, сверху; дальше объект за
     // объектом по имени; без объекта — в конце.
@@ -281,6 +286,7 @@ const MESSENGER = (() => {
       } catch (err) { status(err.message, true); b.disabled = false; }
     }));
   }
+  let paintedRows = "";
   let PEOPLE = null, peopleBusy = false;
   async function loadPeople() {
     if (peopleBusy) return;
@@ -297,7 +303,15 @@ const MESSENGER = (() => {
     if (lastIds && rows.some((r) => r.last && r.last.author_id !== me.id && !r.muted
       && r.last.id > (lastIds.get(r.id) || 0) && !(active() && opened && current === r.id))) chime();
     lastIds = new Map(rows.map((r) => [r.id, r.last ? r.last.id : 0]));
-    badge(out.unread); paintList(); news();
+    badge(out.unread);
+    const signature = JSON.stringify(rows);
+    if (signature !== paintedRows) {
+      paintedRows = signature;
+      if ($m("#msgList [data-chat]") && !filter && !bySite && !current && !document.body.classList.contains("karkas-chat-bound")) {
+        document.body.classList.add("karkas-chat-bound");
+      } else paintList();
+    }
+    news();
   }
   // Новый пакет обновлений — оранжевая точка на знаке «N» в шапке.
   function news() {

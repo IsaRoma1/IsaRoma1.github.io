@@ -2678,6 +2678,7 @@ function paintSection(id) {
     x.classList.toggle("on", x.dataset.s === lit));
   const was = document.documentElement.dataset.sec;
   document.documentElement.dataset.sec = id;
+  document.documentElement.removeAttribute("data-initial-section");
   for (const k of Object.keys(SECTIONS)) {
     const el = $("#sec-" + k);
     if (!el) continue;
@@ -2712,10 +2713,12 @@ function showSection(id) {
      дать было нельзя. */
   STATE.sec = id;
   writeURL();
+  document.dispatchEvent(new CustomEvent("karkas:section", { detail: id }));
 
   // Ширина колонок считается от размеров контейнера, а у скрытого
   // блока их нет — пересчитываем после показа.
-  if (id === "emp") renderAll();
+  if (["emp", "me"].includes(id)) loadRatingData();
+  if (id === "emp" && DATA) renderAll();
   // Профиль мог нарисоваться раньше, чем доехали обязательства:
   // «Мои показатели» без них пусты.
   if (id === "me" && typeof PROFILE === "object") PROFILE.refresh();
@@ -3265,14 +3268,14 @@ function wireShowcase() {
     const q = new URLSearchParams();
     q.set("kpi", kpi && kpi.checked ? "1" : "0");
     q.set("mx", mx && mx.checked ? "1" : "0");
-    return "/tv.html?" + q.toString();
+    return "/karkas/tv.html?" + q.toString();
   };
   const apply = () => {
     const path = build();
     link.value = location.origin + path;
     if (open) open.href = path;
     // Пересобираем адрес кадра — iframe перезагрузится с новым набором.
-    if (frame) frame.src = path;
+    if (frame && STATE.sec === "tv" && frame.getAttribute("src") !== path) frame.src = path;
   };
   /* Предпросмотр тянем на всю свободную ширину карточки. Масштаб был
      записан числом (.38), и экран навсегда оставался шестисот пикселей
@@ -3342,8 +3345,11 @@ function wireShowcase() {
   /* И прямой пересчёт при входе в раздел. Наблюдатель за размером на
      показ скрытого блока не отзывается: первый замер прошёл на нулевой
      ширине, экран получил свой минимум в 320 и таким остался. */
-  document.querySelectorAll('.nav a[data-s="tv"]').forEach((a) =>
-    a.addEventListener("click", () => setTimeout(fitPreview, 40)));
+  document.addEventListener("karkas:section", event => {
+    if (event.detail !== "tv") return;
+    apply();
+    requestAnimationFrame(fitPreview);
+  });
 
   $("#tvCopy").addEventListener("click", async () => {
     try {
@@ -3497,7 +3503,7 @@ function showOffline(html, detail, retry) {
 }
 
 async function loadData() {
-  const resp = await fetch("data/obligations.json", { cache: "no-store" });
+  const resp = await fetch("data/obligations.json", { cache: "no-cache" });
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   DATA = await resp.json();
   window.DATA = DATA;
@@ -3547,10 +3553,8 @@ function wireSidebar() {
   /* Первый кадр — сразу в нужной ширине, без анимации: иначе на телефоне
      меню на полсекунды вставало во всю ширину, а раздел под ним успевал
      разложиться в оставшуюся узкую полосу. */
-  side.style.transition = "none";
   apply(narrow.matches || saved());
-  void side.offsetWidth;
-  requestAnimationFrame(() => { side.style.transition = ""; });
+  document.documentElement.removeAttribute("data-sidebar-start");
   narrow.addEventListener("change", () => apply(narrow.matches || saved()));
   // Подписи всплывают на значках, когда текста не видно.
   document.querySelectorAll(".nav a").forEach((a) => { a.title = a.textContent.trim(); });
@@ -3649,6 +3653,31 @@ function wireAwardTip() {
   }, true);
 }
 
+let initialRating;
+function loadRatingData() {
+  return initialRating ||= Promise.all([loadData(), loadBands()]).then(() => {
+    applyBands();
+    renderChrome();
+    buildFilters();
+    syncChips();
+    if (isTV()) {
+      $("#tvLoading").hidden = true;
+      $("#masters").hidden = false;
+      $("#others").hidden = false;
+    }
+    if (isTV() || STATE.sec === "emp" || !STATE.sec) renderAll();
+    const ratingButton = $("#rtOpen");
+    if (ratingButton) ratingButton.hidden = !BANDS || typeof RATINGDATA !== "object";
+    if (STATE.sec === "me" && typeof PROFILE === "object") PROFILE.refresh();
+    return true;
+  }).catch(error => {
+    initialRating = null;
+    showOffline("<b>Не удалось загрузить данные.</b> Обновите страницу.", error.message, () => location.reload());
+    if (isTV()) setTimeout(() => location.reload(), 60000);
+    return false;
+  });
+}
+
 async function main() {
   wireTheme();   // до загрузки данных, чтобы не мигало светлым
   // Адрес — сразу: раздел и вкладку нужно знать до первой отрисовки, а не
@@ -3666,11 +3695,25 @@ async function main() {
      стоял в конце, этот щелчок уходил в пустоту: человек без права на
      «Сотрудников» оставался смотреть на «Сотрудников». */
   wireNav();
+  function wireAdditionalModules() {
+    const me = AUTH.current();
+    if (!me) return;
+    if (typeof ISSUES === "object") ISSUES.init(me);
+    if (typeof FAQ === "object" && !me.must_change_pw) FAQ.init();
+    if (typeof TASKS === "object") TASKS.init(me);
+    if (typeof REQ === "object") REQ.init(me);
+    if (typeof WG === "object") WG.init(me);
+    if (typeof LEARN === "object" && AUTH.can(me, "learn")) LEARN.peek();
+    if (BANDS && typeof RATINGDATA === "object" && $("#rtOpen")) $("#rtOpen").hidden = false;
+    if (STATE.sec === "emp") wireAwardTip();
+    if (STATE.sec && !["msg", "me", "tv"].includes(STATE.sec)) openSection(STATE.sec);
+  }
+  document.addEventListener("karkas:modules", wireAdditionalModules, {once: true});
 
   /* Нужный раздел — сразу, а не после ответа сервера. Без этого при
      возврате по ссылке «?s=cnt» первым кадром показывались «Сотрудники»
      со своими скелетами, и лишь потом подставлялись «Контрагенты». */
-  if (STATE.sec) paintSection(STATE.sec);
+  if (!isTV()) paintSection(STATE.sec || "emp");
 
   // Витрина — единственная страница без входа, это её смысл.
   if (!isTV()) {
@@ -3688,7 +3731,14 @@ async function main() {
     const me = AUTH.require();
     if (!me) return;           // уже уходим на login.html
     wireUser(me);
-    applyAccess(me, true);     // права настоящие — можно и увести
+    applyAccess(me, true); // права настоящие — можно и увести
+    if (typeof PROFILE === "object") PROFILE.init(me);
+    if (typeof MESSENGER === "object") MESSENGER.init(me);
+    if (typeof WG === "object") wireAdditionalModules();
+    else {
+      $("#faqBtn").hidden = false;
+      $("#bugBtn").hidden = false;
+    }
     /* Тема, выбранная в профиле, живёт за учёткой: на другом компьютере
        она должна быть та же. Пустая строка означает «как в браузере» —
        тогда остаётся то, что уже поставил wireTheme. */
@@ -3700,27 +3750,8 @@ async function main() {
     }
   }
 
-  try {
-    await loadData();
-    await loadBands();
-    applyBands();
-  } catch (e) {
-    // Чаще всего сервер перезапускается при выкладке — это на минуту.
-    // Словами и с кнопкой, а не путями к файлам; телевизор повторяет сам.
-    showOffline("<b>Не удалось загрузить данные.</b> Обычно это на минуту — обновите страницу.",
-      (e && e.message) || e, () => location.reload());
-    if (isTV()) setTimeout(() => location.reload(), 60000);
-    return;
-  }
-
-  readURL();
-  renderChrome();
-  buildFilters();
-  syncChips();
-  renderAll();
-  // «Данные рейтинга» — всем, кто видит рейтинг; загружать — по праву.
-  const rtb = $("#rtOpen");
-  if (rtb) rtb.hidden = !BANDS || typeof RATINGDATA !== "object";
+  if (!isTV() && STATE.sec) openSection(STATE.sec);
+  if ((isTV() || !STATE.sec) && !await loadRatingData()) return;
 
   // Элементы есть в платформе и отсутствуют на витрине — вешаем по факту.
   const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
@@ -3827,23 +3858,10 @@ async function main() {
   });
 
   wireShowcase();
-  wireAwardTip();
   watchSelects();
 
-  if (!isTV() && typeof PROFILE === "object") {
+  if (!isTV()) {
     const me = AUTH.current();
-    PROFILE.init(me);
-    if (typeof MESSENGER === "object") MESSENGER.init(me);
-    // Кнопка «Сообщить об ошибке» и счётчик правок у пункта меню.
-    if (typeof ISSUES === "object") ISSUES.init(me);
-    // Справка по разделу — значок «?» в верхней полосе (правка № 32).
-    if (typeof FAQ === "object" && !me.must_change_pw) FAQ.init();
-    // Задачи: счётчик у пункта меню — новые мне и просроченные (правка № 6).
-    if (typeof TASKS === "object") TASKS.init(me);
-    // Вектор виден всем; счётчик своих решений совета — членам совета (WG.init решает сам).
-    if (typeof WG === "object") WG.init(me);
-    // Заявки: счётчик — ждут моего согласования; у снабжения — согласованные, не заказанные.
-    if (typeof REQ === "object") REQ.init(me);
     /* Куда попасть после входа. Раздел мог оказаться закрытым (роль
        понизили) — openSection молча ничего не сделает, и человек
        останется на «Сотрудниках», а не упрётся в пустой экран.
@@ -3856,11 +3874,8 @@ async function main() {
        3) стартовый раздел из настроек профиля;
        4) «Сотрудники» по умолчанию. */
     if (me.must_change_pw) openSection("me");
-    else if (STATE.sec) openSection(STATE.sec);
-    else if (me.start_section) openSection(me.start_section);
-    /* Счётчик у «Обучения» — сразу, не дожидаясь, пока зайдут в раздел:
-       у мастера это программы в работе, у составителя — фото на проверке. */
-    if (typeof LEARN === "object" && AUTH.can(me, "learn")) LEARN.peek();
+    else if (STATE.sec === "emp") openSection(STATE.sec);
+    else if (!STATE.sec && me.start_section) openSection(me.start_section);
   }
   if (isTV()) startTvPager();
   /* «Спецификации» тянут проводки и добавления сразу при старте, ещё до
@@ -3893,7 +3908,7 @@ async function main() {
       fails = 0;
       $("#offline").hidden = true;
       renderChrome();
-      renderAll();
+      if (isTV() || STATE.sec === "emp") renderAll();
     } catch (e) {
       fails += 1;
       if (fails > 1) {
@@ -3909,7 +3924,7 @@ async function main() {
   let resizeTimer = null;
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderAll, 120);
+    if (DATA && (isTV() || STATE.sec === "emp")) resizeTimer = setTimeout(renderAll, 120);
   });
 }
 

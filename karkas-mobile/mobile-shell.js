@@ -10,15 +10,8 @@
   if (!top || !title || !menu || !panel || !reset || !launcher) return;
   launcher.setAttribute("aria-label", "Описание платформы");
 
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "md-menu-trigger";
-  trigger.setAttribute("aria-haspopup", "dialog");
-  trigger.setAttribute("aria-controls", menu.id);
-  trigger.setAttribute("aria-expanded", "false");
-  trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>Разделы';
-  top.prepend(reset);
-  top.append(trigger);
+  const trigger = top.querySelector(".md-menu-trigger");
+  if (!trigger) return;
   title.tabIndex = -1;
 
   const icons = new Map(
