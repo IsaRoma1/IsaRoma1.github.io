@@ -1,0 +1,147 @@
+name: Confirm II41 slow pages and user flows
+on:
+  push:
+    branches:
+      - task/ii41-audit-followup-2026-12-12
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [core, demos-a, demos-b, legacy, flows]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - env:
+          CHECK: ${{ matrix.check }}
+          AUDIT_DIR: ${{ runner.temp }}/ii41
+        run: |
+          cat > "$AUDIT_DIR/followup.mjs" <<'JS'
+          import fs from 'node:fs/promises';
+          import {launch} from 'chrome-launcher';
+          import lighthouse from 'lighthouse';
+          import puppeteer from 'puppeteer-core';
+          const origin='https://ii41.ru';
+          const group=process.env.CHECK;
+          const targets={
+            core:['/','/development/','/articles/'],
+            'demos-a':['/karkas/','/karkas/tv.html','/подиумы/'],
+            'demos-b':['/anna-presentation/','/bpla/','/csv/','/lab/'],
+            legacy:['/1/map.html','/1/missions.html','/1/profile.html'],
+          };
+          const flags=['--headless','--no-sandbox','--disable-gpu'];
+          const chrome=await launch({chromeFlags:flags});
+          const wait=ms=>new Promise(r=>setTimeout(r,ms));
+          const rows=[];
+          try {
+            if(group!=='flows'){
+              for(const path of targets[group])for(let n=1;n<=2;n++){
+                const row={path,run:n};
+                try{
+                  const {lhr}=await lighthouse(origin+path,{port:chrome.port,onlyCategories:['performance','accessibility','best-practices','seo'],logLevel:'error'});
+                  if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                  row.scores=Object.fromEntries(Object.entries(lhr.categories).map(([k,c])=>[k,Math.round(c.score*100)]));
+                  for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=lhr.audits[id]?.numericValue;
+                  row.lcpElement=lhr.audits['lcp-breakdown-insight']?.details?.items?.find(i=>i.type==='node')?.selector??null;
+                  const requests=lhr.audits['network-requests']?.details?.items??[];
+                  row.heavy=requests.filter(i=>i.transferSize>45000&&i.url.startsWith('http')).sort((a,b)=>b.transferSize-a.transferSize).slice(0,4).map(i=>[i.url.split('?')[0],i.transferSize,i.resourceType]);
+                }catch(e){row.error=String(e.message).slice(0,180);}
+                rows.push(row);
+              }
+            }else{
+              const browser=await puppeteer.connect({browserURL:'http://127.0.0.1:'+chrome.port});
+              const pathUrl=p=>new URL(p,origin).href;
+              const page=await browser.newPage();
+              const check=async (name,fn)=>{try {rows.push({name,...await fn()});}catch(e){rows.push({name,pass:false,error:String(e.message).slice(0,160)});}};
+              await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1});
+              await page.setRequestInterception(true);
+              page.on('request',req=>{
+                const u=new URL(req.url());
+                if((u.protocol==='http:'||u.protocol==='https:')&&(u.origin!==origin||!['GET','HEAD'].includes(req.method())|| /^\/(?:api|me|mi|plov|task-tracker)(?:\/|$)/.test(u.pathname)))void req.abort();
+                else void req.continue();
+              });
+              const open=async p=>{const r=await page.goto(pathUrl(p),{waitUntil:'domcontentloaded',timeout:20000});if(r?.status()!==200)throw Error('HTTP '+r?.status());};
+              await check('catalog mobile nav and full-text search',async()=>{
+                await open('/articles/');
+                const summary=await page.waitForSelector('.search-mobile-menu summary',{visible:true,timeout:5000});
+                await summary.click();
+                const menu=await page.$eval('.search-mobile-menu',e=>e.open);
+                await summary.click();
+                await page.waitForSelector('#article-query:not([disabled])',{visible:true,timeout:10000});
+                await page.type('#article-query','подготовь черновик ответа на одну заявку');
+                await page.$eval('#article-query',e=>e.form.requestSubmit());
+                await page.waitForFunction(()=>[...document.querySelectorAll('a[href="/articles/ai-agents/"]')].some(a=>a.closest('#search-results')&&a.checkVisibility()&&a.getBoundingClientRect().width>0),{timeout:8000});
+                const status=await page.$eval('[role=status]',e=>e.textContent.trim());
+                return {pass:menu&&status.includes('1'),status};
+              });
+              await check('economy task map switch',async()=>{
+                await open('/economy/');
+                await page.waitForSelector('#map-tab-marketing[role=tab]',{timeout:6000});
+                await page.click('#map-tab-marketing');
+                return {pass:await page.$eval('#map-tab-marketing',e=>e.getAttribute('aria-selected')==='true'&&!document.querySelector('#map-marketing').hidden)};
+              });
+              await check('AI tool calculator response',async()=>{
+                await open('/articles/kakuyu-neyroset-vybrat/');
+                await page.waitForSelector('input[data-value=cost]:not([disabled])',{timeout:6000});
+                const before=await page.$eval('input[data-value=cost]',el=>el.closest('section').textContent);
+                const input=await page.$('input[data-value=cost]');
+                await input.click({clickCount:3});
+                await page.keyboard.press('Backspace');
+                await input.type('200');
+                await wait(1000);
+                const after=await page.$eval('input[data-value=cost]',el=>el.closest('section').textContent);
+                return {pass:before!==after};
+              });
+              await check('privacy settings open and close',async()=>{
+                await open('/privacy/');
+                const button=await page.waitForSelector('[data-privacy-open]:not([hidden])',{visible:true,timeout:10000});
+                await button.click();
+                await page.waitForSelector('dialog[open]',{timeout:6000});
+                await page.keyboard.press('Escape');
+                return {pass:!(await page.$('dialog[open]'))};
+              });
+              await check('podium gallery view switch',async()=>{
+                await open('/подиумы/');
+                await page.click('#tab-empty');
+                await page.waitForFunction(()=>document.querySelector('#tab-empty').getAttribute('aria-selected')==='true'||document.querySelector('#photo-empty')?.checkVisibility(),{timeout:6000});
+                return {pass:true};
+              });
+              const sitemap=(await(await fetch(origin+'/sitemap.xml')).text());
+              const articles=[...sitemap.matchAll(/<loc>https:\/\/ii41.ru(\/articles\/[^/<>]+\/)<\/loc>/g)].map(x=>x[1]);
+              for(const path of articles)await check('TOC '+path,async()=>{
+                await open(path);
+                const summary=await page.$('.article-toc summary');
+                if(!summary)return {pass:null,note:'uses a different article template'};
+                await summary.click();
+                const anchors=await page.$$('.article-toc a[href^="#"]');
+                if(!anchors.length)return {pass:null,note:'no TOC anchors'};
+                const href=await anchors.at(-1).evaluate(a=>a.getAttribute('href'));
+                await anchors.at(-1).click();
+                await wait(1200);
+                const measurement=await page.evaluate(()=>{
+                  const t=document.querySelector(':target');
+                  return {target:t?.id??null,top:t?Math.round(t.getBoundingClientRect().top):null,height:innerHeight};
+                });
+                return {pass:measurement.top!==null&&measurement.top>=-40&&measurement.top<measurement.height,href,...measurement};
+              });
+              await page.close();
+              await browser.disconnect();
+            }
+          }finally{chrome.kill();}
+          const summary={group,rows};
+          await fs.writeFile(process.env.AUDIT_DIR+'/results.json',JSON.stringify(summary,null,2));
+          console.log('FOLLOWUP '+JSON.stringify(summary));
+          JS
+          node "$AUDIT_DIR/followup.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ii41-followup-${{ matrix.check }}
+          path: ${{ runner.temp }}/ii41/results.json
+          retention-days: 7
