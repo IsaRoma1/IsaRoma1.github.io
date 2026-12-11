@@ -14,7 +14,9 @@
   <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg?v=5">
   <meta property="og:image:alt" content="Комплект подиумов Урал Подиум для Chevrolet Niva">
   <title>Урал Подиум — подиумы для Chevrolet Niva и Lada Niva Travel</title>
-  <link rel="stylesheet" href="hero.css?v=10">
+  <link rel="preload" href="assets/chevrolet-niva-centered-1050.avif" as="image" media="(max-width: 880px)" fetchpriority="high">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hero.css?v=11">
   <link rel="stylesheet" href="content.css?v=11">
   <script defer src="hero.js?v=10"></script>
   <script defer src="content.js?v=10"></script>
@@ -38,7 +40,7 @@
     <div class="frame">
       <header class="mast glass">
         <a class="wordmark" href="#top" aria-label="Ural Podium, наверх">
-          <img src="assets/ural-podium-logo-clear.webp" alt="Урал Подиум" width="720" height="241">
+          <img src="assets/ural-podium-logo-430.webp" alt="Урал Подиум" width="430" height="144">
         </a>
         <nav aria-label="Разделы страницы">
           <a href="#view">Обзор</a>
@@ -58,15 +60,15 @@
       <section class="view" id="view" aria-label="Фото подиумов">
         <div class="gallery-stage">
           <div class="gallery-panel gallery-panel-kit" id="photo-kit" role="tabpanel" aria-labelledby="tab-kit">
-            <img class="kit-photo" src="assets/gallery-kit.webp?v=5" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high" draggable="false">
+            <img class="kit-photo" src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 520px) 86vw, (max-width: 880px) 520px, 44vw" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high" draggable="false">
             <div class="kit-turn" role="slider" aria-label="Горизонтальный поворот комплекта" aria-valuemin="-45" aria-valuemax="45" aria-valuenow="0" tabindex="0" hidden></div>
             <button type="button" class="kit-playback" aria-label="Приостановить вращение" title="Приостановить вращение" hidden></button>
           </div>
           <div class="gallery-panel" id="photo-empty" role="tabpanel" aria-labelledby="tab-empty" hidden>
-            <img class="gallery-photo" src="assets/gallery-empty.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с пустым отверстием под динамик" width="1440" height="810" decoding="async">
+            <img class="gallery-photo" src="assets/gallery-empty.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с пустым отверстием под динамик" width="1440" height="810" loading="lazy" decoding="async">
           </div>
           <div class="gallery-panel" id="photo-speaker" role="tabpanel" aria-labelledby="tab-speaker" hidden>
-            <img class="gallery-photo" src="assets/gallery-speaker.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с установленным динамиком под сеткой" width="1440" height="810" decoding="async">
+            <img class="gallery-photo" src="assets/gallery-speaker.webp?v=8" alt="Подиум на передней двери Chevrolet Niva с установленным динамиком под сеткой" width="1440" height="810" loading="lazy" decoding="async">
           </div>
           <button type="button" class="photo-enlarge" aria-label="Увеличить фото" aria-haspopup="dialog" hidden>
             <span aria-hidden="true"></span>
@@ -132,7 +134,7 @@
         <section class="panel media-panel catalog-media" data-media-viewer="Фото" aria-labelledby="kit-gallery-title">
           <h3 id="kit-gallery-title">Комплект и детали</h3>
           <a class="media-frame" href="assets/gallery-kit.webp" data-media-current aria-label="Увеличить изображение">
-            <img src="assets/gallery-kit.webp" alt="Комплект подиумов с наружной и внутренней стороны" width="1440" height="737" loading="lazy" decoding="async">
+            <img src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 880px) 90vw, 44vw" alt="Комплект подиумов с наружной и внутренней стороны" width="1440" height="737" loading="lazy" decoding="async">
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
           <div class="media-controls" hidden>
@@ -248,15 +250,15 @@
         <section class="panel media-panel video-panel" id="videos" data-video-viewer aria-labelledby="video-title">
           <h3 id="video-title">Видео покупателей</h3>
           <div class="video-stage">
-            <video controls playsinline preload="none" poster="assets/installation-42.webp" width="540" height="960" aria-label="Видео установки от покупателя 1">
+            <video controls playsinline preload="none" poster="assets/installation-42-preview.webp" loading="lazy" width="540" height="960" aria-label="Видео установки от покупателя 1">
               <source src="assets/video/installation-1.mp4" type="video/mp4">
               <a href="assets/video/installation-1.mp4">Открыть видео 1</a>
             </video>
-            <video controls playsinline preload="none" poster="assets/installation-14.webp" width="540" height="960" aria-label="Видео установки от покупателя 2">
+            <video controls playsinline preload="none" poster="assets/installation-14-preview.webp" loading="lazy" width="540" height="960" aria-label="Видео установки от покупателя 2">
               <source src="assets/video/installation-2.mp4" type="video/mp4">
               <a href="assets/video/installation-2.mp4">Открыть видео 2</a>
             </video>
-            <video controls playsinline preload="none" poster="assets/installation-05.webp" width="540" height="960" aria-label="Видео установки от покупателя 3">
+            <video controls playsinline preload="none" poster="assets/installation-05-preview.webp" loading="lazy" width="540" height="960" aria-label="Видео установки от покупателя 3">
               <source src="assets/video/installation-3.mp4" type="video/mp4">
               <a href="assets/video/installation-3.mp4">Открыть видео 3</a>
             </video>
@@ -445,7 +447,7 @@
   <footer class="content-footer">
     <div class="shell footer-layout">
       <a class="footer-brand" href="#top">
-        <img src="assets/ural-podium-logo-clear.webp" alt="Урал Подиум" width="720" height="241" loading="lazy">
+        <img src="assets/ural-podium-logo-430.webp" alt="Урал Подиум" width="430" height="144" loading="lazy">
         <span>Акустические подиумы для Chevrolet Niva и Lada Niva Travel.</span>
       </a>
       <nav aria-label="Разделы внизу страницы">
