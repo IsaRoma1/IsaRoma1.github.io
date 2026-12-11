@@ -31,3 +31,6 @@
   .hero-copy, .hero-copy h1, .hero-copy .hero-lead { max-width: min(100%, 21rem); }
   .footer { overflow-wrap: anywhere; }
 }
+
+/* The archived page is fully rendered in HTML before its galleries connect. */
+[data-reveal] { opacity: 1; transform: none; }
