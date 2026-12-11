@@ -1,0 +1,86 @@
+name: Recheck optimized II41 mobile routes
+on:
+  push:
+    branches:
+      - task/ii41-mobile-recheck-2026-12-12
+permissions:
+  contents: read
+jobs:
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    name: Mobile URLs ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - name: Measure published URLs
+        env:
+          AUDIT_DIR: ${{ runner.temp }}/ii41
+          SHARD: ${{ matrix.shard }}
+        run: |
+          cat > "$AUDIT_DIR/final.mjs" <<'JS'
+          import fs from 'node:fs/promises';
+          import {execFileSync, spawnSync} from 'node:child_process';
+          const base = 'https://ii41.ru';
+          const token = (await fs.readFile('karkas-mobile/app.html','utf8')).match(/<meta name="viewport"[^>]+>/)?.[0];
+          const published = await (await fetch(base+'/karkas-mobile/app.html',{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}})).text();
+          if (!token || !published.includes(token) || !published.includes('data-initial-section')) throw Error('Expected mobile release is missing');
+          const sitemap = await (await fetch(base + '/sitemap.xml', {signal:AbortSignal.timeout(20000)})).text();
+          const archive = await (await fetch(base+'/123/',{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}})).text();
+          const catalog = await (await fetch(base+'/articles/',{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}})).text();
+          if (!archive.includes('/123/assets/certificate-gallery.js') || !catalog.includes('DpZpXkjW.js')) throw Error('Expected catalog and archive release is missing');
+          const inSitemap = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>decodeURI(new URL(m[1]).pathname));
+          if (inSitemap.length < 36) throw Error('Sitemap discovery failed');
+          const pages = execFileSync('git',['ls-files','-z','--','*.html'],{encoding:'utf8'}).split('\0').filter(Boolean)
+            .map(path => '/' + path.replace(/(^|\/)index\.html$/,'$1'));
+          const excluded = new Set(['/me/','/mi/','/plov/','/task-tracker/','/privacy.html','/services/ai-audit/','/services/ai-implementation/','/karkas/login.html','/аннапрезентация/']);
+          const service = /^\/(?:404\.html|anna-presentation\/(?:404(?:\.html|\/)|_not-found\/)|yandex_[a-f0-9]+\.html)$/;
+          const paths = [...new Set([...pages,...inSitemap])].filter(path=>!excluded.has(path)&&!service.test(path)).sort();
+          const dir=process.env.AUDIT_DIR;
+          const shard=Number(process.env.SHARD);
+          const targets=paths.filter((_,index)=>index%10===shard);
+          const flagged = new Set(['/','/articles/','/articles/page/2/','/development/','/services/team-training/','/partners/','/123/','/1/map.html','/1/missions.html','/1/profile.html','/anna-presentation/','/bpla/','/csv/','/karkas/','/karkas/tv.html','/karkas-mobile/','/karkas-mobile/app.html','/lab/','/подиумы/']);
+          const rows=[];
+          for(const [index,path] of targets.entries()){
+            const url=new URL(path,base).href;
+            const head=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(12000)}).then(r=>r.status).catch(e=>e.message);
+            for(let run=1;run<=(flagged.has(path)?2:1);run++){
+              const file=`${dir}/result-${index}-${run}.json`;
+              const row={path,run,head};
+              const audit=spawnSync(`${dir}/node_modules/.bin/lighthouse`,[url,'--quiet','--output=json',`--output-path=${file}`,'--chrome-flags=--headless --no-sandbox --disable-gpu','--only-categories=performance,accessibility,best-practices,seo'],{timeout:80000,encoding:'utf8'});
+              try{
+                if(audit.error)throw audit.error;
+                const lhr=JSON.parse(await fs.readFile(file,'utf8'));
+                if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                row.scores=Object.fromEntries(Object.entries(lhr.categories).map(([id,cat])=>[id,Math.round(cat.score*100)]));
+                for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=lhr.audits[id]?.numericValue;
+                row.finalUrl=lhr.finalDisplayedUrl;
+                row.benchmarkIndex=lhr.environment.benchmarkIndex;
+                row.version=lhr.lighthouseVersion;
+              }catch(e){row.error=String(e.message).slice(0,200);}
+              await fs.rm(file,{force:true});
+              console.log('SPEED '+JSON.stringify(row));
+              rows.push(row);
+            }
+          }
+          await fs.writeFile(`${dir}/summary-${shard}.json`,JSON.stringify({shard,scope:paths.length,rows},null,2));
+          const bad=rows.filter(r=>r.head!==200||(r.scores?.performance??0)<90);
+          console.log(`Measured ${rows.length} runs, ${bad.length} under target or incomplete.`);
+          if (bad.length) process.exitCode=1;
+          JS
+          export CHROME_PATH="$(command -v google-chrome)"
+          node "$AUDIT_DIR/final.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-ii41-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ii41/summary-${{ matrix.shard }}.json
+          retention-days: 14
