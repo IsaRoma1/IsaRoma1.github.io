@@ -51,6 +51,7 @@
     const list = [...viewer.querySelectorAll("[data-media-index] a")];
     const link = viewer.querySelector("[data-media-current]");
     const photo = link.querySelector("img");
+    const initialSrcset = photo.getAttribute("srcset");
     const controls = viewer.querySelector(".media-controls");
     const status = controls.querySelector(".media-status");
     const label = viewer.dataset.mediaViewer;
@@ -64,6 +65,11 @@
       const source = list[current];
       source.setAttribute("aria-current", "true");
       photo.alt = source.dataset.caption;
+      if (current === 0 && initialSrcset) {
+        photo.setAttribute("srcset", initialSrcset);
+      } else {
+        photo.removeAttribute("srcset");
+      }
       photo.src = source.href;
       link.href = source.href;
       status.textContent = label + " " + (current + 1) + " из " + list.length;
