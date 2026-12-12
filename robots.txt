@@ -35,6 +35,8 @@ Disallow: /rss.xml
 Disallow: /llms.txt
 Disallow: /assets/design-prompts/
 Disallow: /downloads/ii-pilot-measurement-log.csv
+Disallow: /downloads/ii41-studio.txt
+Disallow: /downloads/ii41-cases.csv
 Disallow: /downloads/ii-client-meeting-prep-template.txt
 
 Sitemap: https://ii41.ru/sitemap.xml

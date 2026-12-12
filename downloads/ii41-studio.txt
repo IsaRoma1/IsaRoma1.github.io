@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Слой — студия айдентики</title>
+  <meta name="description" content="Визуальный стиль, упаковка и афиши. Пример одностраничного сайта дизайн-студии.">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0 auto;padding:0 6vw;max-width:1460px;font:18px/1.5 system-ui,sans-serif;background:#f8f6ee;color:#192821}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0}
+    header{border-bottom:1px solid #aeb8ac}
+    header strong{font-size:30px;letter-spacing:-.06em}
+    a{color:inherit;text-underline-offset:5px}
+    a:focus-visible{outline:4px solid #a3401f;outline-offset:6px}
+    h1,h2{font-weight:550;letter-spacing:-.055em;line-height:1.04;margin:0;text-wrap:balance}
+    h1{font-size:clamp(38px,5.4vw,86px)}
+    h2{font-size:clamp(32px,3.8vw,60px);margin-bottom:26px}
+    p{max-width:44ch;margin:20px 0 28px}
+    .button{display:inline-block;background:#192821;color:white;padding:13px 22px;border-radius:32px;text-decoration:none}
+    .button:hover{background:#36523d}
+    .intro,.works{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+    .intro{padding:7vw 0;align-items:center}
+    .works{grid-template-columns:1.5fr 1fr 1fr;gap:18px}
+    figure{margin:0}
+    figcaption{font-size:16px;margin-top:12px}
+    .art,.works img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:14px}
+    .intro img{width:100%;height:auto;display:block;border-radius:14px}
+    .cover{background:radial-gradient(ellipse 32% 54% at 50% 50%,#feecb9 22%,#f99542 23% 43%,#244c40 44% 64%,#feecb9 65% 85%,transparent 86%),linear-gradient(142deg,#f99542 50%,#eb672d 50%);aspect-ratio:1.2}
+    .one{background:repeating-radial-gradient(circle at 50% 100%,#e0e762 0 8%,#244c40 8.2% 16%)}
+    .two{background:radial-gradient(circle,#fff6dc 20%,transparent 20.4%),repeating-conic-gradient(#ee6432 0deg 15deg,#76201f 15deg 30deg)}
+    .three{background:radial-gradient(ellipse 22% 43% at 29% 50%,#fdf1c8 98%,transparent 100%),radial-gradient(ellipse 22% 43% at 71% 50%,#192821 98%,transparent 100%),#9ca8fa}
+    #contact{border-block:1px solid #aeb8ac;margin-top:7vw;padding:6vw 0}
+    @media(max-width:740px){
+      .intro,.works{grid-template-columns:1fr;gap:30px}
+      .intro{padding:48px 0}
+      #contact{padding:42px 0;margin-top:48px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Учебный пример. Перед публикацией замените все данные и адрес почты. -->
+  <header><strong>Слой.</strong><a href="#projects">Работы студии</a></header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Фирменный стиль для местных брендов</h1>
+        <p>Придумываем знаки, рисуем упаковку и собираем из них узнаваемый образ вашего проекта.</p>
+        <a class="button" href="#contact">Обсудить проект</a>
+      </div>
+      <!-- Вместо каждого div с классом art можно поставить <img src="photo.jpg" alt="Описание работы">. -->
+      <div class="art cover" aria-hidden="true"></div>
+    </section>
+    <section id="projects">
+      <h2>Три работы студии</h2>
+      <div class="works">
+        <figure><div class="art one" aria-hidden="true"></div><figcaption>Сад у реки · стиль парка</figcaption></figure>
+        <figure><div class="art two" aria-hidden="true"></div><figcaption>Зёрна · упаковка кофе</figcaption></figure>
+        <figure><div class="art three" aria-hidden="true"></div><figcaption>Диалог · афиша фестиваля</figcaption></figure>
+      </div>
+    </section>
+    <section id="contact">
+      <h2>Расскажите о задаче</h2>
+      <p>Напишите, что вы запускаете и к какому сроку нужен дизайн. Предложим время для знакомства.</p>
+      <a class="button" href="mailto:hello@example.com">Написать в студию</a>
+    </section>
+  </main>
+  <footer>Слой · Учебный пример</footer>
+</body>
+</html>
