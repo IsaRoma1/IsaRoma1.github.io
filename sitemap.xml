@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ii41.ru/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://ii41.ru/services/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -78,7 +78,7 @@
   </url>
   <url>
     <loc>https://ii41.ru/services/ai-consultation/</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -88,7 +88,7 @@
   </url>
   <url>
     <loc>https://ii41.ru/services/team-training/</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -101,7 +101,7 @@
   </url>
   <url>
     <loc>https://ii41.ru/articles/kak-sdelat-krasivyy-sayt-s-neyrosetyu/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ii41.ru/articles/kakuyu-neyroset-vybrat/</loc>
@@ -149,6 +149,6 @@
   </url>
   <url>
     <loc>https://ii41.ru/articles/kak-nachat-vnedrenie-ii-v-biznese/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

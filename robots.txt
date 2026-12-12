@@ -37,4 +37,4 @@ Disallow: /assets/design-prompts/
 Disallow: /downloads/ii-pilot-measurement-log.csv
 Disallow: /downloads/ii-client-meeting-prep-template.txt
 
-Sitemap: https://ii41.ru/sitemap-index.xml
+Sitemap: https://ii41.ru/sitemap.xml

@@ -24,6 +24,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Prepare IndexNow verification for the published site
+        env:
+          II41_INDEXNOW_KEY: ${{ secrets.II41_INDEXNOW_KEY }}
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [ -n "$II41_INDEXNOW_KEY" ]; then
+            python3 .github/indexnow.py prepare
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -42,3 +53,15 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Notify IndexNow after verifying the live HTML
+        if: github.event_name == 'push' && github.run_attempt == 1
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+          II41_INDEXNOW_KEY: ${{ secrets.II41_INDEXNOW_KEY }}
+        run: |
+          if [ -n "$II41_INDEXNOW_KEY" ]; then
+            git cat-file -e "$BEFORE^{commit}" || git fetch --no-tags --depth=1 origin "$BEFORE"
+            python3 .github/indexnow.py notify
+          fi
