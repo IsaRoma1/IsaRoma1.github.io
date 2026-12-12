@@ -1,0 +1,93 @@
+name: Cold mobile Lighthouse on published ii41.ru homepage
+on:
+  push:
+    branches:
+      - task/ii41-home-icons-20261212
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3, 4]
+    runs-on: ${{ matrix.sample <= 2 && 'ubuntu-latest' || 'ubuntu-24.04' }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - name: Record browser and CPU, allow provisioning to finish before measurements
+        run: |
+          google-chrome --version
+          uname -a
+          lscpu | head -28
+          uptime
+          sleep 20
+          uptime
+      - name: Check final public release with isolated Chrome sessions
+        run: |
+          cd "$RUNNER_TEMP/ii41"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs/promises';
+          import {spawnSync} from 'node:child_process';
+          const base = 'https://ii41.ru';
+          import {createHash} from 'node:crypto';
+          const targets = ['/'];
+          const expected = '862e30d5353772f17b311f4a9879571ea41bcd4be7de8dc57bcb6f88ea9bf675';
+          async function check() {
+            const response=await fetch(base+'/',{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
+            const hash=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+            if (response.status!==200 || hash!==expected) throw Error('Unexpected public HTML '+hash);
+            const style=await fetch(base+'/styles/home-c86ad7d443f7.css',{signal:AbortSignal.timeout(20000)});
+            if (style.status!==200 || !createHash('sha256').update(Buffer.from(await style.arrayBuffer())).digest('hex').startsWith('c86ad7d443f7'))throw Error('Homepage stylesheet not published');
+            console.log('Verified HTML '+hash);
+          }
+          await check();
+          const rows=[];
+          for(let run=1;run<=3;run++){
+            for(const path of targets){
+              const url=base+path;
+              const head=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(12000)}).then(r=>r.status);
+              const file=`result-${run}-${path==='/'?'home':'archive'}.json`;
+              const result=spawnSync('./node_modules/.bin/lighthouse',[url,'--quiet','--output=json','--output-path='+file,'--chrome-flags=--headless --no-sandbox --disable-gpu','--only-categories=performance,accessibility,best-practices,seo'],{timeout:80000,encoding:'utf8'});
+              const row={path,run,head,sha256:expected};
+              try{
+                if(result.error)throw result.error;
+                const lhr=JSON.parse(await fs.readFile(file,'utf8'));
+                if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                row.scores=Object.fromEntries(Object.entries(lhr.categories).map(([id,cat])=>[id,Math.round(cat.score*100)]));
+                for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=lhr.audits[id]?.numericValue;
+                row.finalUrl=lhr.finalDisplayedUrl;
+                row.benchmarkIndex=lhr.environment.benchmarkIndex;
+                row.version=lhr.lighthouseVersion;
+                row.time=lhr.fetchTime;
+                row.mobile=lhr.configSettings.formFactor;
+                row.profile=lhr.configSettings.throttlingMethod;
+                row.fcp=lhr.audits['first-contentful-paint'].numericValue;
+                row.si=lhr.audits['speed-index'].numericValue;
+                row.nodes=lhr.audits['dom-size-insight']?.details?.items?.[0]?.value?.value;
+                row.warnings=lhr.runWarnings;
+                row.chrome=lhr.environment.hostUserAgent;
+                row.document=lhr.audits['network-requests'].details.items.find(x=>x.resourceType==='Document')?.statusCode;
+                row.renderWork=lhr.audits['mainthread-work-breakdown']?.details?.items;
+                row.longTasks=lhr.audits['long-tasks']?.details?.items?.slice(0,5);
+              }catch(e){row.error=String(e.message).slice(0,200);}
+              await fs.rm(file,{force:true});
+              console.log('SPEED '+JSON.stringify(row));
+              rows.push(row);
+            }
+          }
+          await check();
+          await fs.writeFile('report.json',JSON.stringify(rows,null,2));
+          if(rows.some(r=>r.head!==200||r.document!==200||r.mobile!=='mobile'||r.finalUrl!==base+'/'||(r.scores?.performance??0)<90))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ii41-home-mobile-${{ matrix.sample }}
+          path: ${{ runner.temp }}/ii41/report.json
+          retention-days: 14
