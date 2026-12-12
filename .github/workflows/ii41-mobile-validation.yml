@@ -1,0 +1,123 @@
+name: Test homepage CSS with cold Chrome
+on:
+  push:
+    branches:
+      - task/ii41-home-css-test-20261212
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            _astro
+            fonts
+            styles
+            scripts
+            development-media
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/ii41" --no-audit --no-fund --save-exact lighthouse@13.4.1
+      - name: Measure preview on a fresh machine
+        run: |
+          python3 - <<'PY' > "$RUNNER_TEMP/server.py"
+          print('''from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from pathlib import Path
+          import gzip,io
+          class Static(SimpleHTTPRequestHandler):
+              def send_head(self):
+                  p=Path(self.translate_path(self.path))
+                  if p.is_dir(): p=p/'index.html'
+                  if p.is_file() and p.suffix in {'.css','.js','.html','.svg'} and 'gzip' in self.headers.get('Accept-Encoding',''):
+                      data=gzip.compress(p.read_bytes(),compresslevel=5)
+                      self.send_response(200)
+                      self.send_header('Content-Type',self.guess_type(str(p)))
+                      self.send_header('Content-Encoding','gzip')
+                      self.send_header('Content-Length',str(len(data)))
+                      self.end_headers()
+                      return io.BytesIO(data)
+                  return super().send_head()
+          ThreadingHTTPServer(('127.0.0.1',4181),Static).serve_forever()''')
+          PY
+          python3 "$RUNNER_TEMP/server.py"  >"$RUNNER_TEMP/server.log" 2>&1 &
+          cd "$RUNNER_TEMP/ii41" 
+          export CHROME_PATH="$(command -v google-chrome)"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs/promises';
+          import {spawnSync} from 'node:child_process';
+          const base = 'http://127.0.0.1:4181';
+          import {createHash} from 'node:crypto';
+          const targets = ['/'];
+          const expected = '06a65dbae3362f02925529ae0e176b1b9cac67e6d6be3c0a9d3a4e5d3804b0d1';
+          async function check() {
+            const response=await fetch(base+'/',{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
+            const hash=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+            if (response.status!==200 || hash!==expected) throw Error('Unexpected public HTML '+hash);
+            console.log('Verified HTML '+hash);
+          }
+          await check();
+          const rows=[];
+          for(let run=1;run<=1;run++){
+            for(const path of targets){
+              const url=base+path;
+              const head=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(12000)}).then(r=>r.status);
+              const file=`result-${run}-${path==='/'?'home':'archive'}.json`;
+              const result=spawnSync('./node_modules/.bin/lighthouse',[url,'--save-assets','--quiet','--output=json','--output-path='+file,'--chrome-flags=--headless --no-sandbox --disable-gpu','--only-categories=performance,accessibility,best-practices,seo'],{timeout:80000,encoding:'utf8'});
+              const row={path,run,head,sha256:expected};
+              try{
+                if(result.error)throw result.error;
+                const lhr=JSON.parse(await fs.readFile(file,'utf8'));
+                if(lhr.runtimeError)throw Error(lhr.runtimeError.message);
+                row.scores=Object.fromEntries(Object.entries(lhr.categories).map(([id,cat])=>[id,Math.round(cat.score*100)]));
+                for(const [k,id] of Object.entries({lcp:'largest-contentful-paint',tbt:'total-blocking-time',cls:'cumulative-layout-shift',bytes:'total-byte-weight'}))row[k]=lhr.audits[id]?.numericValue;
+                row.finalUrl=lhr.finalDisplayedUrl;
+                row.benchmarkIndex=lhr.environment.benchmarkIndex;
+                row.version=lhr.lighthouseVersion;
+                row.time=lhr.fetchTime;
+                row.mobile=lhr.configSettings.formFactor;
+                row.profile=lhr.configSettings.throttlingMethod;
+                row.fcp=lhr.audits['first-contentful-paint'].numericValue;
+                row.si=lhr.audits['speed-index'].numericValue;
+                row.nodes=lhr.audits['dom-size-insight']?.details?.items?.[0]?.value?.value;
+                row.warnings=lhr.runWarnings;
+                row.chrome=lhr.environment.hostUserAgent;
+                row.document=lhr.audits['network-requests'].details.items.find(x=>x.resourceType==='Document')?.statusCode;
+                row.renderWork=lhr.audits['mainthread-work-breakdown']?.details?.items;
+                row.longTasks=lhr.audits['long-tasks']?.details?.items?.slice(0,5);
+              }catch(e){row.error=String(e.message).slice(0,200);}
+              const tracePath=(await fs.readdir('.')).find(f=>f.endsWith('.trace.json'));
+              if(tracePath){
+                const trace=JSON.parse(await fs.readFile(tracePath,'utf8')).traceEvents;
+                const top=trace.filter(e=>e.name==='ParseHTML'&&e.dur).sort((a,b)=>b.dur-a.dur)[0];
+                const all=trace.filter(e=>e.pid===top.pid&&e.tid===top.tid&&e.dur);
+                const start=trace.filter(e=>e.name==='navigationStart'&&e.ts<top.ts).sort((a,b)=>b.ts-a.ts)[0]?.ts||top.ts;
+                for(const t of all.filter(e=>e.name==='RunTask'&&e.dur>11000&&e.ts>start).slice(0,20)){
+                  const items=all.filter(e=>e.ts>=t.ts&&e.ts<t.ts+t.dur&&e.dur>1300&&!['RunTask','ThreadControllerImpl::RunTask','ThreadPool_RunTask'].includes(e.name)).map(e=>[e.name,Math.round(e.dur/100)/10,e.args?.data?.url?.replace('http://127.0.0.1:4181/','')?.slice(0,50),e.args?.beginData?.dirtyObjects,e.args?.data?.styleSheetUrl?.slice(0,40)]);
+                  console.log('TRACE '+JSON.stringify([Math.round((t.ts-start)/1000),Math.round(t.dur/1000),items.slice(0,20)]));
+                }
+              } else console.log('trace unavailable',await fs.readdir('.'));
+              await fs.rm(file,{force:true});
+              console.log('SPEED '+JSON.stringify(row));
+              rows.push(row);
+            }
+          }
+          await check();
+          await fs.writeFile('report.json',JSON.stringify(rows,null,2));
+          if(rows.some(r=>r.head!==200||r.document!==200||r.mobile!=='mobile'||r.finalUrl!==base+'/'||(r.scores?.performance??0)<90))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ii41-home-mobile-${{ matrix.sample }}
+          path: ${{ runner.temp }}/ii41/report.json
+          retention-days: 14
