@@ -37,6 +37,7 @@ Disallow: /assets/design-prompts/
 Disallow: /downloads/ii-pilot-measurement-log.csv
 Disallow: /downloads/ii41-studio.txt
 Disallow: /downloads/ii41-sales-call.txt
+Disallow: /downloads/ii41-team-brief.txt
 Disallow: /downloads/ii41-process-map.csv
 Disallow: /downloads/ii41-cases.csv
 Disallow: /downloads/ii-client-meeting-prep-template.txt
