@@ -16,4 +16,31 @@
 </footer><div id="progress"></div><div id="jump"></div></main>
 <dialog id="dialog"></dialog>
 <noscript>Для интерактивной презентации включите JavaScript в браузере.</noscript>
-<script src="r6/show.js" defer></script></body></html>
+<script src="r6/show.js" defer></script><script>
+window.addEventListener('load', () => {
+  if (window.inlineAssets || navigator.connection?.saveData) return
+  const sequence = [
+    [4,'land00'],[4,'land10'],[4,'land01'],[4,'land11'],
+    [6,'build0'],[6,'build1'],[6,'build2'],
+    [8,'blank'],[8,'flat'],[8,'office'],[8,'apt'],
+    [10,'work'],[10,'clash0'],[10,'clash1'],[14,'sites'],[14,'loader'],
+    [19,'loft'],[20,'graphite'],[20,'empty'],[21,'rooms'],
+    [23,'install0'],[23,'install1'],[36,'contact']
+  ]
+  let active=0
+  function loadNext() {
+    const current=Number(location.hash.split('-')[1])||1
+    const order=([slide])=>Math.abs(slide-current)+(slide<current?3:0)
+    sequence.sort((a,b)=>order(a)-order(b))
+    while (active<3 && sequence.length) {
+      const [,key]=sequence.shift(), photo=new Image()
+      active++
+      photo.decoding='async'
+      photo.fetchPriority='low'
+      photo.onload=photo.onerror=()=>{active--;loadNext()}
+      photo.src=(['sites','rooms'].includes(key)?'':'r6/')+key+(key==='contact'?'.png':'.webp')
+    }
+  }
+  loadNext()
+},{once:true})
+</script></body></html>
