@@ -1,6 +1,14 @@
 "use strict";
 
 {
+  // One glint per entry, with a quiet interval while the section is being read.
+  if ("IntersectionObserver" in window) {
+    const glints = new IntersectionObserver((entries) => {
+      for (const {target, isIntersecting} of entries) target.classList.toggle("in-view", isIntersecting);
+    });
+    document.querySelectorAll(".benefits li").forEach((item) => glints.observe(item));
+  }
+
   const dialog = document.querySelector(".media-dialog");
   const dialogImage = dialog.querySelector(".dialog-image-area img");
   const dialogStatus = dialog.querySelector("[data-dialog-status]");
@@ -55,6 +63,12 @@
     const controls = viewer.querySelector(".media-controls");
     const status = controls.querySelector(".media-status");
     const label = viewer.dataset.mediaViewer;
+    const review = viewer.closest(".review-layout");
+    const excerpt = review?.querySelector(".review-quote");
+    function describe(source) {
+      return source.dataset.caption || source.getAttribute("aria-label");
+    }
+    photo.alt = describe(list[0]);
     let current = 0;
     let touchStart;
     let touched = false;
@@ -64,7 +78,11 @@
       current = (index + list.length) % list.length;
       const source = list[current];
       source.setAttribute("aria-current", "true");
-      photo.alt = source.dataset.caption;
+      photo.alt = describe(source);
+      if (excerpt) {
+        excerpt.querySelector("blockquote").textContent = source.dataset.quote;
+        excerpt.querySelector("figcaption").textContent = source.dataset.author;
+      }
       if (current === 0 && initialSrcset) {
         photo.setAttribute("srcset", initialSrcset);
       } else {
@@ -77,6 +95,12 @@
     }
 
     const gallery = {link, photo, status, step: (step) => select(current + step)};
+
+    const nextReview = review?.querySelector(".next-review");
+    if (nextReview) {
+      nextReview.hidden = false;
+      nextReview.addEventListener("click", () => gallery.step(1));
+    }
 
     for (const button of controls.querySelectorAll("[data-media-step]")) {
       button.addEventListener("click", () => gallery.step(Number(button.dataset.mediaStep)));
@@ -92,34 +116,36 @@
       });
     }
 
-    viewer.addEventListener("keydown", (event) => {
+    (review || viewer).addEventListener("keydown", (event) => {
       const step = arrowStep(event);
-      if (!step || (event.target !== link && !controls.contains(event.target))) return;
+      if (!step || (event.target !== link && event.target !== nextReview && !controls.contains(event.target))) return;
       event.preventDefault();
       gallery.step(step);
     });
 
-    link.addEventListener("touchstart", (event) => {
-      touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
-      touched = false;
-    }, {passive: true});
+    for (const surface of [link, excerpt].filter(Boolean)) {
+      surface.addEventListener("touchstart", (event) => {
+        touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+        touched = false;
+      }, {passive: true});
 
-    link.addEventListener("touchend", (event) => {
-      if (!touchStart) return;
-      const touchEnd = event.changedTouches[0];
-      const dx = touchEnd.clientX - touchStart.clientX;
-      const dy = touchEnd.clientY - touchStart.clientY;
-      touchStart = undefined;
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        touched = true;
-        gallery.step(dx < 0 ? 1 : -1);
-      }
-    }, {passive: true});
+      surface.addEventListener("touchend", (event) => {
+        if (!touchStart) return;
+        const touchEnd = event.changedTouches[0];
+        const dx = touchEnd.clientX - touchStart.clientX;
+        const dy = touchEnd.clientY - touchStart.clientY;
+        touchStart = undefined;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          touched = surface === link;
+          gallery.step(dx < 0 ? 1 : -1);
+        }
+      }, {passive: true});
 
-    link.addEventListener("touchcancel", () => { touchStart = undefined; }, {passive: true});
+      surface.addEventListener("touchcancel", () => { touchStart = undefined; }, {passive: true});
+    }
 
     link.addEventListener("click", (event) => {
-      if (touched) {
+      if (touched && event.detail !== 0) {
         touched = false;
         event.preventDefault();
         return;

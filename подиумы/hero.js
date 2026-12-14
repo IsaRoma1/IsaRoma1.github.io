@@ -9,10 +9,11 @@ const largePhoto = photoDialog.querySelector("img");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const kit = document.getElementById("photo-kit");
-const kitPhoto = kit.querySelector(".kit-photo");
+const kitSet = kit.querySelector(".kit-set");
+const kitPhoto = kitSet.querySelector(".kit-photo");
 const kitTurn = kit.querySelector(".kit-turn");
 const kitPlayback = kit.querySelector(".kit-playback");
-const kitLimit = 45;
+const kitLimit = Number(kitTurn.getAttribute("aria-valuemax"));
 const kitPeriod = 14000;
 let kitAngle = 0;
 let kitPhase = 0;
@@ -37,14 +38,15 @@ function showPhoto(index) {
 
 function showKitAngle(angle) {
   kitAngle = Math.max(-kitLimit, Math.min(kitLimit, angle));
-  kitPhoto.style.setProperty("--kit-angle", kitAngle.toFixed(2) + "deg");
+  kitSet.style.setProperty("--kit-angle", kitAngle.toFixed(2) + "deg");
   const value = String(Math.round(kitAngle));
   if (kitTurn.getAttribute("aria-valuenow") !== value) kitTurn.setAttribute("aria-valuenow", value);
 }
 
 function setManualKitAngle(angle) {
   showKitAngle(angle);
-  kitPhase = Math.asin(kitAngle / kitLimit);
+  const phase = Math.asin(kitAngle / kitLimit);
+  kitPhase = Math.cos(kitPhase) < 0 ? Math.PI - phase : phase;
 }
 
 function rotateKit(now) {
@@ -57,7 +59,7 @@ function rotateKit(now) {
 
 function syncKitMotion() {
   if (kitPlaying && kitVisible && kitPhoto.complete && kitPhoto.naturalWidth &&
-      !kit.hidden && !document.hidden && !motion.matches) {
+      !kit.hidden && !document.hidden && !motion.matches && !document.querySelector("dialog[open]")) {
     if (!kitFrame) kitFrame = requestAnimationFrame(rotateKit);
   } else {
     cancelAnimationFrame(kitFrame);
@@ -85,6 +87,9 @@ motion.addEventListener("change", () => {
   syncKitMotion();
 });
 document.addEventListener("visibilitychange", syncKitMotion);
+for (const modal of document.querySelectorAll("dialog")) {
+  modal.addEventListener("toggle", syncKitMotion);
+}
 new IntersectionObserver(([entry]) => {
   kitVisible = entry.isIntersecting;
   syncKitMotion();
@@ -105,6 +110,13 @@ kitTurn.addEventListener("pointermove", (event) => {
   }
   setManualKitAngle(kitDrag.angle + (dx / kitDrag.width) * kitLimit * 4);
 });
+kitTurn.addEventListener("pointerup", (event) => {
+  if (kitDrag?.id !== event.pointerId || kitDrag.started ||
+      Math.hypot(event.clientX - kitDrag.x, event.clientY - kitDrag.y) > 5) return;
+  setKitPlayback(false);
+  const position = (event.clientX - kitTurn.getBoundingClientRect().left) / kitDrag.width;
+  setManualKitAngle(Math.round((position * 2 - 1) * kitLimit));
+});
 for (const name of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave"]) {
   kitTurn.addEventListener(name, (event) => {
     if (kitDrag?.id === event.pointerId && !kitTurn.hasPointerCapture(event.pointerId)) kitDrag = null;
@@ -114,7 +126,7 @@ kitTurn.addEventListener("focus", () => {
   if (kitTurn.matches(":focus-visible")) setKitPlayback(false);
 });
 kitTurn.addEventListener("keydown", (event) => {
-  const angles = {ArrowLeft: kitAngle - 5, ArrowRight: kitAngle + 5, Home: -kitLimit, End: kitLimit};
+  const angles = {ArrowLeft: kitAngle - 2, ArrowRight: kitAngle + 2, Home: -kitLimit, End: kitLimit};
   if (!Object.hasOwn(angles, event.key)) return;
   event.preventDefault();
   setKitPlayback(false);

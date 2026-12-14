@@ -16,10 +16,11 @@
   <title>Урал Подиум — подиумы для Chevrolet Niva и Lada Niva Travel</title>
   <link rel="preload" href="assets/chevrolet-niva-centered-1050.avif" as="image" media="(max-width: 880px)" fetchpriority="high">
   <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="hero.css?v=11">
-  <link rel="stylesheet" href="content.css?v=11">
-  <script defer src="hero.js?v=10"></script>
-  <script defer src="content.js?v=11"></script>
+  <link rel="stylesheet" href="hero.css?v=12">
+  <link rel="stylesheet" href="content.css?v=12">
+  <noscript><style>.gallery-tabs { display: none; }</style></noscript>
+  <script defer src="hero.js?v=12"></script>
+  <script defer src="content.js?v=12"></script>
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к характеристикам</a>
@@ -53,15 +54,22 @@
 
       <article class="card glass intro" data-float="0.85">
         <h1 id="headline">Подиумы для <span>Chevrolet Niva</span></h1>
-        <p>Комплект на передние двери. Подходит также для Lada Niva Travel.</p>
+        <p>Комплект для передних дверей. Подходит и для Lada Niva&nbsp;Travel.</p>
         <div class="spec"><span>Ø 16–16,5 см</span><span>Чёрный термовинил</span></div>
       </article>
 
       <section class="view" id="view" aria-label="Фото подиумов">
         <div class="gallery-stage">
           <div class="gallery-panel gallery-panel-kit" id="photo-kit" role="tabpanel" aria-labelledby="tab-kit">
-            <img class="kit-photo" src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 520px) 86vw, (max-width: 880px) 520px, 44vw" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high" draggable="false">
-            <div class="kit-turn" role="slider" aria-label="Горизонтальный поворот комплекта" aria-valuemin="-45" aria-valuemax="45" aria-valuenow="0" tabindex="0" hidden></div>
+            <div class="kit-set">
+              <div class="kit-part kit-back">
+                <img class="kit-photo" src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 520px) 86vw, (max-width: 880px) 520px, 44vw" alt="Комплект подиумов Урал Подиум для Chevrolet Niva, наружная и внутренняя стороны" width="1440" height="737" fetchpriority="high" draggable="false">
+              </div>
+              <div class="kit-part kit-front" aria-hidden="true">
+                <img src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 520px) 86vw, (max-width: 880px) 520px, 44vw" alt="" width="1440" height="737" fetchpriority="high" draggable="false">
+              </div>
+            </div>
+            <div class="kit-turn" role="slider" aria-label="Горизонтальный поворот комплекта" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" tabindex="0" hidden></div>
             <button type="button" class="kit-playback" aria-label="Приостановить вращение" title="Приостановить вращение" hidden></button>
           </div>
           <div class="gallery-panel" id="photo-empty" role="tabpanel" aria-labelledby="tab-empty" hidden>
@@ -74,6 +82,12 @@
             <span aria-hidden="true"></span>
           </button>
         </div>
+        <noscript>
+          <div class="static-photos">
+            <a href="assets/gallery-empty.webp?v=8">На двери без динамика</a>
+            <a href="assets/gallery-speaker.webp?v=8">На двери с динамиком</a>
+          </div>
+        </noscript>
         <div class="gallery-tabs" role="tablist" aria-label="Фото комплекта и установки">
           <button type="button" class="gallery-tab" id="tab-kit" role="tab" aria-selected="true" aria-controls="photo-kit">
             <img src="assets/thumb-kit.webp?v=5" alt="" width="276" height="132">
@@ -93,9 +107,9 @@
       <section class="card glass quality" id="quality" aria-labelledby="quality-title" data-float="-0.7">
         <h2 id="quality-title">Качество<br> в деталях</h2>
         <ul>
-          <li>Плотный корпус уменьшает дребезжание</li>
-          <li>Крепёж закреплён в литом корпусе</li>
-          <li>Плотная посадка без зазоров</li>
+          <li>Корпус гасит вибрации</li>
+          <li>Крепёж встроен в корпус</li>
+          <li>Подиум плотно прилегает к двери</li>
         </ul>
       </section>
 
@@ -134,7 +148,10 @@
         <section class="panel media-panel catalog-media" data-media-viewer="Фото" aria-labelledby="kit-gallery-title">
           <h3 id="kit-gallery-title">Комплект и детали</h3>
           <a class="media-frame" href="assets/gallery-kit.webp" data-media-current aria-label="Увеличить изображение">
-            <img src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 880px) 90vw, 44vw" alt="Комплект подиумов с наружной и внутренней стороны" width="1440" height="737" loading="lazy" decoding="async">
+            <span class="media-window">
+              <img src="assets/gallery-kit.webp" srcset="assets/gallery-kit-720.webp 720w, assets/gallery-kit.webp 1440w" sizes="(max-width: 880px) 90vw, 44vw" alt="Комплект подиумов с наружной и внутренней стороны" width="1440" height="737" loading="lazy" decoding="async">
+              <span class="material-info" aria-hidden="true"><strong>Плотный полиуретан</strong><span>Устойчив к влаге и высоким температурам</span></span>
+            </span>
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
           <div class="media-controls" hidden>
@@ -145,14 +162,14 @@
           <ul class="media-index named-index" data-media-index role="list">
               <li><a href="assets/gallery-kit.webp" data-caption="Комплект подиумов с наружной и внутренней стороны" aria-label="Комплект подиумов с наружной и внутренней стороны" aria-current="true">Комплект</a></li>
               <li><a href="assets/niva-kit.webp" data-caption="Различия левого и правого подиумов" aria-label="Различия левого и правого подиумов">Левый и правый</a></li>
-              <li><a href="assets/kit-mounting.webp" data-caption="Внешняя и внутренняя стороны подиумов с креплениями" aria-label="Внешняя и внутренняя стороны подиумов с креплениями">Крепления</a></li>
+              <li><a href="assets/kit-mounting.webp" data-caption="Подиумы с креплением в четырёх точках на каждой двери" aria-label="Крепление подиумов к двери">Крепления</a></li>
               <li><a href="assets/kit-dimensions.webp" data-caption="Посадочный диаметр под динамик 16,5 см" aria-label="Посадочный диаметр под динамик 16,5 см">Размеры</a></li>
-              <li><a href="assets/kit-material.webp" data-caption="Полиуретановый корпус подиума" aria-label="Полиуретановый корпус подиума">Материал</a></li>
+              <li><a href="assets/kit-material.webp" data-caption="Корпус из плотного полиуретана, устойчивого к влаге и высоким температурам" aria-label="Корпус из плотного полиуретана">Материал</a></li>
             </ul>
         </section>
         <article class="panel product-details" id="niva-16">
           <h3>Chevrolet Niva и Lada Niva Travel</h3>
-          <p>Подиум закрепляется на металле двери в штатных точках. Он повторяет форму дверной карты, направляет динамик в салон и сохраняет дверной карман.</p>
+          <p>Подиум крепится к металлу двери в штатных точках. Он повторяет форму обшивки и направляет динамик в салон. Дверным карманом можно пользоваться как обычно.</p>
           <dl class="product-specs">
             <div><dt>Размер динамиков</dt><dd>16–16,5 см</dd></div>
             <div><dt>Материал корпуса</dt><dd>Полиуретан высокой плотности</dd></div>
@@ -173,12 +190,12 @@
       </div>
       <div class="benefits-layout">
         <ul class="benefits" role="list">
-          <li class="panel"><h3>Корпус из цельного литья</h3><p>Плотный полиуретан держит форму, а термовинил плотно прилегает к корпусу.</p></li>
-          <li class="panel"><h3>Рассчитаны на каждый день</h3><p>Материалы устойчивы к влаге и потёртостям и рассчитаны на сезонные перепады температуры.</p></li>
-          <li class="panel"><h3>Посадка без подрезки</h3><p>Форма повторяет контур дверной карты. Динамик подходящего размера встаёт плотно, без люфта.</p></li>
-          <li class="panel"><h3>Меньше дребезжания</h3><p>Плотный корпус и точное прилегание помогают уменьшить вибрации и дребезжание при басах.</p></li>
-          <li class="panel"><h3>Крепёж внутри корпуса</h3><p>Крепёж зафиксирован в отливке. Кромки обработаны для аккуратного прилегания к двери.</p></li>
-          <li class="panel"><h3>Для постоянной установки</h3><p>При штатной эксплуатации покрытие не требует регулярной подклейки, а крепления — переделки.</p></li>
+          <li class="panel"><h3>Цельнолитой корпус</h3><p>Корпус отливаем из плотного полиуретана. Он держит форму и служит прочной опорой для динамика.</p></li>
+          <li class="panel"><h3>Стойкость к влаге</h3><p>Покрытие устойчиво к влаге, потёртостям и перепадам температуры.</p></li>
+          <li class="panel"><h3>По форме двери</h3><p>Контур подиума повторяет изгибы обшивки. Динамик подходящего размера садится плотно, без люфта.</p></li>
+          <li class="panel"><h3>Меньше дребезжания</h3><p>Плотный корпус прилегает к двери и помогает гасить вибрации на низких частотах.</p></li>
+          <li class="panel"><h3>Встроенный крепёж</h3><p>У каждого подиума четыре точки крепления. Крепёж зафиксирован в литом корпусе.</p></li>
+          <li class="panel"><h3>Прочная отделка</h3><p>Вакуумная обтяжка помогает термовинилу плотно прилегать к корпусу без подклейки.</p></li>
         </ul>
         <figure class="panel benefit-figure">
           <img src="assets/niva-install-portrait.webp" alt="Динамик в подиуме на передней двери Нивы" width="900" height="1200" loading="lazy" decoding="async">
@@ -276,7 +293,7 @@
     <section class="content-section shell" id="production" aria-labelledby="production-title">
       <div class="section-heading">
         <h2 id="production-title">Собственное <span>производство</span></h2>
-        <p>Разработали литейную форму по геометрии дверных карт Chevrolet Niva и Lada Niva Travel. Выверенный контур помогает подиуму встать на место без подрезки и зазоров.</p>
+        <p>Для Chevrolet Niva и Lada Niva Travel мы разработали собственную литейную форму. Она повторяет рельеф дверной обшивки, чтобы подиум плотно прилегал к ней.</p>
       </div>
       <div class="production-layout">
         <section class="panel media-panel workshop-media" data-media-viewer="Фото" aria-labelledby="workshop-gallery-title">
@@ -299,7 +316,7 @@
         <div class="production-notes">
           <article class="panel">
             <h3>От отливки до отделки</h3>
-            <p>Отливаем корпус из полиуретана высокой плотности, обрабатываем края и следим за прилеганием термовинила.</p>
+            <p>Отливаем корпус из плотного полиуретана, обрабатываем края и обтягиваем подиум термовинилом.</p>
           </article>
           <article class="panel">
             <h3>Проверка перед отправкой</h3>
@@ -313,110 +330,113 @@
     <section class="content-section shell" id="reviews" aria-labelledby="reviews-title">
       <div class="review-layout">
         <div class="section-heading">
-          <h2 id="reviews-title">Отзывы покупателей <span>с Ozon</span></h2>
-          <p>Как подиумы встают на дверь и что покупатели заметили после установки.</p>
-          <figure class="review-quote">
+          <h2 id="reviews-title">Отзывы <span>покупателей</span></h2>
+          <p>Что подметили сами клиенты?</p>
+          <figure class="review-quote" aria-live="polite" aria-atomic="true">
             <blockquote>Брал на Тревел, встали как надо без доделок и переделок, смотрятся красиво, рекомендую.</blockquote>
-            <figcaption>Дмитрий К., <a href="assets/reviews/001.jpg">отзыв на Ozon</a></figcaption>
+            <figcaption>Дмитрий К.</figcaption>
           </figure>
+          <button type="button" class="next-review" hidden>Следующий отзыв <span aria-hidden="true">→</span></button>
         </div>
         <section class="panel media-panel review-media" data-media-viewer="Отзыв" aria-labelledby="review-gallery-title">
-          <h3 id="review-gallery-title">Отзывы на Ozon</h3>
-          <a class="media-frame" href="assets/reviews/001.jpg" data-media-current aria-label="Увеличить изображение">
-            <img src="assets/reviews/001.jpg" alt="Отзыв покупателя с Ozon, № 1" width="700" height="881" loading="lazy" decoding="async">
+          <h3 id="review-gallery-title">Отзывы и фотографии покупателей</h3>
+          <a class="media-frame" href="assets/reviews/001.jpg" data-media-current aria-label="Открыть отзыв целиком">
+            <span class="media-window">
+              <img src="assets/reviews/001.jpg" alt="Отзыв покупателя № 1" width="700" height="881" loading="lazy" decoding="async">
+            </span>
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
           <div class="media-controls" hidden>
-            <button type="button" class="round-control" data-media-step="-1" aria-label="Отзыв. Предыдущее изображение">←</button>
+            <button type="button" class="round-control" data-media-step="-1" aria-label="Предыдущий отзыв">←</button>
             <span class="media-status" role="status">Отзыв 1 из 83</span>
-            <button type="button" class="round-control" data-media-step="1" aria-label="Отзыв. Следующее изображение">→</button>
+            <button type="button" class="round-control" data-media-step="1" aria-label="Следующий отзыв">→</button>
           </div>
           <details class="media-index-details">
             <summary>Все 83 отзыва</summary>
             <ol class="media-index" data-media-index role="list">
-              <li><a href="assets/reviews/001.jpg" data-caption="Отзыв покупателя с Ozon, № 1" aria-label="Отзыв покупателя с Ozon, № 1" aria-current="true">1</a></li>
-              <li><a href="assets/reviews/002.jpg" data-caption="Отзыв покупателя с Ozon, № 2" aria-label="Отзыв покупателя с Ozon, № 2">2</a></li>
-              <li><a href="assets/reviews/003.jpg" data-caption="Отзыв покупателя с Ozon, № 3" aria-label="Отзыв покупателя с Ozon, № 3">3</a></li>
-              <li><a href="assets/reviews/004.jpg" data-caption="Отзыв покупателя с Ozon, № 4" aria-label="Отзыв покупателя с Ozon, № 4">4</a></li>
-              <li><a href="assets/reviews/005.jpg" data-caption="Отзыв покупателя с Ozon, № 5" aria-label="Отзыв покупателя с Ozon, № 5">5</a></li>
-              <li><a href="assets/reviews/006.jpg" data-caption="Отзыв покупателя с Ozon, № 6" aria-label="Отзыв покупателя с Ozon, № 6">6</a></li>
-              <li><a href="assets/reviews/007.jpg" data-caption="Отзыв покупателя с Ozon, № 7" aria-label="Отзыв покупателя с Ozon, № 7">7</a></li>
-              <li><a href="assets/reviews/008.jpg" data-caption="Отзыв покупателя с Ozon, № 8" aria-label="Отзыв покупателя с Ozon, № 8">8</a></li>
-              <li><a href="assets/reviews/009.jpg" data-caption="Отзыв покупателя с Ozon, № 9" aria-label="Отзыв покупателя с Ozon, № 9">9</a></li>
-              <li><a href="assets/reviews/010.jpg" data-caption="Отзыв покупателя с Ozon, № 10" aria-label="Отзыв покупателя с Ozon, № 10">10</a></li>
-              <li><a href="assets/reviews/011.jpg" data-caption="Отзыв покупателя с Ozon, № 11" aria-label="Отзыв покупателя с Ozon, № 11">11</a></li>
-              <li><a href="assets/reviews/012.jpg" data-caption="Отзыв покупателя с Ozon, № 12" aria-label="Отзыв покупателя с Ozon, № 12">12</a></li>
-              <li><a href="assets/reviews/013.jpg" data-caption="Отзыв покупателя с Ozon, № 13" aria-label="Отзыв покупателя с Ozon, № 13">13</a></li>
-              <li><a href="assets/reviews/014.jpg" data-caption="Отзыв покупателя с Ozon, № 14" aria-label="Отзыв покупателя с Ozon, № 14">14</a></li>
-              <li><a href="assets/reviews/015.jpg" data-caption="Отзыв покупателя с Ozon, № 15" aria-label="Отзыв покупателя с Ozon, № 15">15</a></li>
-              <li><a href="assets/reviews/016.jpg" data-caption="Отзыв покупателя с Ozon, № 16" aria-label="Отзыв покупателя с Ozon, № 16">16</a></li>
-              <li><a href="assets/reviews/017.jpg" data-caption="Отзыв покупателя с Ozon, № 17" aria-label="Отзыв покупателя с Ozon, № 17">17</a></li>
-              <li><a href="assets/reviews/018.jpg" data-caption="Отзыв покупателя с Ozon, № 18" aria-label="Отзыв покупателя с Ozon, № 18">18</a></li>
-              <li><a href="assets/reviews/019.jpg" data-caption="Отзыв покупателя с Ozon, № 19" aria-label="Отзыв покупателя с Ozon, № 19">19</a></li>
-              <li><a href="assets/reviews/020.jpg" data-caption="Отзыв покупателя с Ozon, № 20" aria-label="Отзыв покупателя с Ozon, № 20">20</a></li>
-              <li><a href="assets/reviews/021.jpg" data-caption="Отзыв покупателя с Ozon, № 21" aria-label="Отзыв покупателя с Ozon, № 21">21</a></li>
-              <li><a href="assets/reviews/022.jpg" data-caption="Отзыв покупателя с Ozon, № 22" aria-label="Отзыв покупателя с Ozon, № 22">22</a></li>
-              <li><a href="assets/reviews/023.jpg" data-caption="Отзыв покупателя с Ozon, № 23" aria-label="Отзыв покупателя с Ozon, № 23">23</a></li>
-              <li><a href="assets/reviews/024.jpg" data-caption="Отзыв покупателя с Ozon, № 24" aria-label="Отзыв покупателя с Ozon, № 24">24</a></li>
-              <li><a href="assets/reviews/025.jpg" data-caption="Отзыв покупателя с Ozon, № 25" aria-label="Отзыв покупателя с Ozon, № 25">25</a></li>
-              <li><a href="assets/reviews/026.jpg" data-caption="Отзыв покупателя с Ozon, № 26" aria-label="Отзыв покупателя с Ozon, № 26">26</a></li>
-              <li><a href="assets/reviews/027.jpg" data-caption="Отзыв покупателя с Ozon, № 27" aria-label="Отзыв покупателя с Ozon, № 27">27</a></li>
-              <li><a href="assets/reviews/028.jpg" data-caption="Отзыв покупателя с Ozon, № 28" aria-label="Отзыв покупателя с Ozon, № 28">28</a></li>
-              <li><a href="assets/reviews/029.jpg" data-caption="Отзыв покупателя с Ozon, № 29" aria-label="Отзыв покупателя с Ozon, № 29">29</a></li>
-              <li><a href="assets/reviews/030.jpg" data-caption="Отзыв покупателя с Ozon, № 30" aria-label="Отзыв покупателя с Ozon, № 30">30</a></li>
-              <li><a href="assets/reviews/031.jpg" data-caption="Отзыв покупателя с Ozon, № 31" aria-label="Отзыв покупателя с Ozon, № 31">31</a></li>
-              <li><a href="assets/reviews/032.jpg" data-caption="Отзыв покупателя с Ozon, № 32" aria-label="Отзыв покупателя с Ozon, № 32">32</a></li>
-              <li><a href="assets/reviews/033.jpg" data-caption="Отзыв покупателя с Ozon, № 33" aria-label="Отзыв покупателя с Ozon, № 33">33</a></li>
-              <li><a href="assets/reviews/034.jpg" data-caption="Отзыв покупателя с Ozon, № 34" aria-label="Отзыв покупателя с Ozon, № 34">34</a></li>
-              <li><a href="assets/reviews/035.jpg" data-caption="Отзыв покупателя с Ozon, № 35" aria-label="Отзыв покупателя с Ozon, № 35">35</a></li>
-              <li><a href="assets/reviews/036.jpg" data-caption="Отзыв покупателя с Ozon, № 36" aria-label="Отзыв покупателя с Ozon, № 36">36</a></li>
-              <li><a href="assets/reviews/037.jpg" data-caption="Отзыв покупателя с Ozon, № 37" aria-label="Отзыв покупателя с Ozon, № 37">37</a></li>
-              <li><a href="assets/reviews/038.jpg" data-caption="Отзыв покупателя с Ozon, № 38" aria-label="Отзыв покупателя с Ozon, № 38">38</a></li>
-              <li><a href="assets/reviews/039.jpg" data-caption="Отзыв покупателя с Ozon, № 39" aria-label="Отзыв покупателя с Ozon, № 39">39</a></li>
-              <li><a href="assets/reviews/040.jpg" data-caption="Отзыв покупателя с Ozon, № 40" aria-label="Отзыв покупателя с Ozon, № 40">40</a></li>
-              <li><a href="assets/reviews/041.jpg" data-caption="Отзыв покупателя с Ozon, № 41" aria-label="Отзыв покупателя с Ozon, № 41">41</a></li>
-              <li><a href="assets/reviews/042.jpg" data-caption="Отзыв покупателя с Ozon, № 42" aria-label="Отзыв покупателя с Ozon, № 42">42</a></li>
-              <li><a href="assets/reviews/043.jpg" data-caption="Отзыв покупателя с Ozon, № 43" aria-label="Отзыв покупателя с Ozon, № 43">43</a></li>
-              <li><a href="assets/reviews/044.jpg" data-caption="Отзыв покупателя с Ozon, № 44" aria-label="Отзыв покупателя с Ozon, № 44">44</a></li>
-              <li><a href="assets/reviews/045.jpg" data-caption="Отзыв покупателя с Ozon, № 45" aria-label="Отзыв покупателя с Ozon, № 45">45</a></li>
-              <li><a href="assets/reviews/046.jpg" data-caption="Отзыв покупателя с Ozon, № 46" aria-label="Отзыв покупателя с Ozon, № 46">46</a></li>
-              <li><a href="assets/reviews/047.jpg" data-caption="Отзыв покупателя с Ozon, № 47" aria-label="Отзыв покупателя с Ozon, № 47">47</a></li>
-              <li><a href="assets/reviews/048.jpg" data-caption="Отзыв покупателя с Ozon, № 48" aria-label="Отзыв покупателя с Ozon, № 48">48</a></li>
-              <li><a href="assets/reviews/049.jpg" data-caption="Отзыв покупателя с Ozon, № 49" aria-label="Отзыв покупателя с Ozon, № 49">49</a></li>
-              <li><a href="assets/reviews/050.jpg" data-caption="Отзыв покупателя с Ozon, № 50" aria-label="Отзыв покупателя с Ozon, № 50">50</a></li>
-              <li><a href="assets/reviews/051.jpg" data-caption="Отзыв покупателя с Ozon, № 51" aria-label="Отзыв покупателя с Ozon, № 51">51</a></li>
-              <li><a href="assets/reviews/052.jpg" data-caption="Отзыв покупателя с Ozon, № 52" aria-label="Отзыв покупателя с Ozon, № 52">52</a></li>
-              <li><a href="assets/reviews/053.jpg" data-caption="Отзыв покупателя с Ozon, № 53" aria-label="Отзыв покупателя с Ozon, № 53">53</a></li>
-              <li><a href="assets/reviews/054.jpg" data-caption="Отзыв покупателя с Ozon, № 54" aria-label="Отзыв покупателя с Ozon, № 54">54</a></li>
-              <li><a href="assets/reviews/055.jpg" data-caption="Отзыв покупателя с Ozon, № 55" aria-label="Отзыв покупателя с Ozon, № 55">55</a></li>
-              <li><a href="assets/reviews/056.jpg" data-caption="Отзыв покупателя с Ozon, № 56" aria-label="Отзыв покупателя с Ozon, № 56">56</a></li>
-              <li><a href="assets/reviews/057.jpg" data-caption="Отзыв покупателя с Ozon, № 57" aria-label="Отзыв покупателя с Ozon, № 57">57</a></li>
-              <li><a href="assets/reviews/058.jpg" data-caption="Отзыв покупателя с Ozon, № 58" aria-label="Отзыв покупателя с Ozon, № 58">58</a></li>
-              <li><a href="assets/reviews/060.jpg" data-caption="Отзыв покупателя с Ozon, № 59" aria-label="Отзыв покупателя с Ozon, № 59">59</a></li>
-              <li><a href="assets/reviews/061.jpg" data-caption="Отзыв покупателя с Ozon, № 60" aria-label="Отзыв покупателя с Ozon, № 60">60</a></li>
-              <li><a href="assets/reviews/062.jpg" data-caption="Отзыв покупателя с Ozon, № 61" aria-label="Отзыв покупателя с Ozon, № 61">61</a></li>
-              <li><a href="assets/reviews/063.jpg" data-caption="Отзыв покупателя с Ozon, № 62" aria-label="Отзыв покупателя с Ozon, № 62">62</a></li>
-              <li><a href="assets/reviews/064.jpg" data-caption="Отзыв покупателя с Ozon, № 63" aria-label="Отзыв покупателя с Ozon, № 63">63</a></li>
-              <li><a href="assets/reviews/065.jpg" data-caption="Отзыв покупателя с Ozon, № 64" aria-label="Отзыв покупателя с Ozon, № 64">64</a></li>
-              <li><a href="assets/reviews/066.jpg" data-caption="Отзыв покупателя с Ozon, № 65" aria-label="Отзыв покупателя с Ozon, № 65">65</a></li>
-              <li><a href="assets/reviews/067.jpg" data-caption="Отзыв покупателя с Ozon, № 66" aria-label="Отзыв покупателя с Ozon, № 66">66</a></li>
-              <li><a href="assets/reviews/068.jpg" data-caption="Отзыв покупателя с Ozon, № 67" aria-label="Отзыв покупателя с Ozon, № 67">67</a></li>
-              <li><a href="assets/reviews/069.jpg" data-caption="Отзыв покупателя с Ozon, № 68" aria-label="Отзыв покупателя с Ozon, № 68">68</a></li>
-              <li><a href="assets/reviews/070.jpg" data-caption="Отзыв покупателя с Ozon, № 69" aria-label="Отзыв покупателя с Ozon, № 69">69</a></li>
-              <li><a href="assets/reviews/071.jpg" data-caption="Отзыв покупателя с Ozon, № 70" aria-label="Отзыв покупателя с Ozon, № 70">70</a></li>
-              <li><a href="assets/reviews/072.jpg" data-caption="Отзыв покупателя с Ozon, № 71" aria-label="Отзыв покупателя с Ozon, № 71">71</a></li>
-              <li><a href="assets/reviews/073.jpg" data-caption="Отзыв покупателя с Ozon, № 72" aria-label="Отзыв покупателя с Ozon, № 72">72</a></li>
-              <li><a href="assets/reviews/074.jpg" data-caption="Отзыв покупателя с Ozon, № 73" aria-label="Отзыв покупателя с Ozon, № 73">73</a></li>
-              <li><a href="assets/reviews/075.jpg" data-caption="Отзыв покупателя с Ozon, № 74" aria-label="Отзыв покупателя с Ozon, № 74">74</a></li>
-              <li><a href="assets/reviews/076.jpg" data-caption="Отзыв покупателя с Ozon, № 75" aria-label="Отзыв покупателя с Ozon, № 75">75</a></li>
-              <li><a href="assets/reviews/077.jpg" data-caption="Отзыв покупателя с Ozon, № 76" aria-label="Отзыв покупателя с Ozon, № 76">76</a></li>
-              <li><a href="assets/reviews/078.jpg" data-caption="Отзыв покупателя с Ozon, № 77" aria-label="Отзыв покупателя с Ozon, № 77">77</a></li>
-              <li><a href="assets/reviews/079.jpg" data-caption="Отзыв покупателя с Ozon, № 78" aria-label="Отзыв покупателя с Ozon, № 78">78</a></li>
-              <li><a href="assets/reviews/080.jpg" data-caption="Отзыв покупателя с Ozon, № 79" aria-label="Отзыв покупателя с Ozon, № 79">79</a></li>
-              <li><a href="assets/reviews/081.jpg" data-caption="Отзыв покупателя с Ozon, № 80" aria-label="Отзыв покупателя с Ozon, № 80">80</a></li>
-              <li><a href="assets/reviews/082.jpg" data-caption="Отзыв покупателя с Ozon, № 81" aria-label="Отзыв покупателя с Ozon, № 81">81</a></li>
-              <li><a href="assets/reviews/083.jpg" data-caption="Отзыв покупателя с Ozon, № 82" aria-label="Отзыв покупателя с Ozon, № 82">82</a></li>
-              <li><a href="assets/reviews/084.jpg" data-caption="Отзыв покупателя с Ozon, № 83" aria-label="Отзыв покупателя с Ozon, № 83">83</a></li>
+              <li><a href="assets/reviews/001.jpg" data-author="Дмитрий К." data-quote="Брал на Тревел, встали как надо без доделок и переделок, смотрятся красиво, рекомендую." aria-label="Отзыв № 1. Дмитрий К." aria-current="true">1</a></li>
+              <li><a href="assets/reviews/002.jpg" data-author="Александр" data-quote="…материал плотный, простая установка…" aria-label="Отзыв № 2. Александр">2</a></li>
+              <li><a href="assets/reviews/003.jpg" data-author="Виктор О." data-quote="Самые четкие подиумы 👍" aria-label="Отзыв № 3. Виктор О.">3</a></li>
+              <li><a href="assets/reviews/004.jpg" data-author="Евгений Н." data-quote="Подиумы отличного качества, легкие и прочные…" aria-label="Отзыв № 4. Евгений Н.">4</a></li>
+              <li><a href="assets/reviews/005.jpg" data-author="Заяц А." data-quote="…чтобы стали идеально пришлось кривую карту дверную канцелярским ножом подрезать…" aria-label="Отзыв № 5. Заяц А.">5</a></li>
+              <li><a href="assets/reviews/006.jpg" data-author="Михаил К." data-quote="…смотрятся как родные, сели плотно, по зазорам идеально, ничего не вибрирует…" aria-label="Отзыв № 6. Михаил К.">6</a></li>
+              <li><a href="assets/reviews/007.jpg" data-author="Александр П." data-quote="Все подошло хорошо, без доработок, сверлений и подпиливаний!" aria-label="Отзыв № 7. Александр П.">7</a></li>
+              <li><a href="assets/reviews/008.jpg" data-author="WaleZ" data-quote="Подиумы очень хороши, зазоры между картой и подиумом минимальны или отсутствуют." aria-label="Отзыв № 8. WaleZ">8</a></li>
+              <li><a href="assets/reviews/009.jpg" data-author="Ренат Ш." data-quote="Выглядят и по качеству исполнения просто бомба, мне кажется завод даже похуже будет!" aria-label="Отзыв № 9. Ренат Ш.">9</a></li>
+              <li><a href="assets/reviews/010.jpg" data-author="Александр Х." data-quote="…саморезы от штатных карманов коротковаты, необходимо приобрести подлиннее." aria-label="Отзыв № 10. Александр Х.">10</a></li>
+              <li><a href="assets/reviews/011.jpg" data-author="Елена Б." data-quote="Подошло все по стандартным заводским местам, подгонка не требуется." aria-label="Отзыв № 11. Елена Б.">11</a></li>
+              <li><a href="assets/reviews/012.jpg" data-author="Николай Б." data-quote="Зачётные подиумы. Встали как там были." aria-label="Отзыв № 12. Николай Б.">12</a></li>
+              <li><a href="assets/reviews/013.jpg" data-author="Виталий К." data-quote="В комплекте инструкция и набор всего необходимого для монтажа. Подошло идеально" aria-label="Отзыв № 13. Виталий К.">13</a></li>
+              <li><a href="assets/reviews/014.jpg" data-author="Виктор П." data-quote="Качество исполнения на высшем уровне!" aria-label="Отзыв № 14. Виктор П.">14</a></li>
+              <li><a href="assets/reviews/015.jpg" data-author="Покупатель" data-quote="Идеально подошли, бардачок открывается. Они того стоят" aria-label="Отзыв № 15. Покупатель">15</a></li>
+              <li><a href="assets/reviews/016.jpg" data-author="Эльдар Г." data-quote="Классные подиумы!" aria-label="Отзыв № 16. Эльдар Г.">16</a></li>
+              <li><a href="assets/reviews/017.jpg" data-author="Роман Ш." data-quote="Просто шикарные подиумы, встали как родные, очень рекомендую!!!" aria-label="Отзыв № 17. Роман Ш.">17</a></li>
+              <li><a href="assets/reviews/018.jpg" data-author="Антон Я." data-quote="Подиумы встали хорошо. Крепил только по заводским местам, меня устроило. Качество хорошее." aria-label="Отзыв № 18. Антон Я.">18</a></li>
+              <li><a href="assets/reviews/019.jpg" data-author="Светлана П." data-quote="отличные подиумы. на ниву тревел стали хорошо." aria-label="Отзыв № 19. Светлана П.">19</a></li>
+              <li><a href="assets/reviews/020.jpg" data-author="Павел С." data-quote="все отлично, без зазоров и косяков, сидят подиумы идеально, тревел 21год" aria-label="Отзыв № 20. Павел С.">20</a></li>
+              <li><a href="assets/reviews/021.jpg" data-author="Раис Х." data-quote="Мужики делают вещи, спасибо что даёте качество👍" aria-label="Отзыв № 21. Раис Х.">21</a></li>
+              <li><a href="assets/reviews/022.jpg" data-author="Михаил К." data-quote="Подиумы обалденные очень хорошего качества" aria-label="Отзыв № 22. Михаил К.">22</a></li>
+              <li><a href="assets/reviews/023.jpg" data-author="Сергей Ш." data-quote="установил на карты огонь." aria-label="Отзыв № 23. Сергей Ш.">23</a></li>
+              <li><a href="assets/reviews/024.jpg" data-author="Антон И." data-quote="Отличные подиумы, супер" aria-label="Отзыв № 24. Антон И.">24</a></li>
+              <li><a href="assets/reviews/025.jpg" data-author="Евгений Л." data-quote="отличные подиумы" aria-label="Отзыв № 25. Евгений Л.">25</a></li>
+              <li><a href="assets/reviews/026.jpg" data-author="Александр П." data-quote="Все чётко." aria-label="Отзыв № 26. Александр П.">26</a></li>
+              <li><a href="assets/reviews/027.jpg" data-author="Михаил М." data-quote="все четко" aria-label="Отзыв № 27. Михаил М.">27</a></li>
+              <li><a href="assets/reviews/028.jpg" data-author="Дмитрий Г." data-quote="товар отличный. качество на высоте." aria-label="Отзыв № 28. Дмитрий Г.">28</a></li>
+              <li><a href="assets/reviews/029.jpg" data-author="Роман Т." data-quote="Распечатав качественную упаковку понял, что не ошибся. Достойное качество изготовления." aria-label="Отзыв № 29. Роман Т.">29</a></li>
+              <li><a href="assets/reviews/030.jpg" data-author="Максим П." data-quote="Дополнительно подиумы не крепил, и так держится очень крепко." aria-label="Отзыв № 30. Максим П.">30</a></li>
+              <li><a href="assets/reviews/031.jpg" data-author="Ромакин Р." data-quote="Хорошие подиумы. Встали на дорестайл идеально. Зазоров нет. Смотрятся по заводскому." aria-label="Отзыв № 31. Ромакин Р.">31</a></li>
+              <li><a href="assets/reviews/032.jpg" data-author="Константин С." data-quote="Размеры карманов как заводские. Звучание акустики стало лучше, чем с фанерными подиумами." aria-label="Отзыв № 32. Константин С.">32</a></li>
+              <li><a href="assets/reviews/033.jpg" data-author="Павел Д." data-quote="Прекрасные подиумы, стоят каждого рубля." aria-label="Отзыв № 33. Павел Д.">33</a></li>
+              <li><a href="assets/reviews/034.jpg" data-author="Байков В." data-quote="…16,5 см динамик до конца не садится. 2-3 мм придётся допиливать" aria-label="Отзыв № 34. Байков В.">34</a></li>
+              <li><a href="assets/reviews/035.jpg" data-author="Игорь К." data-quote="Стояли такие на Ниве Шевроле, сейчас взял снова уже на Тревер." aria-label="Отзыв № 35. Игорь К.">35</a></li>
+              <li><a href="assets/reviews/036.jpg" data-author="Вадим А." data-quote="Поставил, встал на штатные места, дополнительно закрепил по желанию." aria-label="Отзыв № 36. Вадим А.">36</a></li>
+              <li><a href="assets/reviews/037.jpg" data-author="Ольга Ч." data-quote="…установка в штатное место без каких либо проблем, качество замечательное!" aria-label="Отзыв № 37. Ольга Ч.">37</a></li>
+              <li><a href="assets/reviews/038.jpg" data-author="Дмитрий В." data-quote="Если цена не смущает, то берите, не пожалеете." aria-label="Отзыв № 38. Дмитрий В.">38</a></li>
+              <li><a href="assets/reviews/039.jpg" data-author="Иван С." data-quote="…закрутил на 3 штатных самореза, и 1 шпильку, держится всё крепко" aria-label="Отзыв № 39. Иван С.">39</a></li>
+              <li><a href="assets/reviews/040.jpg" data-author="Равиль Х." data-quote="Из всех что удалось посмотреть эти подиумы действительно самые лучшие! Дороговато конечно, но выбора нет" aria-label="Отзыв № 40. Равиль Х.">40</a></li>
+              <li><a href="assets/reviews/041.jpg" data-author="Дмитрий С." data-quote="Внешний вид стал намного лучше. Ну и динамики спокойно встали нужного размера" aria-label="Отзыв № 41. Дмитрий С.">41</a></li>
+              <li><a href="assets/reviews/042.jpg" data-author="Иван В." data-quote="Товар хороший, но всё впечатление портит перенос времени доставки, три раза переносили" aria-label="Отзыв № 42. Иван В.">42</a></li>
+              <li><a href="assets/reviews/043.jpg" data-author="Михаил Ш." data-quote="Заезжал в студию автозвука. Сказали, что впервые видят нормальные подиумы…" aria-label="Отзыв № 43. Михаил Ш.">43</a></li>
+              <li><a href="assets/reviews/044.jpg" data-author="Сергей Ф." data-quote="всё подошло, продавцу спасибо, всё классно упаковал. хорошие подиумы." aria-label="Отзыв № 44. Сергей Ф.">44</a></li>
+              <li><a href="assets/reviews/045.jpg" data-author="Ильдус М." data-quote="дорого. но как заводские четко подошли. и качество исполнения четкое" aria-label="Отзыв № 45. Ильдус М.">45</a></li>
+              <li><a href="assets/reviews/046.jpg" data-author="Сергей Г." data-quote="Подошли как заводские, без щелей. Установка простая. Вполне доволен" aria-label="Отзыв № 46. Сергей Г.">46</a></li>
+              <li><a href="assets/reviews/047.jpg" data-author="Александр А." data-quote="лучшие подиумы что я видел встали на заводские места как родные" aria-label="Отзыв № 47. Александр А.">47</a></li>
+              <li><a href="assets/reviews/048.jpg" data-author="Василий" data-quote="Всё отлично, изготовлены лучше заводских, встают как родные!" aria-label="Отзыв № 48. Василий">48</a></li>
+              <li><a href="assets/reviews/049.jpg" data-author="Евген" data-quote="Встали как родные. Материал и качество изготовления огонь🔥!" aria-label="Отзыв № 49. Евген">49</a></li>
+              <li><a href="assets/reviews/050.jpg" data-author="Tolik Demchuk" data-quote="дороговато но оно того стоит упаковка и сами подиумы 🔥…" aria-label="Отзыв № 50. Tolik Demchuk">50</a></li>
+              <li><a href="assets/reviews/051.jpg" data-author="Андрей Б." data-quote="Хорошее качество, долгая доставка из за этого снял звезду" aria-label="Отзыв № 51. Андрей Б.">51</a></li>
+              <li><a href="assets/reviews/052.jpg" data-author="В" data-quote="качество супер, прочные, твёрдые, на двери как родные" aria-label="Отзыв № 52. В">52</a></li>
+              <li><a href="assets/reviews/053.jpg" data-author="Владислав К." data-quote="Подиумы чёткие. Встали без проблем зазоры минимальны" aria-label="Отзыв № 53. Владислав К.">53</a></li>
+              <li><a href="assets/reviews/054.jpg" data-author="Вячеслав С." data-quote="Сделаны и выглядят отлично, упаковка достойная." aria-label="Отзыв № 54. Вячеслав С.">54</a></li>
+              <li><a href="assets/reviews/055.jpg" data-author="Саша И." data-quote="подиумы хорошие. Звезду снял за долгую доставку" aria-label="Отзыв № 55. Саша И.">55</a></li>
+              <li><a href="assets/reviews/056.jpg" data-author="Денис О." data-quote="Шикарные подиумы, слов нет, одни эмоции" aria-label="Отзыв № 56. Денис О.">56</a></li>
+              <li><a href="assets/reviews/057.jpg" data-author="Олег А." data-quote="ещё неустанавливал но качество бомба молодцы" aria-label="Отзыв № 57. Олег А.">57</a></li>
+              <li><a href="assets/reviews/058.jpg" data-author="Евгений Г." data-quote="Лучшее что есть на рынке для нива тревел." aria-label="Отзыв № 58. Евгений Г.">58</a></li>
+              <li><a href="assets/reviews/060.jpg" data-author="Виктория" data-quote="Всё отлично. В машину стал как там и был." aria-label="Отзыв № 59. Виктория">59</a></li>
+              <li><a href="assets/reviews/061.jpg" data-author="Владимир Б." data-quote="Отличный товар!!! Все встало отлично!!!" aria-label="Отзыв № 60. Владимир Б.">60</a></li>
+              <li><a href="assets/reviews/062.jpg" data-author="Пётр Ф." data-quote="встали как родные берите не пожалеете" aria-label="Отзыв № 61. Пётр Ф.">61</a></li>
+              <li><a href="assets/reviews/063.jpg" data-author="Андрей М." data-quote="Подошли как родные, отличное качество" aria-label="Отзыв № 62. Андрей М.">62</a></li>
+              <li><a href="assets/reviews/064.jpg" data-author="Дмитрий А." data-quote="Сделано здорово! Выглядит на все 100%" aria-label="Отзыв № 63. Дмитрий А.">63</a></li>
+              <li><a href="assets/reviews/065.jpg" data-author="Евгений К." data-quote="Товар впечатлил ещё не устанавливал!" aria-label="Отзыв № 64. Евгений К.">64</a></li>
+              <li><a href="assets/reviews/066.jpg" data-author="Николай М." data-quote="Идеально подошло. Спасибо за товар." aria-label="Отзыв № 65. Николай М.">65</a></li>
+              <li><a href="assets/reviews/067.jpg" data-author="Сергей К." data-quote="Встали лучше родных. Цена оправдана" aria-label="Отзыв № 66. Сергей К.">66</a></li>
+              <li><a href="assets/reviews/068.jpg" data-author="Виталий М." data-quote="супер стоит своих денег. Советую!!!" aria-label="Отзыв № 67. Виталий М.">67</a></li>
+              <li><a href="assets/reviews/069.jpg" data-author="Алексей Б." data-quote="Суперские вообще рекомендую всем" aria-label="Отзыв № 68. Алексей Б.">68</a></li>
+              <li><a href="assets/reviews/070.jpg" data-author="Сергей Х." data-quote="отличные, подошли без доработак" aria-label="Отзыв № 69. Сергей Х.">69</a></li>
+              <li><a href="assets/reviews/071.jpg" data-author="Александр Х." data-quote="На вид - шедевр! Еще не ставил!" aria-label="Отзыв № 70. Александр Х.">70</a></li>
+              <li><a href="assets/reviews/072.jpg" data-author="Сергей Д." data-quote="очень качественно все сделано." aria-label="Отзыв № 71. Сергей Д.">71</a></li>
+              <li><a href="assets/reviews/073.jpg" data-author="Александр Ч." data-quote="качество на высоте. Спасибо" aria-label="Отзыв № 72. Александр Ч.">72</a></li>
+              <li><a href="assets/reviews/074.jpg" data-author="Александр Г." data-quote="Однозначно звук стал лучше." aria-label="Отзыв № 73. Александр Г.">73</a></li>
+              <li><a href="assets/reviews/075.jpg" data-author="Артём К." data-quote="Подходит без плдгонки" aria-label="Отзыв № 74. Артём К.">74</a></li>
+              <li><a href="assets/reviews/076.jpg" data-author="Алексей К." data-quote="Качество, ВО 👍👍💪" aria-label="Отзыв № 75. Алексей К.">75</a></li>
+              <li><a href="assets/reviews/077.jpg" data-author="Евгений Г." data-quote="Отличное изделие." aria-label="Отзыв № 76. Евгений Г.">76</a></li>
+              <li><a href="assets/reviews/078.jpg" data-author="Дилара Г." data-quote="хорошо смотрится" aria-label="Отзыв № 77. Дилара Г.">77</a></li>
+              <li><a href="assets/reviews/079.jpg" data-author="Покупатель" data-quote="Слишком дорого" aria-label="Отзыв № 78. Покупатель">78</a></li>
+              <li><a href="assets/reviews/080.jpg" data-author="Анатолий П." data-quote="Всё подошло!!!" aria-label="Отзыв № 79. Анатолий П.">79</a></li>
+              <li><a href="assets/reviews/081.jpg" data-author="Покупатель" data-quote="Топ подиумы 👍" aria-label="Отзыв № 80. Покупатель">80</a></li>
+              <li><a href="assets/reviews/082.jpg" data-author="Максим З." data-quote="Отличные" aria-label="Отзыв № 81. Максим З.">81</a></li>
+              <li><a href="assets/reviews/083.jpg" data-author="Дмитрий Ш." data-quote="Огонь!" aria-label="Отзыв № 82. Дмитрий Ш.">82</a></li>
+              <li><a href="assets/reviews/084.jpg" data-author="Александр Т." data-quote="+++++" aria-label="Отзыв № 83. Александр Т.">83</a></li>
             </ol>
           </details>
         </section>
@@ -426,16 +446,15 @@
     <section class="content-section shell" id="faq" aria-labelledby="faq-title">
       <div class="section-heading"><h2 id="faq-title">Частые <span>вопросы</span></h2></div>
       <div class="faq-list">
-        <details class="panel"><summary>Какие динамики подходят?</summary><p>Подиумы рассчитаны на динамики 16–16,5 см. Перед покупкой сопоставьте посадочные размеры и глубину выбранного динамика.</p></details>
-        <details class="panel"><summary>Подходит ли комплект для Niva Legend?</summary><p>Комплект рассчитан на Chevrolet Niva и Lada Niva Travel. Совместимость с Niva Legend и Niva Urban для этого комплекта не заявлена.</p></details>
-        <details class="panel"><summary>Сколько подиумов в комплекте?</summary><p>Два подиума для передних дверей, левый и правый. Крепёж и инструкция входят в комплект.</p></details>
+        <details class="panel"><summary>Какие динамики подходят?</summary><p>Подиумы рассчитаны на динамики 16–16,5&nbsp;см.</p></details>
+        <details class="panel"><summary>Сколько подиумов в комплекте?</summary><p>Два. Один для левой передней двери, второй для правой. Крепёж и инструкция входят в комплект.</p></details>
         <details class="panel"><summary>Можно ли установить самостоятельно?</summary><p>Да, в коробке есть инструкция. Для крепления верхней шпильки М6 потребуется доступ к внутренней части двери. Установку можно поручить сервису автозвука.</p></details>
       </div>
     </section>
 
     <div class="checkout shell" id="buy-details">
       <section class="panel checkout-panel" aria-labelledby="buy-title">
-        <div><h2 id="buy-title">Заказать комплект</h2><p>Подходит для Chevrolet Niva и Lada Niva Travel.</p></div>
+        <div><h2 id="buy-title">Заказать комплект</h2><p>Для передних дверей Chevrolet Niva и Lada Niva Travel.</p></div>
         <div class="product-order">
           <p><strong>13&#8239;000 ₽</strong> <span>за комплект</span></p>
           <a class="shop-button" href="https://t.me/isaev_vc?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%20%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D0%BE%D0%B2%20Ural%20Podium%20%D0%B7%D0%B0%2013%20000%20%E2%82%BD." target="_blank" rel="noopener">Написать в Telegram <span aria-hidden="true">↗</span></a>
