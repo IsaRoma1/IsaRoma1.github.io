@@ -1,0 +1,106 @@
+{
+  "agent": [
+    "ГК ФСК и Cloud.ru. Платформа «Камертон»",
+    "https://cloud.ru/cases/fsk"
+  ],
+  "land": [
+    "Autodesk. Опыт бюро Baker Barrios",
+    "https://www.autodesk.com/customer-stories/baker-barrios-architects-makes-dramatic-business-gains-with-forma-story"
+  ],
+  "checks": [
+    "Autodesk. Проверка пересечений в Navisworks",
+    "https://help.autodesk.com/cloudhelp/2027/ENU/Navisworks-Clash-Detective/files/GUID-B13377D4-8AFA-4E95-8435-C6DC4DF26AF4.htm"
+  ],
+  "a": [
+    "Digital Developer. «Аксиома» и ЭДДИ",
+    "https://digitaldeveloper.ru/cases/aksioma-uskorila-podgotovku-otchyotov-v"
+  ],
+  "pilot": [
+    "CNews. Пилот группы «Самолёт», 12.03.2025",
+    "https://www.cnews.ru/news/line/2025-03-12_samolet_realizoval_pilotnyj"
+  ],
+  "doc": [
+    "red_mad_robot. Два помощника для ФСК",
+    "https://redmadrobot.ru/projects/ai-platforma-dlya-developera-fsk"
+  ],
+  "camera": [
+    "Digital Developer. QMonitoring в «Бруснике»",
+    "https://digitaldeveloper.ru/cases/qmonitoring-viyavil-bolee-8000-narusheni"
+  ],
+  "wall": [
+    "Buildots. Проект MBN в Берлине",
+    "https://buildots.com/case-studies/mbn-partners-with-buildots/"
+  ],
+  "ncc": [
+    "Buildots. Опыт NCC в Финляндии",
+    "https://buildots.com/case-studies/ncc-partners-with-buildots/"
+  ],
+  "ad": [
+    "Яндекс. Тест Level и MediaGuru весной 2024 года",
+    "https://b2b.yandex.ru/adv/solutions/cases/edinaya-perfomans-kampaniya-kejs-level"
+  ],
+  "tour": [
+    "СберПро. 3D-платформа ГК «Точно» и «Авалин»",
+    "https://sber.pro/cases/tsifrovaya-kopiya-zhk-kak-v-developerskoi-kompanii-tochno-vnedrili-interaktivnuyu-3dplatformu/"
+  ],
+  "tg": [
+    "Oxem. Бот А101 для брокеров",
+    "https://oxem.ru/cases/a101/"
+  ],
+  "wa": [
+    "Infobip и Hagens. HM Engenharia, Бразилия",
+    "https://www.infobip.com/pt/cliente/hm-engenharia"
+  ],
+  "stage": [
+    "OpenAI. Виртуальная меблировка Heimstaden",
+    "https://openai.com/index/heimstaden/"
+  ],
+  "calls": [
+    "Сбер2В. ГК «Точно», 13.11.2026",
+    "https://sber2b.ru/cases/tochno"
+  ],
+  "brus": [
+    "MACRO и imot.io. «Брусника», 30.11.2026",
+    "https://macrodigital.ru/news/view/kak_brusnika_sokratila_vremja_na_kontrol_kachestva_zvonkov_na_70.html"
+  ],
+  "pr": [
+    "Profitbase. Управление ценами на квартиры",
+    "https://promo.profitbase.ru/cases/dns"
+  ],
+  "prdate": [
+    "ComNews, 09.04.2024. Время на пересмотр прайса",
+    "https://www.comnews.ru/digital-economy/content/232582/2024-04-09/2024-w15/1012/dns-development-avtomatiziroval-cenoobrazovanie"
+  ],
+  "macro": [
+    "MACRO. Правила анализа броней и остатков",
+    "https://docs.macrodigital.ru/docs/186/funktsional-modulya-dinamicheskogo-tsenoobrazovaniya"
+  ],
+  "bim": [
+    "BIMPRO. Аудит жилого комплекса площадью 60 000 м²",
+    "https://bimpro.ru/jk_gg_bim"
+  ],
+  "green": [
+    "КОРТРОС. Опрос 1 500 жителей о благоустройстве",
+    "https://perm.kortros.ru/news/892"
+  ],
+  "rr": [
+    "СоюзСпецТранс. Аренда гусеничного экскаватора на 20 тонн",
+    "https://sst-nt.ru/arenda-tekhniki/exavatori"
+  ],
+  "crane": [
+    "Авангард. Ставка за смену 16-тонного автокрана в Екатеринбурге",
+    "https://avangardgroup66.ru/arenda-krana/"
+  ],
+  "wage": [
+    "JService. Ставки на услуги монтажника в Екатеринбурге",
+    "https://ekaterinburg.jservice.su/speciality/stroitelstvo/montazhnik/"
+  ],
+  "mort": [
+    "Информация Минфина от 24.09.2026. Условия программы с 1 октября",
+    "https://www.consultant.ru/law/hotdocs/95745.html"
+  ],
+  "newp": [
+    "Strategy Partners. Динамические цены на остаток квартир",
+    "https://strategy.ru/cases/-dostupnoe-zhile-dlya-vsekh-kak-lozung-stal-problemoy-dlya-zastroyschika-148/"
+  ]
+}
