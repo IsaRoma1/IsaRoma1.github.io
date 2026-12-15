@@ -19,6 +19,7 @@ const partnershipList = document.querySelector('#partnership-list');
 const profileCounter = document.querySelector('#profile-counter');
 const profileStatus = document.querySelector('#profile-status');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const compactLayout = matchMedia('(max-width: 760px)');
 
 const total = speakers.length;
 const pending = speakers.filter(speaker => speaker.pending).length;
@@ -109,7 +110,7 @@ function railPoint(angle) {
 function sizeStage() {
   ({ width, height } = stage.getBoundingClientRect());
   if (!width || !height) return;
-  compact = width <= 760;
+  compact = compactLayout.matches;
   railY = clamp(height * .11, 31, 68);
   rise = railY * .92;
   const cardHeight = Math.min(height - railY - 39, width * .86, 459);
@@ -120,7 +121,6 @@ function sizeStage() {
 
   stage.style.setProperty('--card-w', `${cardWidth}px`);
   stage.style.setProperty('--card-h', `${cardHeight}px`);
-  stage.style.setProperty('--marker-y', `${railY - 16}px`);
   if (paint) {
     const dpr = Math.min(devicePixelRatio, 2);
     rail.width = Math.round(width * dpr);
@@ -135,12 +135,12 @@ function drawRail() {
   paint.clearRect(0, 0, width, height);
   const samples = 144;
   const brass = paint.createLinearGradient(0, 0, width, 0);
-  brass.addColorStop(0, '#946238');
-  brass.addColorStop(.2, '#c19a62');
-  brass.addColorStop(.46, '#e3c18d');
-  brass.addColorStop(.58, '#d6ae77');
-  brass.addColorStop(.82, '#b48a56');
-  brass.addColorStop(1, '#946238');
+  brass.addColorStop(0, '#a48158');
+  brass.addColorStop(.2, '#c8a479');
+  brass.addColorStop(.46, '#ead0a9');
+  brass.addColorStop(.58, '#dfc094');
+  brass.addColorStop(.82, '#bc9569');
+  brass.addColorStop(1, '#a48158');
 
   function traceRing(offset) {
     paint.beginPath();
@@ -155,11 +155,11 @@ function drawRail() {
   }
 
   paint.lineJoin = 'round';
-  paint.strokeStyle = '#80552e34';
-  paint.lineWidth = 5;
+  paint.strokeStyle = '#071d17a6';
+  paint.lineWidth = 6;
   traceRing(1.6);
   paint.strokeStyle = brass;
-  paint.lineWidth = 4;
+  paint.lineWidth = 4.5;
   traceRing(0);
   paint.strokeStyle = '#fff6dbcd';
   paint.lineWidth = 1;
@@ -171,6 +171,7 @@ function updateCurrent(index) {
   if (currentIndex >= 0) {
     const previousCard = cards[currentIndex];
     previousCard.removeAttribute('aria-current');
+    previousCard.removeAttribute('data-settled');
     previousCard.tabIndex = -1;
     if (document.activeElement === previousCard) cards[index].focus({ preventScroll: true });
   }
@@ -208,6 +209,7 @@ function drawCards() {
 
 function announceSelection() {
   if (lastAnnouncement === currentIndex) return;
+  if (lastAnnouncement >= 0 && !profile.open) cards[currentIndex].setAttribute('data-settled', '');
   lastAnnouncement = currentIndex;
   status.textContent = `${speakers[currentIndex].name}, ${currentIndex + 1} из ${total}`;
 }
