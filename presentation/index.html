@@ -1,46 +1,28 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Бетон, деньги и нейросети. Новая экономика девелопмента с использованием нейросетей</title>
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#080e17">
-<meta name="description" content="Роман Исаев, основатель ИИ-41. Интерактивная презентация для собственников и руководителей девелоперских компаний.">
-<meta property="og:title" content="Бетон, деньги и нейросети. Новая экономика девелопмента с использованием нейросетей">
-<link rel="preload" href="r6/arch.webp" as="image"><link rel="preload" href="portrait.webp" as="image">
-<link rel="stylesheet" href="r6/style.css"><link rel="icon" href="r6/logo.png">
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бетон, деньги и нейросети. Новая экономика девелопмента</title>
+<meta name="description" content="Роман Исаев, основатель ИИ41. Как проверить закупки, управлять стройкой и показывать квартиры до сдачи дома.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#080c13">
+<meta property="og:title" content="Бетон, деньги и нейросети. Новая экономика девелопмента">
+<link rel="icon" href="r6/logo.png"><link rel="preload" href="r6/arch.webp" as="image">
+<link rel="stylesheet" href="r7/deck.css">
 </head>
-<body><main id="deck" aria-label="Презентация Романа Исаева">
-<div id="sky"></div><div id="slide"></div>
-<header><button id="brand" title="Оглавление (М)" aria-label="Оглавление"><img alt="ИИ41" src="r6/logo.png"></button><span id="chapter"></span><span id="mode"></span><button id="enlarge" data-do="enlarge" hidden title="Увеличить сцену (Z)"></button></header>
-<footer>
-<button id="context" title="Источники и заметки (I)"></button><nav id="nav"></nav>
-</footer><div id="progress"></div><div id="jump"></div></main>
-<dialog id="dialog"></dialog>
-<noscript>Для интерактивной презентации включите JavaScript в браузере.</noscript>
-<script src="r6/show.js" defer></script><script>
-window.addEventListener('load', () => {
-  if (window.inlineAssets || navigator.connection?.saveData) return
-  const sequence = [
-    [4,'land00'],[4,'land10'],[4,'land01'],[4,'land11'],
-    [6,'build0'],[6,'build1'],[6,'build2'],
-    [8,'blank'],[8,'flat'],[8,'office'],[8,'apt'],
-    [10,'work'],[10,'clash0'],[10,'clash1'],[14,'sites'],[14,'loader'],
-    [19,'loft'],[20,'graphite'],[20,'empty'],[21,'rooms'],
-    [23,'install0'],[23,'install1'],[36,'contact']
-  ]
-  let active=0
-  function loadNext() {
-    const current=Number(location.hash.split('-')[1])||1
-    const order=([slide])=>Math.abs(slide-current)+(slide<current?3:0)
-    sequence.sort((a,b)=>order(a)-order(b))
-    while (active<3 && sequence.length) {
-      const [,key]=sequence.shift(), photo=new Image()
-      active++
-      photo.decoding='async'
-      photo.fetchPriority='low'
-      photo.onload=photo.onerror=()=>{active--;loadNext()}
-      photo.src=(['sites','rooms'].includes(key)?'':'r6/')+key+(key==='contact'?'.png':'.webp')
-    }
-  }
-  loadNext()
-},{once:true})
-</script></body></html>
+<body>
+<main id="stage" aria-label="Презентация Романа Исаева">
+<div id="coverArt"></div><div id="scene"></div>
+<div id="headrow"><div id="signature"><img alt="ИИ41" src="r6/logo.png"></div><span id="chapter"></span><span id="nature"></span></div>
+<div id="rail" aria-hidden="true"><span id="steps"></span><div id="track"><div id="position"></div></div></div>
+<nav id="control" aria-label="Управление показом">
+<button id="back" aria-label="Предыдущий слайд" title="Назад (←)"><svg viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></svg></button>
+<button id="next" aria-label="Следующий слайд" title="Вперёд (→)"><svg viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></svg></button>
+<div></div>
+<button id="full" aria-label="Полный экран" title="Полный экран (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5"/></svg></button>
+</nav>
+</main>
+<noscript>Для показа презентации включите JavaScript.</noscript>
+<script src="r7/deck.js"></script>
+</body></html>
