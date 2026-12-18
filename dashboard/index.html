@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="theme-color" content="#e9ebf4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cggy7EIYa0SYcvgB7YNdlL+iiubRD4TbHCXimr8JtIE=' blob:; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src https://i41-business.r1i1.chatgpt.site; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='11' fill='%23fff'/%3E%3Ctext x='3' y='29' font-family='Arial' font-weight='900' font-style='italic' font-size='22'%3EI%3Ctspan fill='%23ef2130'%3E41%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+<title>Бизнес-дашборд Романа · I41</title>
+<style id="entrycss">
+*{box-sizing:border-box}html{background:#e8eaf3;color:#363352;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0}.door{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 29% 21%,#faf9ff 0,transparent 58%),radial-gradient(ellipse at 81% 75%,#dddaf7 0,transparent 50%),#e9ebf3}
+.panelLogin{width:min(410px,100%);border-radius:29px;padding:38px 36px 26px;background:#ffffffec;box-shadow:0 12px 50px #37335610,0 2px 6px #3733560a;border:1px solid white}
+.logo{width:75px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.mark{background:#f2effe;color:#6b54b1;border-radius:12px;width:40px;height:40px;display:grid;place-items:center}h1{margin:0 0 32px;font-size:clamp(28px,6.6vw,34px);line-height:1.13;font-weight:700;letter-spacing:-.05em}
+label{display:block;color:#575274;font-size:14px;font-weight:600;margin-bottom:8px}input,button{font:inherit;width:100%;border-radius:14px;min-height:51px;outline-offset:3px}
+input{border:1px solid #dadbe9;background:#f7f8fc;padding:0 15px;color:#312e49;font-size:19px;letter-spacing:3px}
+input:focus{border-color:#7050c8;outline:3px solid #ece8ff}button{border:1px solid #765acf;background:linear-gradient(112deg,#785bd0,#5d3dba);font-weight:600;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 3px 8px #6255a929}button:disabled{opacity:.65;cursor:progress}button:hover{filter:brightness(.96)}#fault{color:#982e40;font-size:14px;margin:12px 0 0;min-height:20px}noscript{color:#982e40;font-size:14px}
+@media(max-width:420px){.panelLogin{padding:29px 24px 18px}.door{padding:14px}}
+</style></head>
+<body><main id="entry" class="door"><section class="panelLogin"><header><svg class="logo" role="img" aria-label="I41" viewBox="0 0 79 46"><g transform="skewX(-17) translate(15,4)"><path fill="#191922" d="M0 0h11v31H0z"/><path fill="#ed202b" fill-rule="evenodd" d="M14 19 31 0h13v18h5v8h-5v5H33v-5H14ZM24 18h9V8Zm25-12 10-6h10v31H58V10l-9 5z"/><path fill="#d31a2b" d="M0 39 61 33H21Z"/></g></svg><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg></div></header>
+<h1>Бизнес-дашборд<br>Романа</h1>
+<form id="gate" method="post"><input type="text" name="username" value="I41" autocomplete="username" hidden><label for="access">Пароль</label><input id="access" type="password" autocomplete="current-password" maxlength="48" inputmode="numeric" required autofocus><button type="submit">Войти</button><div id="fault" role="alert"></div></form><noscript>Для входа нужен JavaScript.</noscript>
+</section></main>
+<div id="app"></div><div id="modal"></div><div id="notice" role="status"></div>
+<script>(()=>{
+'use strict';
+if(window.self!==window.top){document.body.replaceChildren("Откройте страницу в отдельной вкладке.");return}
+const gate=document.querySelector('#gate'),input=document.querySelector('#access'),button=gate.querySelector('button'),fault=document.querySelector('#fault');
+let session='',waiting=false;
+const api=async(action,values={})=>{
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),22000);
+ try{
+  const response=await fetch('https://i41-business.r1i1.chatgpt.site/v1',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:ctrl.signal,body:JSON.stringify({...values,action,session})});
+  const result=await response.json();
+  if(!response.ok)throw Object.assign(Error('http'),{status:response.status,reason:result.error});
+  return result
+ }finally{clearTimeout(timer)}
+};
+gate.addEventListener('submit',async ev=>{
+ ev.preventDefault();if(waiting)return;
+ if(!input.value.trim()){input.focus();return}
+ waiting=true;button.disabled=true;button.textContent='Входим…';fault.textContent='';
+ let bloburl;let css;
+ try{
+  const pending=api('login',{password:input.value});input.value='';
+  const result=await pending;
+  if(!result.session||!result.module||!result.data)throw Error('response');
+  session=result.session;
+  bloburl=URL.createObjectURL(new Blob([result.module],{type:"text/javascript"}));
+  const mod=await import(bloburl);
+  css=document.createElement('style');css.textContent=result.style;
+  document.head.append(css);
+  mod.default({data:result.data,rev:result.rev,saved:result.saved,expires:result.expires},api);
+  document.getElementById('entrycss').remove();
+  document.getElementById('entry').remove();
+  window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
+ }catch(err){
+  if(css)css.remove();
+  document.getElementById('app').replaceChildren();document.getElementById('modal').replaceChildren();
+  if(session){api('logout').catch(()=>{});session=''}
+  fault.textContent=err.status===401?'Неверный пароль. Проверь ввод.':err.status===429?'Слишком много попыток. Попробуй через 10 минут.':err.status===503?'Сервис временно недоступен. Повтори вход чуть позже.':'Не удалось открыть дашборд. Проверь подключение и повтори вход.';
+  input.focus()
+ }finally{if(bloburl)URL.revokeObjectURL(bloburl);button.disabled=false;button.textContent='Войти';waiting=false}
+});
+})();
+</script>
+</body></html>
