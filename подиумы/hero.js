@@ -7,6 +7,34 @@ const photoDialog = document.querySelector(".photo-dialog");
 const largePhoto = photoDialog.querySelector("img");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
+const hero = document.querySelector(".hero");
+let heroVisible = false;
+const finePointer = matchMedia("(min-width:881px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+const floatingCards = hero.querySelectorAll(".intro,.trailer,.offer");
+let cardFrame = 0;
+function resetCards() {
+  cancelAnimationFrame(cardFrame);
+  cardFrame = 0;
+  for (const card of floatingCards) card.style.removeProperty("transform");
+}
+hero.addEventListener("pointermove", e => {
+  if (!finePointer.matches || e.pointerType !== "mouse" || e.buttons) return;
+  cancelAnimationFrame(cardFrame);
+  cardFrame = requestAnimationFrame(() => {
+    const x = e.clientX * 2 / innerWidth - 1;
+    const y = e.clientY * 2 / innerHeight - 1;
+    floatingCards.forEach((card, i) => {
+      const depth = [6, 9, 7][i];
+      card.style.transform = "perspective(1050px) translate3d(" + (x * depth).toFixed(2) + "px," +
+        (y * depth * .43).toFixed(2) + "px,0) rotateY(" + (x * depth * .32).toFixed(2) + "deg)";
+    });
+    cardFrame = 0;
+  });
+}, {passive:true});
+hero.addEventListener("pointerleave", resetCards);
+finePointer.addEventListener("change", resetCards);
+window.addEventListener("blur", resetCards);
+
 const kit = document.getElementById("photo-kit");
 const kitSet = kit.querySelector(".kit-set");
 const kitPhoto = kitSet.querySelector(".kit-photo");
@@ -57,8 +85,9 @@ function rotateKit(now) {
 }
 
 function syncKitMotion() {
-  if (kitPlaying && kitVisible && kitPhoto.complete && kitPhoto.naturalWidth &&
-      !kit.hidden && !document.hidden && !motion.matches && !document.querySelector("dialog[open]")) {
+  const running = kitPlaying && !document.hidden && !motion.matches && !document.querySelector("dialog[open]");
+  hero.classList.toggle("running", running && heroVisible);
+  if (running && kitVisible && kitPhoto.complete && kitPhoto.naturalWidth && !kit.hidden) {
     if (!kitFrame) kitFrame = requestAnimationFrame(rotateKit);
   } else {
     cancelAnimationFrame(kitFrame);
@@ -89,10 +118,15 @@ document.addEventListener("visibilitychange", syncKitMotion);
 for (const modal of document.querySelectorAll("dialog")) {
   modal.addEventListener("toggle", syncKitMotion);
 }
-new IntersectionObserver(([entry]) => {
-  kitVisible = entry.isIntersecting;
+const heroObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.target === hero) heroVisible = entry.intersectionRatio >= .01;
+    else kitVisible = entry.intersectionRatio >= .01;
+  }
   syncKitMotion();
-}).observe(kit);
+}, {threshold:.01});
+heroObserver.observe(kit);
+heroObserver.observe(hero);
 
 kitTurn.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
