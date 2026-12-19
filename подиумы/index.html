@@ -14,13 +14,15 @@
   <meta property="og:image" content="https://ii41.ru/%D0%BF%D0%BE%D0%B4%D0%B8%D1%83%D0%BC%D1%8B/assets/preview.jpg?v=5">
   <meta property="og:image:alt" content="Комплект подиумов Урал Подиум для Chevrolet Niva">
   <title>Урал Подиум — подиумы для Chevrolet Niva и Lada Niva Travel</title>
+  <link rel="stylesheet" href="hero.css?v=19">
+  <link rel="preload" href="content.css?v=19" as="style" fetchpriority="low">
   <link rel="preload" href="assets/chevrolet-niva-centered-1050.avif" as="image" media="(max-width: 880px)" fetchpriority="high">
+  <link rel="preload" href="assets/chevrolet-niva-centered-1650.avif" as="image" media="(min-width: 881px)" fetchpriority="high">
   <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="hero.css?v=12">
-  <link rel="stylesheet" href="content.css?v=12">
-  <noscript><style>.gallery-tabs { display: none; }</style></noscript>
-  <script defer src="hero.js?v=12"></script>
-  <script defer src="content.js?v=12"></script>
+  <link rel="icon" href="assets/icon.webp">
+  <noscript><style>.gallery-tabs { display: none; } .cover picture { background: url(assets/film-sm.webp) center / cover; }</style></noscript>
+  <script defer src="hero.js?v=19"></script>
+  <script defer fetchpriority="low" src="content.js?v=19"></script>
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к характеристикам</a>
@@ -39,12 +41,13 @@
       </div>
     </div>
     <div class="frame">
-      <header class="mast glass">
+      <header class="mast">
         <a class="wordmark" href="#top" aria-label="Ural Podium, наверх">
-          <img src="assets/ural-podium-logo-430.webp" alt="Урал Подиум" width="430" height="144">
+          <img src="assets/logo.webp" alt="Урал Подиум" width="430" height="144">
         </a>
         <nav aria-label="Разделы страницы">
-          <a href="#view">Обзор</a>
+          <a href="#view">Подиумы</a>
+          <a href="#film">Видеообзор</a>
           <a href="#catalog">Характеристики</a>
           <a href="#installation">Установка</a>
           <a href="#reviews">Отзывы</a>
@@ -52,11 +55,19 @@
         <a class="mast-order" href="#order">Заказать <span aria-hidden="true">↗</span></a>
       </header>
 
-      <article class="card glass intro" data-float="0.85">
-        <h1 id="headline">Подиумы для <span>Chevrolet Niva</span></h1>
-        <p>Комплект для передних дверей. Подходит и для Lada Niva&nbsp;Travel.</p>
-        <div class="spec"><span>Ø 16–16,5 см</span><span>Чёрный термовинил</span></div>
-      </article>
+      <div class="hero-copy">
+        <article class="intro">
+          <h1 id="headline">Подиумы для <span>Chevrolet Niva</span></h1>
+          <p>Комплект на передние двери. Подходит и для Lada Niva&nbsp;Travel.</p>
+          <div class="spec"><span>Ø 16–16,5 см</span><span>Чёрный термовинил</span></div>
+        </article>
+        <a class="trailer" href="assets/video/review-lite.mp4" data-play="0" aria-label="Смотреть видеообзор на Ниве, 2 минуты 37 секунд">
+          <img src="assets/teaser.webp" fetchpriority="low" alt="" width="464" height="261" decoding="async">
+          <span class="play-icon" aria-hidden="true"></span>
+          <span class="trailer-title">Смотреть обзор</span>
+          <span class="duration">2:37</span>
+        </a>
+      </div>
 
       <section class="view" id="view" aria-label="Фото подиумов">
         <div class="gallery-stage">
@@ -90,22 +101,23 @@
         </noscript>
         <div class="gallery-tabs" role="tablist" aria-label="Фото комплекта и установки">
           <button type="button" class="gallery-tab" id="tab-kit" role="tab" aria-selected="true" aria-controls="photo-kit">
-            <img src="assets/thumb-kit.webp?v=5" alt="" width="276" height="132">
+            <img fetchpriority="low" src="assets/thumb-kit.webp?v=5" alt="" width="276" height="132">
             <span>Комплект</span>
           </button>
           <button type="button" class="gallery-tab" id="tab-empty" role="tab" aria-selected="false" aria-controls="photo-empty" tabindex="-1">
-            <img src="assets/thumb-empty.webp?v=8" alt="" width="276" height="132">
+            <img fetchpriority="low" src="assets/thumb-empty.webp?v=8" alt="" width="276" height="132">
             <span>На двери <small>без динамика</small></span>
           </button>
           <button type="button" class="gallery-tab" id="tab-speaker" role="tab" aria-selected="false" aria-controls="photo-speaker" tabindex="-1">
-            <img src="assets/thumb-speaker.webp?v=8" alt="" width="276" height="132">
+            <img fetchpriority="low" src="assets/thumb-speaker.webp?v=8" alt="" width="276" height="132">
             <span>На двери <small>с динамиком</small></span>
           </button>
         </div>
       </section>
 
-      <section class="card glass quality" id="quality" aria-labelledby="quality-title" data-float="-0.7">
-        <h2 id="quality-title">Качество<br> в деталях</h2>
+      <div class="offer glass">
+      <section class="quality" id="quality" aria-labelledby="quality-title">
+        <h2 id="quality-title">Качество в деталях</h2>
         <ul>
           <li>Корпус гасит вибрации</li>
           <li>Крепёж встроен в корпус</li>
@@ -113,12 +125,59 @@
         </ul>
       </section>
 
-      <section class="card glass order" id="order" aria-label="Заказ комплекта" data-float="-0.45">
+      <section class="order" id="order" aria-label="Заказ комплекта">
         <p class="purchase-price"><strong>13&#8239;000 ₽</strong> <span>за комплект</span></p>
         <a class="buy" href="#buy-details" aria-haspopup="dialog">
           Заказать <span aria-hidden="true">↗</span>
         </a>
       </section>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="content.css?v=19">
+  <section class="film" id="film" aria-label="Обзор на Ниве">
+    <div class="cinema">
+      <div class="cover">
+        <picture>
+          <source media="(max-width: 760px)" data-cover="assets/film-sm.webp">
+          <img width="1440" height="810" data-cover="assets/film.webp" alt="" decoding="async">
+        </picture>
+        <div class="film-copy">
+          <h2 id="film-title">Почему выбирают <span>Урал Подиум?</span></h2>
+          <p>Роман Исаев, сооснователь «Урал Подиум», показывает на Ниве, как проверить стыки у дверного кармана, где спрятан крепёж и зачем корпусу толстые стенки.</p>
+          <a class="start-film" href="assets/video/review-lite.mp4" data-play="0">
+            <span class="play-icon" aria-hidden="true"></span>
+            <span>Смотреть обзор <span class="duration">2:37</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="player" hidden>
+        <video playsinline controls preload="none" width="1280" height="720" aria-label="Видеообзор подиумов на Ниве с Романом Исаевым">
+          <track kind="captions" label="Русский" srclang="ru" data-track="assets/video/review.vtt">
+        </video>
+        <div class="film-actions">
+          <button type="button" class="back-film">← К обложке</button>
+          <span role="status" class="film-status"></span>
+          <label>Качество
+            <select aria-label="Качество видео">
+              <option value="hd">HD 720p</option>
+              <option value="lite">360p</option>
+            </select>
+          </label>
+        </div>
+        <div class="film-error" hidden role="alert">
+          <p>Не удалось загрузить видео</p>
+          <button type="button">Повторить</button>
+          <a href="assets/video/review-lite.mp4">Открыть MP4</a>
+        </div>
+      </div>
+      <nav class="chapters" aria-label="Перейти к моменту в видео" hidden>
+        <button type="button" data-play="22"><time datetime="PT22S">00:22</time>Посадка на дверь</button>
+        <button type="button" data-play="51"><time datetime="PT51S">00:51</time>Крепления</button>
+        <button type="button" data-play="65"><time datetime="PT1M5S">01:05</time>Отделка и стыки</button>
+        <button type="button" data-play="88"><time datetime="PT1M28S">01:28</time>Толщина стенок</button>
+      </nav>
     </div>
   </section>
   <div class="page-content">
@@ -198,7 +257,7 @@
           <li class="panel"><h3>Прочная отделка</h3><p>Вакуумная обтяжка помогает термовинилу плотно прилегать к корпусу без подклейки.</p></li>
         </ul>
         <figure class="panel benefit-figure">
-          <img src="assets/niva-install-portrait.webp" alt="Динамик в подиуме на передней двери Нивы" width="900" height="1200" loading="lazy" decoding="async">
+          <img src="assets/detail.webp" alt="Динамик в подиуме на передней двери Нивы" width="900" height="1200" loading="lazy" decoding="async">
           <figcaption>Динамик на передней двери</figcaption>
         </figure>
       </div>
@@ -213,7 +272,7 @@
         <section class="panel media-panel install-media" data-media-viewer="Фото" aria-labelledby="install-gallery-title">
           <h3 id="install-gallery-title">Фотографии покупателей</h3>
           <a class="media-frame" href="assets/installation/23.webp" data-media-current aria-label="Увеличить изображение">
-            <img src="assets/installation/23.webp" alt="Подиум с установленным динамиком, фотография покупателя" width="1200" height="900" loading="lazy" decoding="async">
+            <img src="assets/installation/23.webp" srcset="assets/door.webp 1x" alt="Подиум с установленным динамиком, фотография покупателя" width="1200" height="900" loading="lazy" decoding="async">
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
           <div class="media-controls" hidden>
@@ -299,7 +358,7 @@
         <section class="panel media-panel workshop-media" data-media-viewer="Фото" aria-labelledby="workshop-gallery-title">
           <h3 id="workshop-gallery-title">В мастерской</h3>
           <a class="media-frame" href="assets/workshop-finishing.webp" data-media-current aria-label="Увеличить изображение">
-            <img src="assets/workshop-finishing.webp" alt="Обработка подиума в мастерской" width="900" height="1200" loading="lazy" decoding="async">
+            <img src="assets/workshop-finishing.webp" srcset="assets/workshop.webp 1x" alt="Обработка подиума в мастерской" width="900" height="1200" loading="lazy" decoding="async">
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
           <div class="media-controls" hidden>
@@ -331,7 +390,7 @@
       <div class="review-layout">
         <div class="section-heading">
           <h2 id="reviews-title">Отзывы <span>покупателей</span></h2>
-          <p>Что подметили сами клиенты?</p>
+          <p>Листайте отзывы и смотрите фотографии после установки.</p>
           <figure class="review-quote" aria-live="polite" aria-atomic="true">
             <blockquote>Брал на Тревел, встали как надо без доделок и переделок, смотрятся красиво, рекомендую.</blockquote>
             <figcaption>Дмитрий К.</figcaption>
@@ -342,7 +401,7 @@
           <h3 id="review-gallery-title">Отзывы и фотографии покупателей</h3>
           <a class="media-frame" href="assets/reviews/001.jpg" data-media-current aria-label="Открыть отзыв целиком">
             <span class="media-window">
-              <img src="assets/reviews/001.jpg" alt="Отзыв покупателя № 1" width="700" height="881" loading="lazy" decoding="async">
+              <img src="assets/reviews/001.jpg" srcset="assets/review.webp 1x" alt="Отзыв покупателя № 1" width="700" height="881" loading="lazy" decoding="async">
             </span>
             <span class="media-expand" aria-hidden="true">↗</span>
           </a>
@@ -466,10 +525,11 @@
   <footer class="content-footer">
     <div class="shell footer-layout">
       <a class="footer-brand" href="#top">
-        <img src="assets/ural-podium-logo-430.webp" alt="Урал Подиум" width="430" height="144" loading="lazy">
+        <img src="assets/logo.webp" alt="Урал Подиум" width="430" height="144" loading="lazy">
         <span>Акустические подиумы для Chevrolet Niva и Lada Niva Travel.</span>
       </a>
       <nav aria-label="Разделы внизу страницы">
+        <a href="#film">Видеообзор</a>
         <a href="#catalog">Комплект</a>
         <a href="#advantages">Преимущества</a>
         <a href="#installation">Фото и видео</a>

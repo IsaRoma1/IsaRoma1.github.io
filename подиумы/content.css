@@ -4,20 +4,6 @@
   --content-gap: clamp(12px, 1.65vw, 22px);
 }
 
-.skip-link {
-  position: fixed;
-  z-index: 20;
-  top: 10px;
-  left: 10px;
-  translate: 0 -160%;
-  padding: 12px 16px;
-  border-radius: 12px;
-  color: #141417;
-  background: #ffe2bd;
-  font-weight: 650;
-}
-.skip-link:not(:focus) { clip-path: inset(50%); }
-.skip-link:focus { translate: none; }
 .shell { width: min(1200px, calc(100% - 2 * clamp(16px, 5vw, 72px))); margin-inline: auto; }
 .page-content {
   color: #f3f4f6;
@@ -272,7 +258,7 @@
   position: absolute;
   inset: -10px;
   background: linear-gradient(170deg, #0d11195e 0%, #171a2444 55%, #08090ac2),
-    url("assets/chevrolet-niva-centered-1050.avif") 50% 82% / 216% auto no-repeat;
+    var(--car) 50% 82% / 216% auto no-repeat;
   filter: blur(clamp(1.7px, .48cqw, 4px));
 }
 .catalog-media .media-frame img { object-fit: cover; }
@@ -603,4 +589,112 @@
 @media (max-width: 365px) {
   .product-specs div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .proof-grid li { padding-inline: 5px; }
+}
+
+/* Film and chapters share one stage; only explicit playback loads an MP4. */
+.film { background:#090e14; color:white; }
+.cinema { margin-inline:auto; max-width:1920px; }
+.cover,.player { position:relative; isolation:isolate; display:grid; min-height:clamp(470px,calc(100svh - 90px),990px); }
+.cover { align-items:center; background:#0b1119; padding:60px max(5vw, (100% - 1350px)/2); }
+.cover picture,.cover img,.cover::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% 41%; z-index:-2; }
+.cover::after { content:""; z-index:-1; background:linear-gradient(90deg,#08101bf7 0%,#09111de8 20%,#07101a99 43%,transparent 73%), linear-gradient(0deg,#090e14,transparent 23%); }
+.film-copy { max-width:min(53%,690px); }
+.film-copy h2 { font-size:clamp(38px,5.25vw,88px); letter-spacing:-.059em; line-height:1.04; font-weight:680; }
+.film-copy h2 span { display:block; color:var(--accent); }
+.film-copy p { margin:22px 0 34px; max-width:42ch; font-size:clamp(16px,1.35vw,22px); line-height:1.48; text-wrap:pretty; color:#e4ebf3; }
+.start-film { display:inline-flex; align-items:center; gap:20px; font-size:clamp(18px,1.55vw,25px); letter-spacing:-.028em; font-weight:650; }
+.start-film .duration { margin-left:12px; color:#d5dde5; font-size:16px; }
+.chapters { display:grid; grid-template-columns:repeat(4,1fr); margin:auto; width:min(90%,1350px); }
+.chapters button { display:flex; align-items:center; justify-content:center; gap:clamp(7px,1vw,18px); min-height:90px; padding:12px 4px; background:none; border:none; font-size:clamp(14px,1.18vw,21px); font-weight:520; border-top:2px solid #e7eef433; }
+.chapters time { color:#ffa94d; font-size:.91em; font-weight:630; font-variant-numeric:tabular-nums; }
+.chapters button:hover,.chapters button[aria-current] { border-color:#ff972b; background:linear-gradient(#ff92251f,transparent); }
+.player { grid-template-rows:1fr auto; background:#030508; }
+.player video { display:block; width:100%; height:clamp(420px,calc(100svh - 142px),938px); object-fit:contain; align-self:center; }
+.film-actions { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:52px; width:min(94%,1350px); margin:auto; font-size:14px; }
+.film-actions button,.film-error button { border:none; padding:0 6px; background:transparent; min-height:44px; }
+.film-actions select { min-height:40px; margin-left:7px; color:white; font:inherit; border:1px solid #ffffff3b; background:#1b2633; padding:4px 8px; border-radius:9px; }
+.film-actions button:hover,.film-error a,.film-error button,.film-status { color:#ffb662; }
+.film-error { position:absolute; inset:0 0 56px; display:flex; flex-wrap:wrap; align-content:center; align-items:center; justify-content:center; column-gap:18px; background:#101a24; }
+.film-error p { width:100%; text-align:center; }
+.film-error a { text-decoration:underline; }
+@media(max-width:980px) {
+  .chapters button { flex-direction:column; }
+  .cover img { object-position:78% 40%; }
+}
+@media(max-width:760px) {
+  .cover { display:flex; flex-direction:column; padding:0; }
+  .cover::after { display:none; }
+  .cover picture { position:relative; display:block; aspect-ratio:16 / 9; height:auto; z-index:0; background-size:cover; }
+  .cover img { z-index:0; }
+  .cover picture::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#0b1119,transparent 33%); }
+  .film-copy { margin-top:-6px; padding:0 5% 28px; max-width:100%; position:relative; width:100%; }
+  .film-copy h2 { font-size:clamp(32px,8.35vw,46px); }
+  .film-copy p { font-size:16px; margin:15px 0 23px; max-width:52ch; }
+  .cover,.player { min-height:auto; }
+  .player video { height:auto; aspect-ratio:16/9; max-height:72svh; }
+  .chapters { grid-template-columns:1fr 1fr; }
+  .chapters button { align-items:start; padding:13px 0; min-height:72px; }
+  .film-actions { font-size:13px; flex-wrap:wrap; }
+  .film-status { order:3; width:100%; text-align:center; }
+  .film-status:empty { display:none; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .player { min-height:0; }
+  .player video { height:calc(100svh - 52px); max-height:none; }
+}
+
+/* Cool metal, warm highlights, and a light break for the construction details. */
+.page-content {
+  --content-line:#92b0cb38;
+  --content-muted:#c6d3e2;
+  background:radial-gradient(ellipse 66% 780px at 85% 13%,#a84f263f,transparent),
+    radial-gradient(ellipse 76% 770px at 0% 50%,#29567486,transparent),
+    radial-gradient(ellipse 65% 640px at 102% 72%,#cb5e233b,transparent),
+    linear-gradient(165deg,#090e14,#101c28 35%,#0a111b 77%,#101924);
+}
+.section-nav { justify-content:center; border-top:0; padding-block:22px; }
+.proof-grid { border:0; border-radius:0; background:none; }
+.proof-grid strong { font-weight:640; font-size:clamp(1.7rem,4.2vw,4.35rem); }
+.proof-grid li { padding-block:6px; }
+.proof-grid li:first-child { padding-left:0; }
+.proof-source { margin-top:17px; }
+.panel { background:linear-gradient(138deg,#233342ec,#121c28f5 82%); border-color:#b9d1e632; box-shadow:0 16px 36px #060c1426; }
+.section-heading h2 span { color:var(--accent); }
+.section-heading h2 { max-width:23ch; }
+#advantages { width:100%; background:linear-gradient(112deg,#eef3f6,#cedce8); color:#101b27; padding:clamp(44px,6vw,94px) max(calc((100% - 1200px)/2),clamp(16px,5vw,72px)); }
+#advantages h2 span { color:#a44104; }
+.benefits .panel { background:linear-gradient(135deg,#ffffffed,#f2f7fbbd); border-color:#fff; box-shadow:0 8px 18px #3353740e; }
+.benefits p { color:#394c5d; }
+.benefits h3::before,.production-notes h3::before { width:32px; height:3px; background:#f78b26; }
+.benefit-figure { margin:0; }
+.production-notes { align-content:center; }
+.review-layout { background:radial-gradient(ellipse at 2% 25%,#8d461d45,transparent 70%), linear-gradient(135deg,#22313e,#12202e); }
+.checkout-panel { background:radial-gradient(ellipse 65% 170% at 104% 30%,#bb5a266b,transparent),linear-gradient(135deg,#293b4b,#131f2f); }
+.content-footer { background:#080f17; }
+@media(max-width:680px) {
+  .proof-grid strong { font-size:clamp(1.22rem,5.5vw,2.1rem); }
+  .section-nav { gap:3px 4px; padding-block:12px; }
+  .proof-grid li { padding-inline:6px; }
+  .proof-grid { grid-template-columns:.94fr 1fr 1.06fr; }
+  .benefits { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .benefits .panel { padding:17px; }
+  #advantages .benefit-figure { grid-row:1; min-height:280px; }
+  .section-heading h2 { font-size:clamp(1.9rem,8vw,2.55rem); }
+  .checkout .product-order { flex-direction:column; align-items:start; }
+}
+
+.player[data-loading]::before {
+  content: "Загружаем обзор…";
+  position: absolute;
+  z-index: 1;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #070e18dd;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
 }

@@ -192,3 +192,160 @@
   for (const video of videos.slice(1)) video.hidden = true;
   videoControls.hidden = false;
 }
+
+// Both entry points use the same video. Never fetch the recording on page load.
+{
+  const film = document.querySelector("#film");
+  const cover = film.querySelector(".cover");
+  const player = film.querySelector(".player");
+  const video = player.querySelector("video");
+  const captions = video.querySelector("track");
+  const status = player.querySelector(".film-status");
+  const error = player.querySelector(".film-error");
+  const quality = player.querySelector("select");
+  const chapters = [...film.querySelectorAll(".chapters button")];
+  const connection = navigator.connection;
+  let loader;
+  function clearLoader() {
+    clearTimeout(loader);
+    player.removeAttribute("data-loading");
+  }
+  let waiting, pendingTime = 0, attempt = 0, source = "", opener, auto = true;
+
+  function loadCover() {
+    if (!player.hidden) return;
+    const mobile = cover.querySelector("source");
+    mobile.srcset = mobile.dataset.cover;
+    const img = cover.querySelector("img");
+    img.src = img.dataset.cover;
+  }
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.01) return;
+      observer.disconnect();
+      loadCover();
+    }, {threshold: 0.01});
+    observer.observe(film);
+  } else loadCover();
+
+  function bestSource() {
+    if (connection?.saveData || /2g|3g/.test(connection?.effectiveType) ||
+        (connection?.downlink && connection.downlink < 1.8) ||
+        (matchMedia("(max-width:760px)").matches && connection?.type !== "wifi")) return "lite";
+    return "hd";
+  }
+  function position() {
+    return video.readyState >= 1 ? video.currentTime : pendingTime;
+  }
+  function recover() {
+    clearLoader();
+    clearTimeout(waiting);
+    if (player.hidden) return;
+    if (source === "hd") {
+      switchSource("lite", position(), true);
+    } else {
+      status.textContent = "";
+      error.hidden = false;
+    }
+  }
+  function playNow() {
+    clearLoader();
+    loader = setTimeout(() => {
+      if (!player.hidden && !video.paused && video.readyState < 3) player.setAttribute("data-loading", "");
+    }, 350);
+    const current = ++attempt;
+    video.play().catch(reason => {
+      if (current !== attempt || reason.name === "AbortError" || player.hidden) return;
+      clearLoader();
+      if (reason.name === "NotAllowedError") status.textContent = "Нажмите ▶ в плеере";
+      else if (!video.error) recover();
+    });
+  }
+  function switchSource(next, time, resume) {
+    ++attempt;
+    clearTimeout(waiting);
+    error.hidden = true;
+    status.textContent = "";
+    quality.value = source = next;
+    pendingTime = time;
+    video.src = "assets/video/review-" + source + ".mp4";
+    if (!captions.hasAttribute("src") && location.protocol !== "file:") captions.src = captions.dataset.track;
+    video.currentTime = time;
+    video.preload = "metadata";
+    if (resume) playNow();
+  }
+  video.addEventListener("loadedmetadata", () => {
+    if (pendingTime && Math.abs(video.currentTime - pendingTime) > 0.5) video.currentTime = pendingTime;
+    pendingTime = 0;
+  });
+  video.addEventListener("error", () => { if (video.error) recover(); });
+  video.addEventListener("waiting", () => {
+    clearTimeout(waiting);
+    if (!auto || source !== "hd") return;
+    waiting = setTimeout(() => {
+      if (!video.paused && video.readyState < 3 && !player.hidden) recover();
+    }, 2600);
+  });
+  video.addEventListener("pause", clearLoader);
+  video.addEventListener("playing", () => {
+    clearLoader();
+    clearTimeout(waiting);
+    status.textContent = "";
+  });
+  video.addEventListener("timeupdate", () => {
+    if (player.hidden) return;
+    for (const [i, button] of chapters.entries()) {
+      if (video.currentTime >= Number(button.dataset.play) &&
+          (!chapters[i+1] || video.currentTime < Number(chapters[i+1].dataset.play))) button.setAttribute("aria-current","true");
+      else button.removeAttribute("aria-current");
+    }
+  });
+  quality.addEventListener("change", () => {
+    auto = false;
+    switchSource(quality.value, position(), !video.paused);
+  });
+  error.querySelector("button").addEventListener("click", () => switchSource("lite", position(), true));
+  for (const clip of document.querySelectorAll("video")) {
+    clip.addEventListener("play", () => {
+      for (const other of document.querySelectorAll("video")) if (other !== clip && !other.paused) other.pause();
+    });
+  }
+  film.querySelector(".chapters").hidden = false;
+  for (const trigger of document.querySelectorAll("[data-play]")) {
+    trigger.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (player.hidden || trigger.closest(".hero")) opener = trigger;
+      if (!video.poster) video.poster = document.querySelector(".trailer img").src;
+      player.hidden = false;
+      cover.hidden = true;
+      const time = Number(trigger.dataset.play);
+      if (!source || video.error) switchSource(auto ? bestSource() : quality.value, time, true);
+      else {
+        pendingTime = video.readyState ? 0 : time;
+        video.currentTime = time;
+        playNow();
+      }
+      film.scrollIntoView({block:"start",behavior:"instant"});
+      if (!trigger.closest(".chapters")) video.focus({preventScroll:true});
+    });
+  }
+  function dismiss() {
+    clearLoader();
+    ++attempt;
+    clearTimeout(waiting);
+    video.pause();
+    player.hidden = true;
+    cover.hidden = false;
+    if (!cover.querySelector("img").hasAttribute("src")) loadCover();
+    error.hidden = true;
+    status.textContent = "";
+    chapters.forEach(b => b.removeAttribute("aria-current"));
+    opener?.focus({preventScroll:true});
+    (opener?.closest(".hero") || film).scrollIntoView({block:"start"});
+  }
+  player.querySelector(".back-film").addEventListener("click", dismiss);
+  film.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !player.hidden && !document.fullscreenElement && e.target !== quality) dismiss();
+  });
+}
