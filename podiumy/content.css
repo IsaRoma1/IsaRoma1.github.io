@@ -194,17 +194,6 @@
   background: #191b20;
 }
 .benefit-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 32% 62%; }
-.benefit-figure figcaption {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  padding: 10px 13px;
-  border-radius: 10px;
-  color: #fff;
-  background: #13161aeb;
-  font-size: .85rem;
-}
 
 .install-layout { grid-template-columns: minmax(0, 1.7fr) minmax(0, .95fr); align-items: start; }
 .media-panel {
@@ -369,11 +358,16 @@
 .media-index a:hover, .media-index a[aria-current="true"] { border-color: #ffae60; color: #ffd0a3; background: #352b26; }
 .named-index { grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr)); }
 .catalog-media { container-type: inline-size; }
-@container (max-width: 467px) {
-  .catalog-media .named-index { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .catalog-media .named-index li { grid-column: span 2; }
-  .catalog-media .named-index li:nth-child(n+4) { grid-column: span 3; }
-  .catalog-media .named-index a { height: 100%; }
+/* Keep direct links as a fallback when gallery controls cannot run. */
+@media not (scripting: none) {
+  .catalog-media .media-index { display: none; }
+}
+@media (min-width: 841px) {
+  .catalog-media { position: relative; align-content: space-between; }
+  .catalog-media .media-frame { position: static; }
+  .catalog-media .media-window { position: relative; width: 100%; height: 100%; }
+  .catalog-media .media-expand { top: clamp(12px, 1.65vw, 20px); right: clamp(12px, 1.65vw, 20px); }
+  .product-details { padding-block: clamp(12px, 1.65vw, 20px); padding-inline: clamp(20px, 2.2vw, 32px); }
 }
 
 .video-stage { gap: 10px; padding: 10px; }
@@ -547,9 +541,12 @@
 .media-dialog.is-review .dialog-image-area img { width: min(100%, 790px); }
 
 @media (min-width: 841px) and (max-width: 1210px) {
-  .product-details { padding: clamp(18px, 2.25vw, 25px); }
+  .product-details { gap: 12px; }
   .product-specs div { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); padding-block: 10px; }
-  .catalog-media { align-content: center; }
+}
+@media (min-width: 841px) and (max-width: 1060px) {
+  .product-details { font-size: .94rem; }
+  .product-specs div { padding-block: 8px; }
 }
 @media (max-width: 980px) {
   .install-layout { grid-template-columns: minmax(0, 1fr); }
