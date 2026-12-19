@@ -9,6 +9,24 @@
     document.querySelectorAll(".benefits li").forEach((item) => glints.observe(item));
   }
 
+  // Native lazy loading may fetch this photo several screens ahead on slow networks.
+  // Leave the connection to the player until the visitor approaches the details.
+  const detail = document.querySelector("[data-detail-src]");
+  if (detail) {
+    const loadDetail = () => {
+      detail.src = detail.dataset.detailSrc;
+      detail.hidden = false;
+    };
+    if ("IntersectionObserver" in window) {
+      const nearDetail = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        nearDetail.disconnect();
+        loadDetail();
+      }, {rootMargin: "620px 0px"});
+      nearDetail.observe(detail.parentElement);
+    } else loadDetail();
+  }
+
   const dialog = document.querySelector(".media-dialog");
   const dialogImage = dialog.querySelector(".dialog-image-area img");
   const dialogStatus = dialog.querySelector("[data-dialog-status]");
@@ -272,7 +290,7 @@
     status.textContent = "";
     quality.value = source = next;
     pendingTime = time;
-    video.src = "assets/video/review-" + source + ".mp4";
+    video.src = "assets/video/review-" + source + ".mp4?v=25";
     if (!captions.hasAttribute("src") && location.protocol !== "file:") captions.src = captions.dataset.track;
     video.currentTime = time;
     video.preload = "metadata";

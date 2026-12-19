@@ -2,7 +2,7 @@
 const root = self.registration.scope;
 const store = "ural-podium-shell-1";
 const shell = new Set([
-  "", "hero.css?v=21", "content.css?v=24", "hero.js?v=21", "content.js?v=21",
+  "", "hero.css?v=25", "content.css?v=24", "hero.js?v=21", "content.js?v=25",
   ...["chevrolet-niva-centered-1050.avif","chevrolet-niva-centered-1650.avif","logo.avif","logo.webp",
     "gallery-kit-720.avif","gallery-kit.avif","gallery-kit-720.webp","gallery-kit.webp","niva-review.avif",
     "thumb-speaker.webp?v=8","thumb-empty.webp?v=8","onest-ui.woff2","onest-cyrillic.woff2","icon.webp"
